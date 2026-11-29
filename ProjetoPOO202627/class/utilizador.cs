@@ -1,66 +1,30 @@
-// using System.ComponentModel.DataAnnotations; quem colocou isto?
 public class Utilizador
 {
-        public int Id { get; set; }
+    public int Id { get; set; }
+    public string NomeUtilizador { get; set; }
+    public string Email { get; set; }
+    public string PalavraPasse { get; set; }
+    public string TipoDeUtilizador { get; set; } = "";//admin ou cliente
 
-        public string NomeUtilizador { get; set; }
-        public string Email { get; set; }
-        public string PalavraPasse { get; set; }
-
-        //Metodos Utilizador
-        public void EfetuarLogin() {}
-        public void AtualizarPerfil() {}
-
-        // Construtor 
-        public Utilizador(int id, string nomeUtilizador, string email, string palavraPasse)
-        {
-            Id = id;
-            NomeUtilizador = nomeUtilizador;
-            Email = email;
-            PalavraPasse = palavraPasse;
-        }
-
-        
-
-        
-
-        // ------ CRIAR CONTA ------
-        static void CriarConta(Sistema nossoSistema)
-        {
-            string email = PedirEmail();
-
-            if (EmailExiste(nossoSistema, email))
-            {
-                Console.WriteLine("Não pode criar conta com este email: já está associado a outra conta.");
-                return;
-            }
+    // Construtor 
+    public Utilizador(int id, string nomeUtilizador, string email, string palavraPasse, string tipoDeUtilizador)
+    {
+        Id = id;
+        NomeUtilizador = nomeUtilizador;
+        Email = email;
+        PalavraPasse = palavraPasse;
+        TipoDeUtilizador = tipoDeUtilizador;
+    }
 
 
-            // Inicializa com valores padrão
-            Utilizador novo = new Utilizador(0, "", "", "")
-            {
-                Id = AtribuirId(nossoSistema),
-                NomeUtilizador = PedirNome(),
-                Email = email,
-                PalavraPasse = PedirPalavraPasse()
-            };
-            
-            nossoSistema.Utilizadores.Add(novo);
-        }
 
-        static bool EmailExiste(Sistema nossoSistema,string email)
-        {
-            foreach (Utilizador u in nossoSistema.Utilizadores)
-            {
-                if (u.Email == email)
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
+    /*
+         //Metodos Utilizador
+    public void EfetuarLogin() {}
+    public void AtualizarPerfil() {}
 
-        
+
+
         static string PedirEmail()
         {
             string email;
@@ -154,12 +118,7 @@ public class Utilizador
                 Console.WriteLine("ID: " + u.Id + " ; Nome: " + u.NomeUtilizador + " ; Email: " + u.Email);
             }
         }
-
-
-        */
-
+    
+    */
 
 }
- 
-
-

@@ -1,11 +1,14 @@
 public class Cliente : Utilizador
 {
     //tem q ir buscar o construtor da classe mãe, que é a classe Utilizador, para poder criar um cliente com os mesmos atributos de um utilizador
-    public Cliente(int id, string nomeUtilizador, string email, string palavraPasse) : base(id, nomeUtilizador, email, palavraPasse)
+    public Cliente(int id, string nomeUtilizador, string email, string palavraPasse, string tipoDeUtilizador)
+    : base(id, nomeUtilizador, email, palavraPasse, tipoDeUtilizador)
     {
     }
 
-    // Consultar reservas do cliente
+
+    /*
+        // Consultar reservas do cliente
     public List<Reserva> ConsultarMinhasReservas(Sistema sistema)
     {
         return sistema.ObterReservasPorUtilizador(Id);
@@ -43,8 +46,10 @@ public class Cliente : Utilizador
     }
 
     // Alterar reserva
-    public void AlterarReserva()
-    {
+    
+    
+    */
 
-    }
+    
+   
 }

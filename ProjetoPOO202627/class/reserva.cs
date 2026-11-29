@@ -11,7 +11,7 @@ public class Reserva
     public string Estado { get; set; }
 
 
-//Construtor
+    //Construtor
     public Reserva(int id, Cliente nomeCliente, EspacoDesportivo nomeEspaco, DateTime dia, TimeSpan horaInicio, TimeSpan horaFim, string estado)
     {
         Id = id;
