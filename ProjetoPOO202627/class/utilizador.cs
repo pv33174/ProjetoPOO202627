@@ -46,7 +46,7 @@ public class Utilizador
         return maior + 1;
     }
 
-    // --------------------------------------------------- Registo --------------------------------------------------
+    // --------------------- Registo --------------------------------------------------
 
     // Cria um Cliente e guarda-o na lista. Mostra mensagem se o email ja existir.
     public void RegistarCliente(Sistema sistema, string nomeUtilizador, string email, string palavraPasse)
@@ -94,7 +94,7 @@ public class Utilizador
     }
 
     
-    // --------------------------------------------------- Login --------------------------------------------------
+    // -------------------- Login --------------------------------------------------
 
     // Devolve o utilizador com essas credenciais, ou null se nao existir
     public Utilizador EfetuarLogin(List<Utilizador> utilizadores,string email, string palavraPasse)
@@ -110,7 +110,19 @@ public class Utilizador
         return null;
     }
 
-    // --------------------------------------------------- Alterar Dados ------------------------------------------------
+
+    // Mostra os dados do utilizador (sem a palavra-passe)
+    public void MostrarPerfil(Utilizador utilizador)
+    {
+        Console.WriteLine("----------- O meu perfil -----------");
+        Console.WriteLine("Nome: " + NomeUtilizador);
+        Console.WriteLine("Email: " + Email);
+        Console.WriteLine("------------------------------------");
+    }
+
+
+
+    // ----------------- Alterar Dados ------------------------------------------------
     
     // Atualiza os dados do utilizador. Lanca excecao se o novo email ja pertencer a outro utilizador
     public void AtualizarPerfil(Sistema sistema, Utilizador nomeutilizador, string novoNome, string novoEmail, string novaPalavraPasse)

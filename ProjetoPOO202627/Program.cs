@@ -11,7 +11,36 @@ app.Run();
 
 Sistema nossoSistema = new Sistema();
 
+// Registo
+Cliente novoUtilizador = utilizador.RegistarCliente(nossoSistema, "ana", "ana@x.pt", "1234");
+if (novoUtilizador != null)
+{
+    nossoSistema.UtilizadorAutenticado = novoUtilizador;
+}
 
+// Login
+Utilizador logadoUtilizador = utilizador.EfetuarLogin(nossoSistema.Utilizadores, "ana@x.pt", "1234");
+if (logadoUtilizador != null)
+{
+    nossoSistema.UtilizadorAutenticado = logadoUtilizador;
+}
+else
+{
+    Console.WriteLine("Credenciais inválidas.");
+}
+
+// Opção "Ver as minhas reservas"
+if (sistema.UtilizadorAutenticado is Cliente cliente)
+{
+    cliente.MostrarReservas(sistema);
+}
+else
+{
+    Console.WriteLine("Apenas clientes autenticados podem ver reservas.");
+}
+
+
+MostrarPerfil(logadoUtilizador);
 
 /*
 
