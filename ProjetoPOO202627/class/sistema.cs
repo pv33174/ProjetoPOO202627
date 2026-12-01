@@ -8,113 +8,53 @@ public class Sistema
     public List<EspacoDesportivo> Espacos { get; set; } = new List<EspacoDesportivo>();
     public List<Equipamento> Equipamentos { get; set; } = new List<Equipamento>();
     public List<Reserva> Reservas { get; set; } = new List<Reserva>();
-
-
-
-
-    // --------------------------------------------------- Metodos Auxiliares --------------------------------------------------
-// Verifica se ja existe um utilizador com este email
-    public bool EmailJaExiste(string email)
-    {
-        foreach (Utilizador u in Utilizadores)
-        {
-            if (u.Email.ToLower() == email.ToLower())
-            {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    // Cria o proximo Id disponivel
-    public int CriarNovoId()
-    {
-        int maior = 0;
-
-        foreach (Utilizador u in Utilizadores)
-        {
-            if (u.Id > maior)
-            {
-                maior = u.Id;
-            }
-        }
-
-        return maior + 1;
-    }
-
-    // --------------------------------------------------- Registo --------------------------------------------------
-
-    // Cria um Cliente e guarda-o na lista. Mostra mensagem se o email ja existir.
-    public void RegistarUtilizador(string nomeUtilizador, string email, string palavraPasse)
-    {
-        if (EmailJaExiste(email))
-        {
-            Console.WriteLine("Este email já existe.");
-        }
-        else
-        {
-            Cliente novoCliente = new Cliente(CriarNovoId(), nomeUtilizador, email, palavraPasse, "cliente");
-            Utilizadores.Add(novoCliente);
-            Console.WriteLine("Registo feito com sucesso!");
-        }
-    }
-
-
-    // Cria um Utilizador (administrador) e guarda-o na lista. Mostra mensagem se o email ja existir.
-    public void RegistarAdministrador(string nomeUtilizador, string email, string palavraPasse)
-    {
-        if (EmailJaExiste(email))
-        {
-            Console.WriteLine("Este email já existe.");
-        }
-        else
-        {
-            Utilizador novoAdmin = new Utilizador(CriarNovoId(), nomeUtilizador, email, palavraPasse, "administrador");
-            Utilizadores.Add(novoAdmin);
-            Console.WriteLine("Administrador registado com sucesso!");
-        }
-    }
-
-    /*
-    // --------------------------------------------------- Login --------------------------------------------------
-
-    // Devolve o utilizador com essas credenciais, ou null se nao existir
-    public Utilizador EfetuarLogin(string email, string palavraPasse)
-    {
-        return Utilizadores.FirstOrDefault(u =>
-            string.Equals(u.Email, email, StringComparison.OrdinalIgnoreCase)
-            && u.PalavraPasse == palavraPasse);
-    }
+    // Utilizador com sessão iniciada (null = ninguém autenticado)
+    public Utilizador UtilizadorAutenticado { get; set; } = null;
 
 
     // --------------------------------------------------- Reservas ------------------------------------------------
-
     public List<Reserva> ObterReservasDoUtilizador(Utilizador utilizador)
     {
-        return Reservas
-            .Where(r => r.Cliente == utilizador)
-            .ToList();
+        List<Reserva> reservasDoUtilizador = new List<Reserva>();
+
+        foreach (Reserva r in Reservas)
+        {
+            if (r.Cliente == utilizador)
+            {
+                reservasDoUtilizador.Add(r);
+            }
+        }
+
+        return reservasDoUtilizador;
     }
 
-    // --------------------------------------------------- Alterar Dados ------------------------------------------------
-    
-    // Atualiza os dados do utilizador. Lanca excecao se o novo email ja pertencer a outro utilizador
-    public void AtualizarPerfil(Utilizador utilizador, string novoNome, string novoEmail, string novaPalavraPasse)
+    // --------------------------------------------------- Autenticação ------------------------------------------------
+    // Devolve true se existir um utilizador autenticado
+    public bool EstaAutenticado()
     {
-        bool emailUsadoPorOutro = Utilizadores.Any(u =>
-            u.Id != utilizador.Id &&
-            string.Equals(u.Email, novoEmail, StringComparison.OrdinalIgnoreCase));
-
-        if (emailUsadoPorOutro)
-            throw new InvalidOperationException("Ja existe outro utilizador com esse email.");
-
-        utilizador.NomeUtilizador = novoNome;
-        utilizador.Email = novoEmail;
-        utilizador.PalavraPasse = novaPalavraPasse;
+        return UtilizadorAutenticado != null;
     }
 
-    
-    */
+    public void TerminarSessao()
+    {
+        UtilizadorAutenticado = null;
+    }
+
+    // Inicia sessão com email e palavra-passe. Devolve true se correu bem.
+    public bool IniciarSessao(string email, string palavraPasse)
+    {
+        foreach (Utilizador u in Utilizadores)
+        {
+            if (u.Email.ToLower() == email.ToLower() && u.PalavraPasse == palavraPasse)
+            {
+                UtilizadorAutenticado = u;
+                Console.WriteLine("Sessão iniciada com sucesso!");
+                return true;
+            }
+        }
+        Console.WriteLine("Email ou palavra-passe incorretos.");
+        return false;
+    }
 
     
 
@@ -140,12 +80,6 @@ public class Sistema
 
 
     /*
-        // Guardar novo utilizador
-    public void GuardarUtilizador(Utilizador utilizador)
-    {
-        Utilizadores.Add(utilizador);
-    }
-
 
     // Procurar por email
     public Utilizador? ObterPorEmail(string email)
