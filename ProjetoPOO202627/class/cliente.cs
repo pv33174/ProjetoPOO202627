@@ -34,11 +34,6 @@ public class Cliente : Utilizador
 
 
     /*
-        // Consultar reservas do cliente
-    public List<Reserva> ConsultarMinhasReservas(Sistema sistema)
-    {
-        return sistema.ObterReservasPorUtilizador(Id);
-    }
 
     // Criar uma nova reserva
     public void CriarReserva(Sistema sistema, EspacoDesportivo espaco,

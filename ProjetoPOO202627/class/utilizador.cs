@@ -18,7 +18,7 @@ public class Utilizador
 
     // --------------------------------------------------- Metodos Auxiliares --------------------------------------------------
     // Verifica se ja existe um utilizador com este email
-    public bool EmailJaExiste(List<Utilizador> utilizadores, string email)
+    public static bool EmailJaExiste(List<Utilizador> utilizadores, string email)
     {
         foreach (Utilizador u in utilizadores)
         {
@@ -31,7 +31,7 @@ public class Utilizador
     }
 
     // Cria o proximo Id disponivel
-    public int CriarNovoId(List<Utilizador> utilizadores)
+    public static int CriarNovoId(List<Utilizador> utilizadores)
     {
         int maior = 0;
 
@@ -47,9 +47,8 @@ public class Utilizador
     }
 
     // --------------------- Registo --------------------------------------------------
-
     // Cria um Cliente e guarda-o na lista. Mostra mensagem se o email ja existir.
-    public void RegistarCliente(Sistema sistema, string nomeUtilizador, string email, string palavraPasse)
+    public static Cliente RegistarCliente(Sistema sistema, string nomeUtilizador, string email, string palavraPasse)
     {
         if (string.IsNullOrWhiteSpace(nomeUtilizador)) {
             Console.WriteLine("O nome não pode estar vazio.");
@@ -63,11 +62,10 @@ public class Utilizador
         else if (EmailJaExiste(sistema.Utilizadores, email)) {
             Console.WriteLine("Este email já existe.");
         }
-        else {
-            Cliente novoCliente = new Cliente(CriarNovoId(sistema.Utilizadores), nomeUtilizador, email, palavraPasse, "cliente");
-            sistema.Utilizadores.Add(novoCliente);
-            Console.WriteLine("Registo feito com sucesso!");
-        }
+        Cliente novoCliente = new Cliente(CriarNovoId(sistema.Utilizadores), nomeUtilizador, email, palavraPasse, "cliente");
+        sistema.Utilizadores.Add(novoCliente);
+        Console.WriteLine("Registo feito com sucesso!");
+        return novoCliente;
     }
 
 
@@ -95,22 +93,6 @@ public class Utilizador
 
     
     // -------------------- Login --------------------------------------------------
-
-    // Devolve o utilizador com essas credenciais, ou null se nao existir
-    public Utilizador EfetuarLogin(List<Utilizador> utilizadores,string email, string palavraPasse)
-    {
-        foreach (Utilizador u in utilizadores)
-        {
-            if (u.Email.ToLower() == email.ToLower() && u.PalavraPasse == palavraPasse)
-            {
-                return u;
-            }
-        }
-
-        return null;
-    }
-
-
     // Mostra os dados do utilizador (sem a palavra-passe)
     public void MostrarPerfil(Utilizador utilizador)
     {
@@ -120,10 +102,7 @@ public class Utilizador
         Console.WriteLine("------------------------------------");
     }
 
-
-
     // ----------------- Alterar Dados ------------------------------------------------
-    
     // Atualiza os dados do utilizador. Lanca excecao se o novo email ja pertencer a outro utilizador
     public void AtualizarPerfil(Sistema sistema, Utilizador nomeutilizador, string novoNome, string novoEmail, string novaPalavraPasse)
     {

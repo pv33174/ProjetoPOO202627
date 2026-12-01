@@ -12,39 +12,22 @@ app.Run();
 Sistema nossoSistema = new Sistema();
 
 // Registo
-Cliente novoUtilizador = utilizador.RegistarCliente(nossoSistema, "ana", "ana@x.pt", "1234");
-if (novoUtilizador != null)
-{
-    nossoSistema.UtilizadorAutenticado = novoUtilizador;
-}
+Cliente novoUtilizador = Utilizador.RegistarCliente(nossoSistema, "ana", "ana@x.pt", "1234");
+// Inicializar sessão (login)
+nossoSistema.IniciarSessao("ana@x.pt", "1234");
 
-// Login
-Utilizador logadoUtilizador = utilizador.EfetuarLogin(nossoSistema.Utilizadores, "ana@x.pt", "1234");
-if (logadoUtilizador != null)
-{
-    nossoSistema.UtilizadorAutenticado = logadoUtilizador;
-}
-else
-{
-    Console.WriteLine("Credenciais inválidas.");
-}
+novoUtilizador.MostrarPerfil(novoUtilizador);
 
 // Opção "Ver as minhas reservas"
-if (sistema.UtilizadorAutenticado is Cliente cliente)
-{
-    cliente.MostrarReservas(sistema);
+if (nossoSistema.UtilizadorAutenticado is Cliente cliente) {
+    cliente.MostrarReservas(nossoSistema);
 }
-else
-{
+else {
     Console.WriteLine("Apenas clientes autenticados podem ver reservas.");
 }
 
 
-MostrarPerfil(logadoUtilizador);
-
 /*
-
-
 // 3. Reservas (espaço fica a null só para testar)
 nossoSistema.Reservas.Add(new Reserva(1, (Cliente)cliente, null, DateTime.Today, new TimeSpan(10, 0, 0), new TimeSpan(11, 0, 0), "Confirmada"));
 Console.WriteLine($"Reservas da Ana (esperado 1): {nossoSistema.ObterReservasDoUtilizador(cliente).Count}");
@@ -65,5 +48,4 @@ catch (InvalidOperationException)
 {
     Console.WriteLine("Email repetido lança erro: OK");
 }
-
 */
