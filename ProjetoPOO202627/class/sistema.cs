@@ -11,8 +11,110 @@ public class Sistema
     // Utilizador com sessão iniciada (null = ninguém autenticado)
     public Utilizador UtilizadorAutenticado { get; set; } = null;
 
+   
+   // Construtor: colocar dados temporários de teste
+    public Sistema()
+    {
+        EspacoDesportivo campo = new EspacoDesportivo(1, "Campo de Padel 1", "Padel", "Lisboa", 4, "Disponivel");
 
-    // --------------------------------------------------- Reservas ------------------------------------------------
+        // Exemplo: só funciona se criares o Equipamento antes
+        // Equipamento raquete = new Equipamento(...);
+        // campo.Equipamentos.Add(raquete);
+
+        Espacos.Add(campo);
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // -------------- Reservas ------------------------------------------------
+    public Reserva CriarReserva(Cliente cliente, EspacoDesportivo espaco, DateTime dia,
+                                TimeSpan horaInicio, TimeSpan horaFim)
+    {
+        if (cliente == null)
+        {
+            Console.WriteLine("Erro: O cliente é obrigatório.");
+            return null;
+        }
+
+        if (espaco == null)
+        {
+            Console.WriteLine("Erro: O espaço desportivo é obrigatório.");
+            return null;
+        }
+
+        // Verificar se o espaço existe no sistema
+        bool espacoExiste = false;
+        foreach (EspacoDesportivo e in Espacos)
+        {
+            if (e.IdEspaco == espaco.IdEspaco)
+            {
+                espacoExiste = true;
+                break;
+            }
+        }
+
+        if (!espacoExiste)
+        {
+            Console.WriteLine("Erro: O espaço não existe no sistema.");
+            return null;
+        }
+
+        if (espaco.EstadoEspaco != "Disponivel")
+        {
+            Console.WriteLine("Erro: O espaço não está disponível para reservas.");
+            return null;
+        }
+
+        if (horaFim <= horaInicio)
+        {
+            Console.WriteLine("Erro: A hora de fim tem de ser posterior à hora de início.");
+            return null;
+        }
+
+        if (dia.Date.Add(horaInicio) < DateTime.Now)
+        {
+            Console.WriteLine("Erro: Não é possível reservar no passado.");
+            return null;
+        }
+
+        // Verificar conflitos e calcular o próximo Id
+        int maiorId = 0;
+        foreach (Reserva r in Reservas)
+        {
+            if (r.Id > maiorId)
+            {
+                maiorId = r.Id;
+            }
+
+            if (r.Espaco.IdEspaco == espaco.IdEspaco &&
+                r.Dia.Date == dia.Date &&
+                r.Estado != "Cancelada" &&
+                horaInicio < r.HoraFim &&
+                horaFim > r.HoraInicio)
+            {
+                Console.WriteLine("Erro: Já existe uma reserva para esse espaço nesse horário.");
+                return null;
+            }
+        }
+
+        Reserva novaReserva = new Reserva(maiorId + 1, cliente, espaco, dia.Date, horaInicio, horaFim, "Confirmada");
+
+        Reservas.Add(novaReserva);
+        return novaReserva;
+    }
+
+
+
     public List<Reserva> ObterReservasDoUtilizador(Utilizador utilizador)
     {
         List<Reserva> reservasDoUtilizador = new List<Reserva>();

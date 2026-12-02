@@ -18,13 +18,28 @@ nossoSistema.IniciarSessao("ana@x.pt", "1234");
 
 novoUtilizador.MostrarPerfil(novoUtilizador);
 
-// Opção "Ver as minhas reservas"
+if (nossoSistema.IniciarSessao("ana@x.pt", "1234") is true) {
+    novoUtilizador.AtualizarPerfil(nossoSistema, novoUtilizador, "Ana Silva", "ana.silva@x.pt", "novaPass");
+    novoUtilizador.MostrarPerfil(novoUtilizador);
+}
+
 if (nossoSistema.UtilizadorAutenticado is Cliente cliente) {
+    EspacoDesportivo campo = nossoSistema.Espacos[0];
+
+    Reserva reserva = cliente.CriarReserva(
+        nossoSistema,
+        campo,
+        DateTime.Today.AddDays(1),
+        new TimeSpan(18, 0, 0),
+        new TimeSpan(19, 0, 0));
+
+    if (reserva != null) {
+        Console.WriteLine("Reserva " + reserva.Id + " criada com sucesso!");
+    }
     cliente.MostrarReservas(nossoSistema);
 }
-else {
-    Console.WriteLine("Apenas clientes autenticados podem ver reservas.");
-}
+
+
 
 
 /*
@@ -32,20 +47,4 @@ else {
 nossoSistema.Reservas.Add(new Reserva(1, (Cliente)cliente, null, DateTime.Today, new TimeSpan(10, 0, 0), new TimeSpan(11, 0, 0), "Confirmada"));
 Console.WriteLine($"Reservas da Ana (esperado 1): {nossoSistema.ObterReservasDoUtilizador(cliente).Count}");
 Console.WriteLine($"Reservas do Admin (esperado 0): {nossoSistema.ObterReservasDoUtilizador(admin).Count}");
-
-// 4. Alterar dados
-nossoSistema.AtualizarPerfil(cliente, "Ana Silva", "ana.silva@x.pt", "novaPass");
-Console.WriteLine($"Perfil atualizado: {cliente.NomeUtilizador}, {cliente.Email}");
-Console.WriteLine($"Login com dados novos: {(nossoSistema.EfetuarLogin("ana.silva@x.pt", "novaPass") != null ? "OK" : "FALHOU")}");
-
-// Email de outro utilizador deve dar erro
-try
-{
-    nossoSistema.AtualizarPerfil(cliente, "Ana", "admin@x.pt", "x");
-    Console.WriteLine("Email repetido: FALHOU (não lançou erro)");
-}
-catch (InvalidOperationException)
-{
-    Console.WriteLine("Email repetido lança erro: OK");
-}
 */

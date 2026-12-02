@@ -128,7 +128,6 @@ public class Utilizador
                 nomeutilizador.PalavraPasse = novaPalavraPasse;
             }
             Console.WriteLine("Perfil atualizado com sucesso!");
-            Console.WriteLine("Novo perfil: Nome:" + nomeutilizador.NomeUtilizador + ", Email: " + nomeutilizador.Email + ", Palavra-passe: " + nomeutilizador.PalavraPasse);
         }
     }
 
