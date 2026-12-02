@@ -1,3 +1,5 @@
+using System;
+
 public class Utilizador
 {
     public int Id { get; set; }
@@ -131,8 +133,69 @@ public class Utilizador
         }
     }
 
+    // ----------------- Equipamentos ------------------------------------------------
+    public void MostrarEquipamentos(Sistema sistema)
+    {
+        if (sistema == null)
+        {
+            Console.WriteLine("Erro: O sistema é obrigatório.");
+            return;
+        }
 
+        if (sistema.Equipamentos.Count == 0)
+        {
+            Console.WriteLine("Não existem equipamentos registados.");
+            return;
+        }
 
+        Console.WriteLine("----- Lista de Equipamentos -----");
+
+        foreach (Equipamento e in sistema.Equipamentos)
+        {
+            Console.WriteLine("Id: " + e.IdEquipamento);
+            Console.WriteLine("Nome: " + e.NomeEquipamento);
+            Console.WriteLine("Tipo: " + e.TipoEquipamento);
+            Console.WriteLine("Quantidade disponível: " + e.QuantidadeDisponivel);
+            Console.WriteLine("---------------------------------");
+        }
+    }
+
+    public void PesquisarEquipamentos(Sistema sistema, string tipo)
+    {
+        if (sistema == null)
+        {
+            Console.WriteLine("Erro: O sistema é obrigatório.");
+            return;
+        }
+
+        if (tipo == null || tipo == "")
+        {
+            Console.WriteLine("Erro: Indique o tipo de equipamento a pesquisar.");
+            return;
+        }
+
+        bool encontrou = false;
+
+        Console.WriteLine("----- Resultado da Pesquisa -----");
+
+        foreach (Equipamento e in sistema.Equipamentos)
+        {
+            if (e.TipoEquipamento.ToLower() == tipo.ToLower())
+            {
+                encontrou = true;
+                Console.WriteLine("Id: " + e.IdEquipamento);
+                Console.WriteLine("Nome: " + e.NomeEquipamento);
+                Console.WriteLine("Tipo: " + e.TipoEquipamento);
+                Console.WriteLine("Quantidade disponível: " + e.QuantidadeDisponivel);
+                Console.WriteLine("---------------------------------");
+            }
+        }
+
+        if (!encontrou)
+        {
+            Console.WriteLine("Nenhum equipamento encontrado do tipo \"" + tipo + "\".");
+        }
+    }
 
 
 

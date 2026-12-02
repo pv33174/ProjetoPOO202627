@@ -22,6 +22,16 @@ public class Sistema
         // campo.Equipamentos.Add(raquete);
 
         Espacos.Add(campo);
+
+
+        Equipamento raquetePadel = new Equipamento(1, "Raquete de Padel", "Raquete", 10);
+        Equipamentos.Add(raquetePadel);
+        
+        Equipamento raqueteTenis = new Equipamento(2, "Raquete de Ténis", "Raquete", 10);
+        Equipamentos.Add(raqueteTenis);
+
+        Equipamento bola = new Equipamento(3, "Bola de Padel", "Bola", 20);
+        Equipamentos.Add(bola);
     }
 
 

@@ -39,6 +39,12 @@ if (nossoSistema.UtilizadorAutenticado is Cliente cliente) {
     cliente.MostrarReservas(nossoSistema);
 }
 
+nossoSistema.UtilizadorAutenticado.MostrarEquipamentos(nossoSistema);
+
+if (nossoSistema.UtilizadorAutenticado != null)
+{
+    nossoSistema.UtilizadorAutenticado.PesquisarEquipamentos(nossoSistema, "Raquete");
+}
 
 
 
