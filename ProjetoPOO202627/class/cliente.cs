@@ -33,6 +33,15 @@ public class Cliente : Utilizador
     }
 
 
+    public Reserva CriarReserva(Sistema sistema, EspacoDesportivo espaco, DateTime dia,
+                            TimeSpan horaInicio, TimeSpan horaFim)
+    {
+        return sistema.CriarReserva(this, espaco, dia, horaInicio, horaFim);
+    }
+
+
+
+
     /*
 
     // Criar uma nova reserva
