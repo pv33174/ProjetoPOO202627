@@ -72,7 +72,7 @@ public class Utilizador
 
 
     // Cria um Utilizador (administrador) e guarda-o na lista. Mostra mensagem se o email ja existir.
-    public void RegistarAdministrador(Sistema sistema,string nomeUtilizador, string email, string palavraPasse)
+    public static Utilizador RegistarAdministrador(Sistema sistema,string nomeUtilizador, string email, string palavraPasse)
     {
         if (string.IsNullOrWhiteSpace(nomeUtilizador)) {
             Console.WriteLine("O nome não pode estar vazio.");
@@ -86,11 +86,11 @@ public class Utilizador
         else if (EmailJaExiste(sistema.Utilizadores, email)) {
             Console.WriteLine("Este email já existe.");
         }
-        else{
-            Utilizador novoAdmin = new Utilizador(CriarNovoId(sistema.Utilizadores), nomeUtilizador, email, palavraPasse, "administrador");
-            sistema.Utilizadores.Add(novoAdmin);
-            Console.WriteLine("Administrador registado com sucesso!");
-        }
+        
+        Utilizador novoAdmin = new Utilizador(CriarNovoId(sistema.Utilizadores), nomeUtilizador, email, palavraPasse, "admin");
+        sistema.Utilizadores.Add(novoAdmin);
+        Console.WriteLine("Administrador registado com sucesso!");
+        return novoAdmin;
     }
 
     
@@ -196,6 +196,9 @@ public class Utilizador
             Console.WriteLine("Nenhum equipamento encontrado do tipo \"" + tipo + "\".");
         }
     }
+
+
+    
 
 
 

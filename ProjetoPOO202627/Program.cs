@@ -12,14 +12,15 @@ app.Run();
 Sistema nossoSistema = new Sistema();
 
 // Registo
-Cliente novoUtilizador = Utilizador.RegistarCliente(nossoSistema, "ana", "ana@x.pt", "1234");
+Utilizador novoUtilizador = Utilizador.RegistarAdministrador(nossoSistema, "ana", "ana@x.pt", "1234");
+
 // Inicializar sessão (login)
 nossoSistema.IniciarSessao("ana@x.pt", "1234");
 
 novoUtilizador.MostrarPerfil(novoUtilizador);
 
 if (nossoSistema.IniciarSessao("ana@x.pt", "1234") is true) {
-    novoUtilizador.AtualizarPerfil(nossoSistema, novoUtilizador, "Ana Silva", "ana.silva@x.pt", "novaPass");
+    novoUtilizador.AtualizarPerfil(nossoSistema, novoUtilizador, "Novo Admin Maria", "maria.alves@x.pt", "novaPass");
     novoUtilizador.MostrarPerfil(novoUtilizador);
 }
 
@@ -41,10 +42,46 @@ if (nossoSistema.UtilizadorAutenticado is Cliente cliente) {
 
 nossoSistema.UtilizadorAutenticado.MostrarEquipamentos(nossoSistema);
 
+//se tiver sessão iniciada pesquisa equipamentos
 if (nossoSistema.UtilizadorAutenticado != null)
 {
     nossoSistema.UtilizadorAutenticado.PesquisarEquipamentos(nossoSistema, "Raquete");
 }
+
+//se tiver sessão iniciada adiciona equipamentos
+if (nossoSistema.UtilizadorAutenticado != null)
+{
+    nossoSistema.AdicionarEquipamento("Bola de Ténis", "Bola", 30);
+}
+
+//se tiver sessão iniciada elimina equipamento
+if (nossoSistema.UtilizadorAutenticado != null)
+{
+    nossoSistema.RemoverEquipamento(4);
+}
+
+if (nossoSistema.UtilizadorAutenticado != null)
+{
+    // Muda só a quantidade
+    nossoSistema.EditarEquipamento(1, "", "", 15);
+}
+
+if (nossoSistema.UtilizadorAutenticado != null)
+{
+    // Muda só o nome
+    nossoSistema.EditarEquipamento(1, "Raquete Pro de Padel", "", -1);
+}
+
+if (nossoSistema.UtilizadorAutenticado != null)
+{
+    // Muda nome e tipo, mantém a quantidade
+    nossoSistema.EditarEquipamento(2, "Raquete Júnior", "Raquete Infantil", -1);
+}
+
+
+nossoSistema.UtilizadorAutenticado.MostrarEquipamentos(nossoSistema);
+
+
 
 
 

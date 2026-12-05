@@ -23,7 +23,6 @@ public class Sistema
 
         Espacos.Add(campo);
 
-
         Equipamento raquetePadel = new Equipamento(1, "Raquete de Padel", "Raquete", 10);
         Equipamentos.Add(raquetePadel);
         
@@ -33,9 +32,6 @@ public class Sistema
         Equipamento bola = new Equipamento(3, "Bola de Padel", "Bola", 20);
         Equipamentos.Add(bola);
     }
-
-
-
 
 
 
@@ -124,7 +120,6 @@ public class Sistema
     }
 
 
-
     public List<Reserva> ObterReservasDoUtilizador(Utilizador utilizador)
     {
         List<Reserva> reservasDoUtilizador = new List<Reserva>();
@@ -168,6 +163,176 @@ public class Sistema
         return false;
     }
 
+
+    // --------------------------------------------------- Equipamentos ------------------------------------------------
+    public void AdicionarEquipamento(string nome, string tipo, int quantidade)
+    {
+        // Só o administrador pode adicionar
+        if (UtilizadorAutenticado.TipoDeUtilizador.ToLower() != "admin")
+        {
+            Console.WriteLine("Erro: Apenas o administrador pode adicionar equipamento.");
+            return;
+        }
+
+        //Validar os dados
+        if (nome == null || nome.Trim() == "")
+        {
+            Console.WriteLine("Erro: O nome do equipamento é obrigatório.");
+            return;
+        }
+
+        if (tipo == null || tipo.Trim() == "")
+        {
+            Console.WriteLine("Erro: O tipo do equipamento é obrigatório.");
+            return;
+        }
+
+        if (quantidade <= 0)
+        {
+            Console.WriteLine("Erro: A quantidade tem de ser superior a zero.");
+            return;
+        }
+
+        //Evitar duplicados (mesmo nome e tipo)
+        foreach (Equipamento e in Equipamentos)
+        {
+            if (e.NomeEquipamento.ToLower() == nome.ToLower() &&
+                e.TipoEquipamento.ToLower() == tipo.ToLower())
+            {
+                Console.WriteLine("Erro: Já existe um equipamento com esse nome e tipo.");
+                return;
+            }
+        }
+
+        //Gerar um novo Id (maior Id existente + 1)
+        int novoId = 1;
+        foreach (Equipamento e in Equipamentos)
+        {
+            if (e.IdEquipamento >= novoId)
+            {
+                novoId = e.IdEquipamento + 1;
+            }
+        }
+
+        // Criar e guardar
+        Equipamento novoEquip = new Equipamento(novoId, nome, tipo, quantidade);
+        Equipamentos.Add(novoEquip);
+
+        Console.WriteLine("Equipamento adicionado com sucesso! Id: " + novoId);
+        //Console.WriteLine(novoEquip.IdEquipamento + "," + novoEquip.NomeEquipamento + "," + novoEquip.TipoEquipamento + "," + novoEquip.QuantidadeDisponivel );
+    }
+
+    public void RemoverEquipamento(int idEquipamento)
+    {
+        // Só o administrador pode remover
+        if (UtilizadorAutenticado.TipoDeUtilizador.ToLower() != "admin")
+        {
+            Console.WriteLine("Erro: Apenas o administrador pode remover equipamento.");
+            return;
+        }
+
+        // Procurar o equipamento pelo Id
+        Equipamento encontrado = null;
+
+        foreach (Equipamento e in Equipamentos)
+        {
+            if (e.IdEquipamento == idEquipamento)
+            {
+                encontrado = e;
+                break;
+            }
+        }
+
+        if (encontrado == null)
+        {
+            Console.WriteLine("Erro: Não existe nenhum equipamento com o Id " + idEquipamento + ".");
+            return;
+        }
+
+        // Remover da lista geral
+        Equipamentos.Remove(encontrado);
+
+        // Remover também dos espaços desportivos que o tenham associado
+        foreach (EspacoDesportivo espaco in Espacos)
+        {
+            espaco.Equipamentos.Remove(encontrado);
+        }
+
+        Console.WriteLine("Equipamento \"" + encontrado.NomeEquipamento + "\" removido com sucesso!");
+    }
+
+
+    public void EditarEquipamento(int idEquipamento, string novoNome, string novoTipo, int novaQuantidade)
+    {
+        // Só o administrador pode editar
+        if (UtilizadorAutenticado.TipoDeUtilizador.ToLower() != "admin")
+        {
+            Console.WriteLine("Erro: Apenas o administrador pode editar equipamento.");
+            return;
+        }
+
+        // Procurar o equipamento pelo Id
+        Equipamento encontrado = null;
+
+        foreach (Equipamento e in Equipamentos)
+        {
+            if (e.IdEquipamento == idEquipamento)
+            {
+                encontrado = e;
+                break;
+            }
+        }
+
+        if (encontrado == null)
+        {
+            Console.WriteLine("Erro: Não existe nenhum equipamento com o Id " + idEquipamento + ".");
+            return;
+        }
+
+        // Se o campo vier vazio, mantém o valor anterior
+        string nomeFinal = encontrado.NomeEquipamento;
+        string tipoFinal = encontrado.TipoEquipamento;
+        int quantidadeFinal = encontrado.QuantidadeDisponivel;
+
+        if (!string.IsNullOrWhiteSpace(novoNome))
+        {
+            nomeFinal = novoNome;
+        }
+
+        if (!string.IsNullOrWhiteSpace(novoTipo))
+        {
+            tipoFinal = novoTipo;
+        }
+
+        if (novaQuantidade != -1)
+        {
+            if (novaQuantidade < 0)
+            {
+                Console.WriteLine("Erro: A quantidade não pode ser negativa.");
+                return;
+            }
+            quantidadeFinal = novaQuantidade;
+        }
+
+        // Evitar duplicados (outro equipamento com o mesmo nome e tipo)
+        foreach (Equipamento e in Equipamentos)
+        {
+            if (e.IdEquipamento != idEquipamento &&
+                e.NomeEquipamento.ToLower() == nomeFinal.ToLower() &&
+                e.TipoEquipamento.ToLower() == tipoFinal.ToLower())
+            {
+                Console.WriteLine("Erro: Já existe outro equipamento com esse nome e tipo.");
+                return;
+            }
+        }
+
+        // Aplicar as alterações (só depois de tudo validado)
+        encontrado.NomeEquipamento = nomeFinal;
+        encontrado.TipoEquipamento = tipoFinal;
+        encontrado.QuantidadeDisponivel = quantidadeFinal;
+
+        Console.WriteLine("Equipamento editado com sucesso!");
+    }
     
 
 
