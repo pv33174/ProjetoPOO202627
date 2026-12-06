@@ -334,7 +334,79 @@ public class Sistema
         Console.WriteLine("Equipamento editado com sucesso!");
     }
     
+    // --------------------------------------------------- Gerir Utilizadores ------------------------------------------------
+    public void ListarUtilizadores()
+    {
+        // Só o administrador pode listar
+        if (UtilizadorAutenticado.TipoDeUtilizador.ToLower() != "admin")
+        {
+            Console.WriteLine("Erro: Apenas o administrador pode listar utilizadores.");
+            return;
+        }
 
+        // Verificar se existem utilizadores
+        if (Utilizadores.Count == 0)
+        {
+            Console.WriteLine("Não existem utilizadores registados.");
+            return;
+        }
+
+        // Mostrar todos (sem a palavra-passe)
+        Console.WriteLine("----- Lista de Utilizadores -----");
+
+        foreach (Utilizador u in Utilizadores)
+        {
+            Console.WriteLine("Id: " + u.Id);
+            Console.WriteLine("Nome: " + u.NomeUtilizador);
+            Console.WriteLine("Email: " + u.Email);
+            Console.WriteLine("Tipo: " + u.TipoDeUtilizador);
+            Console.WriteLine("---------------------------------");
+        }
+    }
+
+    public Utilizador ObterUtilizadorPorId(int id)
+    {
+        // Só o administrador pode pesquisar
+        if (UtilizadorAutenticado.TipoDeUtilizador.ToLower() != "admin")
+        {
+            Console.WriteLine("Erro: Apenas o administrador pode pesquisar utilizadores.");
+            return null;
+        }
+
+        // Procurar pelo Id
+        foreach (Utilizador u in Utilizadores)
+        {
+            if (u.Id == id)
+            {
+                return u;
+            }
+        }
+
+        Console.WriteLine("Erro: Não existe nenhum utilizador com o Id " + id + ".");
+        return null;
+    }
+
+    public Utilizador ObterUtilizadorPorEmail(string email)
+    {
+        // Só o administrador pode pesquisar
+        if (UtilizadorAutenticado.TipoDeUtilizador.ToLower() != "admin")
+        {
+            Console.WriteLine("Erro: Apenas o administrador pode pesquisar utilizadores.");
+            return null;
+        }
+
+        // Procurar pelo Email
+        foreach (Utilizador u in Utilizadores)
+        {
+            if (u.Email == email)
+            {
+                return u;
+            }
+        }
+
+        Console.WriteLine("Erro: Não existe nenhum utilizador com o Email " + email + ".");
+        return null;
+    }
 
 
 
@@ -357,95 +429,15 @@ public class Sistema
 
 
     /*
-
-    // Procurar por email
-    public Utilizador? ObterPorEmail(string email)
-    {
-        foreach (Utilizador u in Utilizadores)
-        {
-            if (string.Equals(u.Email, email, StringComparison.OrdinalIgnoreCase))
-            {
-                return u;
-            }
-        }
-
-        return null;
-    }
-
-
-    // Procurar por ID
-    public Utilizador? ObterPorId(int id)
-    {
-        foreach (Utilizador u in Utilizadores)
-        {
-            if (u.Id == id)
-            {
-                return u;
-            }
-        }
-
-        return null;
-    }
-
-
-    // Reservas de um utilizador
-    public List<Reserva> ObterReservasPorUtilizador(int idUtilizador)
-    {
-        List<Reserva> resultado = new List<Reserva>();
-
-        foreach (Reserva r in Reservas)
-        {
-            if (r.Cliente.Id == idUtilizador)
-            {
-                resultado.Add(r);
-            }
-        }
-
-        return resultado;
-    }
-
-
-
-
-    // Guardar reserva
-    public void GuardarReserva(Reserva reserva)
-    {
-        Reservas.Add(reserva);
-    }
-
-
-    // Atribuir ID à reserva
-    public int AtribuirIdReserva()
-    {
-        return Reservas.Count + 1;
-    }
-
-
-    // Obter todos os utilizadores
-    public List<Utilizador> ObterTodos()
-    {
-        return Utilizadores;
-    }
-
-
     // Métodos do Espaço
     public void CriarEspaco() { }
     public void EliminarEspaco() { }
     public void AlterarEspaco() { }
-
-
-    // Métodos Equipamentos
-    public void CriarEquipamento() { }
-    public void EliminarEquipamento() { }
-    public void AlterarEquipamento() { }
-
 
     // Métodos Admin - Utilizadores
     public void ConsultarUtilizadores() { }
     public void EliminarUtilizador() { }
     
     */
-
-
     
 }

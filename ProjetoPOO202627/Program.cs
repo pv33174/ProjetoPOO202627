@@ -82,6 +82,22 @@ if (nossoSistema.UtilizadorAutenticado != null)
 nossoSistema.UtilizadorAutenticado.MostrarEquipamentos(nossoSistema);
 
 
+if (nossoSistema.UtilizadorAutenticado != null)
+{
+    nossoSistema.ListarUtilizadores();
+}
+
+if (nossoSistema.UtilizadorAutenticado != null)
+{
+    nossoSistema.ObterUtilizadorPorId(1);
+} 
+
+if (nossoSistema.UtilizadorAutenticado != null)
+{
+    nossoSistema.ObterUtilizadorPorId(0);
+} 
+
+
 
 
 
