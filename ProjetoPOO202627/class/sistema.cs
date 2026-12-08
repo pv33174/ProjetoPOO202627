@@ -423,6 +423,237 @@ public class Sistema
 
 
 
+    // -------------- Espaços ------------------------------------------------
+
+    // admin, cliente: mostrar lista de espaços
+    public void MostrarEspacos()
+    {
+        if (Espacos.Count == 0)
+        {
+            Console.WriteLine("Não existem espaços registados.");
+            return;
+        }
+
+        Console.WriteLine("----- Lista de Espaços -----");
+
+        foreach (EspacoDesportivo e in Espacos)
+        {
+            MostrarEspaco(e);
+        }
+    }
+
+    // Auxiliar: mostra um espaço
+    private void MostrarEspaco(EspacoDesportivo e)
+    {
+        Console.WriteLine("Id: " + e.IdEspaco);
+        Console.WriteLine("Nome: " + e.NomeEspaco);
+        Console.WriteLine("Tipo: " + e.TipoEspaco);
+        Console.WriteLine("Localização: " + e.LocalizacaoEspaco);
+        Console.WriteLine("Capacidade máxima: " + e.CapacidadeMax);
+        Console.WriteLine("Estado: " + e.EstadoEspaco);
+        Console.WriteLine("---------------------------------");
+    }
+
+    // admin, cliente: pesquisar com filtros
+    // Qualquer filtro pode ficar vazio ("") ou null para ser ignorado.
+    // capacidadeMinima = 0 ignora o filtro.
+    public void PesquisarEspacos(string tipo, string localizacao, string estado, int capacidadeMinima)
+    {
+        bool encontrou = false;
+
+        Console.WriteLine("----- Resultado da Pesquisa -----");
+
+        foreach (EspacoDesportivo e in Espacos)
+        {
+            bool corresponde = true;
+
+            if (!string.IsNullOrEmpty(tipo) &&
+                e.TipoEspaco.ToLower() != tipo.ToLower())
+            {
+                corresponde = false;
+            }
+
+            if (!string.IsNullOrEmpty(localizacao) &&
+                !e.LocalizacaoEspaco.ToLower().Contains(localizacao.ToLower()))
+            {
+                corresponde = false;
+            }
+
+            if (!string.IsNullOrEmpty(estado) &&
+                e.EstadoEspaco.ToLower() != estado.ToLower())
+            {
+                corresponde = false;
+            }
+
+            if (e.CapacidadeMax < capacidadeMinima)
+            {
+                corresponde = false;
+            }
+
+            if (corresponde)
+            {
+                encontrou = true;
+                MostrarEspaco(e);
+            }
+        }
+
+        if (!encontrou)
+        {
+            Console.WriteLine("Nenhum espaço encontrado com esses filtros.");
+        }
+    }
+
+    // Procurar um espaço pelo Id (devolve null se não existir)
+    public EspacoDesportivo ObterEspacoPorId(int id)
+    {
+        foreach (EspacoDesportivo e in Espacos)
+        {
+            if (e.IdEspaco == id)
+            {
+                return e;
+            }
+        }
+
+        return null;
+    }
+
+    // admin: adicionar espaço (o Id é atribuído automaticamente)
+    public EspacoDesportivo AdicionarEspaco(string nome, string tipo, string localizacao,
+                                            int capacidadeMax, string estado)
+    {
+        if (string.IsNullOrEmpty(nome) || string.IsNullOrEmpty(tipo) ||
+            string.IsNullOrEmpty(localizacao))
+        {
+            Console.WriteLine("Erro: Nome, tipo e localização são obrigatórios.");
+            return null;
+        }
+
+        if (capacidadeMax <= 0)
+        {
+            Console.WriteLine("Erro: A capacidade máxima tem de ser maior que zero.");
+            return null;
+        }
+
+        if (estado != "Disponivel" && estado != "Indisponivel")
+        {
+            Console.WriteLine("Erro: O estado tem de ser \"Disponivel\" ou \"Indisponivel\".");
+            return null;
+        }
+
+        // Calcular o próximo Id
+        int maiorId = 0;
+        foreach (EspacoDesportivo e in Espacos)
+        {
+            if (e.IdEspaco > maiorId)
+            {
+                maiorId = e.IdEspaco;
+            }
+        }
+
+        EspacoDesportivo novo = new EspacoDesportivo(maiorId + 1, nome, tipo, localizacao, capacidadeMax, estado);
+        Espacos.Add(novo);
+
+        Console.WriteLine("Espaço adicionado com sucesso (Id " + novo.IdEspaco + ").");
+        return novo;
+    }
+
+
+    // admin: remover espaço
+public bool RemoverEspaco(int idEspaco)
+{
+    EspacoDesportivo espaco = ObterEspacoPorId(idEspaco);
+
+    if (espaco == null)
+    {
+        Console.WriteLine("Erro: Espaço não encontrado.");
+        return false;
+    }
+
+    // Não remover se tiver reservas ativas
+    foreach (Reserva r in Reservas)
+    {
+        if (r.Espaco.IdEspaco == idEspaco && r.Estado != "Cancelada")
+        {
+            Console.WriteLine("Erro: Não é possível remover um espaço com reservas ativas.");
+            return false;
+        }
+    }
+
+    Espacos.Remove(espaco);
+    Console.WriteLine("Espaço removido com sucesso.");
+    return true;
+}
+
+    // admin: editar espaço
+    // Para não alterar um campo: texto "" / null, ou número 0.
+    public bool EditarEspaco(int idEspaco, string novoNome, string novoTipo,
+                            string novaLocalizacao, int novaCapacidade, string novoEstado)
+    {
+        EspacoDesportivo espaco = ObterEspacoPorId(idEspaco);
+
+        if (espaco == null)
+        {
+            Console.WriteLine("Erro: Espaço não encontrado.");
+            return false;
+        }
+
+        if (novoEstado != null && novoEstado != "" &&
+            novoEstado != "Disponivel" && novoEstado != "Indisponivel")
+        {
+            Console.WriteLine("Erro: O estado tem de ser \"Disponivel\" ou \"Indisponivel\".");
+            return false;
+        }
+
+        if (novaCapacidade < 0)
+        {
+            Console.WriteLine("Erro: A capacidade não pode ser negativa.");
+            return false;
+        }
+
+        if (!string.IsNullOrEmpty(novoNome))
+        {
+            espaco.NomeEspaco = novoNome;
+        }
+
+        if (!string.IsNullOrEmpty(novoTipo))
+        {
+            espaco.TipoEspaco = novoTipo;
+        }
+
+        if (!string.IsNullOrEmpty(novaLocalizacao))
+        {
+            espaco.LocalizacaoEspaco = novaLocalizacao;
+        }
+
+        if (novaCapacidade > 0)
+        {
+            espaco.CapacidadeMax = novaCapacidade;
+        }
+
+        if (!string.IsNullOrEmpty(novoEstado))
+        {
+            espaco.EstadoEspaco = novoEstado;
+        }
+
+        Console.WriteLine("Espaço editado com sucesso.");
+        return true;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

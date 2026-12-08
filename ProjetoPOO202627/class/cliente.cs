@@ -39,6 +39,17 @@ public class Cliente : Utilizador
         return sistema.CriarReserva(this, espaco, dia, horaInicio, horaFim);
     }
 
+    public void MostrarEspacos(Sistema sistema)
+    {
+        sistema.MostrarEspacos();
+    }
+
+    public void PesquisarEspacos(Sistema sistema, string tipo, string localizacao,
+                                string estado, int capacidadeMinima)
+    {
+        sistema.PesquisarEspacos(tipo, localizacao, estado, capacidadeMinima);
+    }
+
 
 
 
@@ -81,5 +92,6 @@ public class Cliente : Utilizador
     */
 
     
+
    
 }
