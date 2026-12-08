@@ -107,3 +107,48 @@ nossoSistema.Reservas.Add(new Reserva(1, (Cliente)cliente, null, DateTime.Today,
 Console.WriteLine($"Reservas da Ana (esperado 1): {nossoSistema.ObterReservasDoUtilizador(cliente).Count}");
 Console.WriteLine($"Reservas do Admin (esperado 0): {nossoSistema.ObterReservasDoUtilizador(admin).Count}");
 */
+
+
+
+
+
+
+
+
+
+
+public class Administrador : Utilizador
+{
+    public Administrador(int id, string nomeUtilizador, string email, string palavraPasse, string tipoDeUtilizador)
+    : base(id, nomeUtilizador, email, palavraPasse, tipoDeUtilizador)
+    {
+    }
+
+    public void MostrarEspacos(Sistema sistema)
+    {
+        sistema.MostrarEspacos();
+    }
+
+    public void PesquisarEspacos(Sistema sistema, string tipo, string localizacao,
+                                 string estado, int capacidadeMinima)
+    {
+        sistema.PesquisarEspacos(tipo, localizacao, estado, capacidadeMinima);
+    }
+
+    public void AdicionarEspaco(Sistema sistema, string nome, string tipo, string localizacao,
+                                int capacidadeMax, string estado)
+    {
+        sistema.AdicionarEspaco(nome, tipo, localizacao, capacidadeMax, estado);
+    }
+
+    public void RemoverEspaco(Sistema sistema, int idEspaco)
+    {
+        sistema.RemoverEspaco(idEspaco);
+    }
+
+    public void EditarEspaco(Sistema sistema, int idEspaco, string novoNome, string novoTipo,
+                             string novaLocalizacao, int novaCapacidade, string novoEstado)
+    {
+        sistema.EditarEspaco(idEspaco, novoNome, novoTipo, novaLocalizacao, novaCapacidade, novoEstado);
+    }
+}

@@ -21,6 +21,12 @@ public class EspacoDesportivo
         EstadoEspaco = Estado;
         Equipamentos = new List<Equipamento>();
     }
+
+    
+
+
+
+
 }
 
 
