@@ -7,11 +7,11 @@ public class Cliente : Utilizador
     }
 
 
-    public void MostrarReservas(Sistema sistema)
+    public void MostrarReservas(Sistema nossoSistema)
     {
         bool encontrou = false;
 
-        foreach (Reserva r in sistema.Reservas)
+        foreach (Reserva r in nossoSistema.Reservas)
         {
             if (r.Cliente.Id == Id)
             {
@@ -33,21 +33,21 @@ public class Cliente : Utilizador
     }
 
 
-    public Reserva CriarReserva(Sistema sistema, EspacoDesportivo espaco, DateTime dia,
+    public Reserva CriarReserva(Sistema nossoSistema, EspacoDesportivo espaco, DateTime dia,
                             TimeSpan horaInicio, TimeSpan horaFim)
     {
-        return sistema.CriarReserva(this, espaco, dia, horaInicio, horaFim);
+        return nossoSistema.CriarReserva(this, espaco, dia, horaInicio, horaFim);
     }
 
-    public void MostrarEspacos(Sistema sistema)
+    public void MostrarEspacos(Sistema nossoSistema)
     {
-        sistema.MostrarEspacos();
+        nossoSistema.MostrarEspacos();
     }
 
-    public void PesquisarEspacos(Sistema sistema, string tipo, string localizacao,
+    public void PesquisarEspacos(Sistema nossoSistema, string tipo, string localizacao,
                                 string estado, int capacidadeMinima)
     {
-        sistema.PesquisarEspacos(tipo, localizacao, estado, capacidadeMinima);
+        nossoSistema.PesquisarEspacos(tipo, localizacao, estado, capacidadeMinima);
     }
 
 
