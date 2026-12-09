@@ -50,6 +50,16 @@ public class Cliente : Utilizador
         nossoSistema.PesquisarEspacos(tipo, localizacao, estado, capacidadeMinima);
     }
 
+    public bool CancelarReserva(Sistema sistema, int idReserva)
+    {
+        return sistema.CancelarReserva(this, idReserva);
+    }
+
+    public bool AlterarReserva(Sistema sistema, int idReserva, DateTime novoDia,
+                           TimeSpan novaHoraInicio, TimeSpan novaHoraFim)
+    {
+        return sistema.AlterarReserva(this, idReserva, novoDia, novaHoraInicio, novaHoraFim);
+    }
 
 
 
