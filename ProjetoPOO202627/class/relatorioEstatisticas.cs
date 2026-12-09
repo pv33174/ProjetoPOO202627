@@ -85,8 +85,9 @@ public class RelatorioEstatisticas
         return resultado;
     }
 
-    public void MostrarPainelRelatorios()
+    public void MostrarPainelRelatorios( )
         {
+        
             string opcao = "";
             while(opcao != "0")
             {
@@ -170,7 +171,7 @@ public class RelatorioEstatisticas
                         break;
 
                         
-                    }
+                }
             }
             
         }
