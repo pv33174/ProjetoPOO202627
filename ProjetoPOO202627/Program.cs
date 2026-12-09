@@ -47,18 +47,21 @@ if (nossoSistema.UtilizadorAutenticado is Cliente cliente) {
 
 
 
-// Espaços (métodos da classe Sistema)
+// Espaços 
 nossoSistema.MostrarEspacos();
 nossoSistema.PesquisarEspacos("Padel", "", "Disponivel", 4);
 nossoSistema.AdicionarEspaco("Campo de Ténis 1", "Ténis", "Porto", 4, "Disponivel");
 nossoSistema.EditarEspaco(1, "Campo de Padel A", "", "", 0, "Indisponivel");
 nossoSistema.RemoverEspaco(2);
 
-// Equipamentos (métodos da classe onde os colocaste)
+// Equipamentos 
 novoUtilizador.MostrarEquipamentos(nossoSistema);
 novoUtilizador.PesquisarEquipamentos(nossoSistema, "Raquete");
 
+// MostrarPainelRelatorios 
 
+RelatorioEstatisticas relatorio = new RelatorioEstatisticas(nossoSistema.Reservas, nossoSistema.Espacos);
+relatorio.MostrarPainelRelatorios();
 
 
 /*
