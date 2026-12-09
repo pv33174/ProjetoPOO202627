@@ -40,65 +40,30 @@ if (nossoSistema.UtilizadorAutenticado is Cliente cliente) {
     cliente.MostrarReservas(nossoSistema);
 }
 
-nossoSistema.UtilizadorAutenticado.MostrarEquipamentos(nossoSistema);
-
-//se tiver sessão iniciada pesquisa equipamentos
-if (nossoSistema.UtilizadorAutenticado != null)
-{
-    nossoSistema.UtilizadorAutenticado.PesquisarEquipamentos(nossoSistema, "Raquete");
-}
-
-//se tiver sessão iniciada adiciona equipamentos
-if (nossoSistema.UtilizadorAutenticado != null)
-{
-    nossoSistema.AdicionarEquipamento("Bola de Ténis", "Bola", 30);
-}
-
-//se tiver sessão iniciada elimina equipamento
-if (nossoSistema.UtilizadorAutenticado != null)
-{
-    nossoSistema.RemoverEquipamento(4);
-}
-
-if (nossoSistema.UtilizadorAutenticado != null)
-{
-    // Muda só a quantidade
-    nossoSistema.EditarEquipamento(1, "", "", 15);
-}
-
-if (nossoSistema.UtilizadorAutenticado != null)
-{
-    // Muda só o nome
-    nossoSistema.EditarEquipamento(1, "Raquete Pro de Padel", "", -1);
-}
-
-if (nossoSistema.UtilizadorAutenticado != null)
-{
-    // Muda nome e tipo, mantém a quantidade
-    nossoSistema.EditarEquipamento(2, "Raquete Júnior", "Raquete Infantil", -1);
-}
-
-
-nossoSistema.UtilizadorAutenticado.MostrarEquipamentos(nossoSistema);
-
-
-if (nossoSistema.UtilizadorAutenticado != null)
-{
-    nossoSistema.ListarUtilizadores();
-}
-
-if (nossoSistema.UtilizadorAutenticado != null)
-{
-    nossoSistema.ObterUtilizadorPorId(1);
-} 
-
-if (nossoSistema.UtilizadorAutenticado != null)
-{
-    nossoSistema.ObterUtilizadorPorId(0);
-} 
 
 
 
+
+
+
+
+// Espaços (métodos da classe Sistema)
+nossoSistema.MostrarEspacos();
+nossoSistema.PesquisarEspacos("Padel", "", "Disponivel", 4);
+nossoSistema.AdicionarEspaco("Campo de Ténis 1", "Ténis", "Porto", 4, "Disponivel");
+nossoSistema.EditarEspaco(1, "Campo de Padel A", "", "", 0, "Indisponivel");
+nossoSistema.RemoverEspaco(2);
+
+// Equipamentos (métodos da classe onde os colocaste)
+novoUtilizador.MostrarEquipamentos(nossoSistema);
+novoUtilizador.PesquisarEquipamentos(nossoSistema, "Raquete");
+
+
+
+
+/*
+nossoSistema.MostrarEquipamentos();
+nossoSistema.PesquisarEquipamentos("Raquete");
 
 
 /*
@@ -117,38 +82,6 @@ Console.WriteLine($"Reservas do Admin (esperado 0): {nossoSistema.ObterReservasD
 
 
 
-public class Administrador : Utilizador
-{
-    public Administrador(int id, string nomeUtilizador, string email, string palavraPasse, string tipoDeUtilizador)
-    : base(id, nomeUtilizador, email, palavraPasse, tipoDeUtilizador)
-    {
-    }
 
-    public void MostrarEspacos(Sistema sistema)
-    {
-        sistema.MostrarEspacos();
-    }
 
-    public void PesquisarEspacos(Sistema sistema, string tipo, string localizacao,
-                                 string estado, int capacidadeMinima)
-    {
-        sistema.PesquisarEspacos(tipo, localizacao, estado, capacidadeMinima);
-    }
-
-    public void AdicionarEspaco(Sistema sistema, string nome, string tipo, string localizacao,
-                                int capacidadeMax, string estado)
-    {
-        sistema.AdicionarEspaco(nome, tipo, localizacao, capacidadeMax, estado);
-    }
-
-    public void RemoverEspaco(Sistema sistema, int idEspaco)
-    {
-        sistema.RemoverEspaco(idEspaco);
-    }
-
-    public void EditarEspaco(Sistema sistema, int idEspaco, string novoNome, string novoTipo,
-                             string novaLocalizacao, int novaCapacidade, string novoEstado)
-    {
-        sistema.EditarEspaco(idEspaco, novoNome, novoTipo, novaLocalizacao, novaCapacidade, novoEstado);
-    }
-}
+    
