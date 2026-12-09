@@ -44,9 +44,9 @@ public class RelatorioEstatisticas
     }
 
     // Devolve o espaço com mais reservas
-    public EspacoDesportivo? ObterEspacoMaisUtilizado()
+    public EspacoDesportivo ObterEspacoMaisUtilizado()
     {
-        EspacoDesportivo? maisUtilizado = null;
+        EspacoDesportivo maisUtilizado = null;
         int maiorContagem = -1;
 
         foreach (EspacoDesportivo e in ListaEspacos)
