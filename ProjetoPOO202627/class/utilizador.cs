@@ -134,15 +134,15 @@ public class Utilizador
     }
 
     // ----------------- Equipamentos ------------------------------------------------
-    public void MostrarEquipamentos(Sistema nossoSistema)
+    public void MostrarEquipamentos(Sistema sistema)
     {
-        if (nossoSistema == null)
+        if (sistema == null)
         {
             Console.WriteLine("Erro: O sistema é obrigatório.");
             return;
         }
 
-        if (nossoSistema.Equipamentos.Count == 0)
+        if (sistema.Equipamentos.Count == 0)
         {
             Console.WriteLine("Não existem equipamentos registados.");
             return;
@@ -150,7 +150,7 @@ public class Utilizador
 
         Console.WriteLine("----- Lista de Equipamentos -----");
 
-        foreach (Equipamento e in nossoSistema.Equipamentos)
+        foreach (Equipamento e in sistema.Equipamentos)
         {
             Console.WriteLine("Id: " + e.IdEquipamento);
             Console.WriteLine("Nome: " + e.NomeEquipamento);
@@ -160,9 +160,9 @@ public class Utilizador
         }
     }
 
-    public void PesquisarEquipamentos(Sistema nossoSistema, string tipo)
+    public void PesquisarEquipamentos(Sistema sistema, string tipo)
     {
-        if (nossoSistema == null)
+        if (sistema == null)
         {
             Console.WriteLine("Erro: O sistema é obrigatório.");
             return;
@@ -178,7 +178,7 @@ public class Utilizador
 
         Console.WriteLine("----- Resultado da Pesquisa -----");
 
-        foreach (Equipamento e in nossoSistema.Equipamentos)
+        foreach (Equipamento e in sistema.Equipamentos)
         {
             if (e.TipoEquipamento.ToLower() == tipo.ToLower())
             {
@@ -344,11 +344,11 @@ public class Utilizador
         }
 
         // ------ Atribuir ID ------
-        static int AtribuirId(Sistema nossoSistema)
+        static int AtribuirId(Sistema sistema)
         {
             int maior = 0;
 
-            foreach (Utilizador u in nossoSistema.Utilizadores)
+            foreach (Utilizador u in sistema.Utilizadores)
             {
                 if (u.Id > maior)
                 {
