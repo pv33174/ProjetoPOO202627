@@ -207,6 +207,90 @@ public class Utilizador
 
 
 
+    public void MostrarEspacos(Sistema nossoSistema)
+    {
+        if (nossoSistema.Espacos.Count == 0)
+        {
+            Console.WriteLine("Não existem espaços registados.");
+            return;
+        }
+
+        Console.WriteLine("----- Lista de Espaços -----");
+
+        foreach (EspacoDesportivo e in nossoSistema.Espacos)
+        {
+            Console.WriteLine("Id: " + e.IdEspaco);
+            Console.WriteLine("Nome: " + e.NomeEspaco);
+            Console.WriteLine("Tipo: " + e.TipoEspaco);
+            Console.WriteLine("Localização: " + e.LocalizacaoEspaco);
+            Console.WriteLine("Capacidade máxima: " + e.CapacidadeMax);
+            Console.WriteLine("Estado: " + e.EstadoEspaco);
+            Console.WriteLine("---------------------------------");
+        }
+    }
+
+    // admin, cliente: pesquisar com filtros
+    // Qualquer filtro pode ficar vazio ("") ou null para ser ignorado.
+    // capacidadeMinima = 0 ignora o filtro.
+    public void PesquisarEspacos(Sistema nossoSistema ,string tipo, string localizacao, string estado, int capacidadeMinima)
+    {
+        bool encontrou = false;
+
+        Console.WriteLine("----- Resultado da Pesquisa -----");
+
+        foreach (EspacoDesportivo e in nossoSistema.Espacos)
+        {
+            bool corresponde = true;
+
+            if (!string.IsNullOrEmpty(tipo) &&
+                e.TipoEspaco.ToLower() != tipo.ToLower())
+            {
+                corresponde = false;
+            }
+
+            if (!string.IsNullOrEmpty(localizacao) &&
+                !e.LocalizacaoEspaco.ToLower().Contains(localizacao.ToLower()))
+            {
+                corresponde = false;
+            }
+
+            if (!string.IsNullOrEmpty(estado) &&
+                e.EstadoEspaco.ToLower() != estado.ToLower())
+            {
+                corresponde = false;
+            }
+
+            if (e.CapacidadeMax < capacidadeMinima)
+            {
+                corresponde = false;
+            }
+
+            if (corresponde)
+            {
+                encontrou = true;
+                Console.WriteLine("Id: " + e.IdEspaco);
+                Console.WriteLine("Nome: " + e.NomeEspaco);
+                Console.WriteLine("Tipo: " + e.TipoEspaco);
+                Console.WriteLine("Localização: " + e.LocalizacaoEspaco);
+                Console.WriteLine("Capacidade máxima: " + e.CapacidadeMax);
+                Console.WriteLine("Estado: " + e.EstadoEspaco);
+                Console.WriteLine("---------------------------------");
+               
+            }
+        }
+
+        if (!encontrou)
+        {
+            Console.WriteLine("Nenhum espaço encontrado com esses filtros.");
+        }
+    }
+
+
+
+
+
+
+
 
 
 

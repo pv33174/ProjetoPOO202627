@@ -48,8 +48,8 @@ if (nossoSistema.UtilizadorAutenticado is Cliente cliente) {
 
 
 // Espaços 
-nossoSistema.MostrarEspacos();
-nossoSistema.PesquisarEspacos("Padel", "", "Disponivel", 4);
+novoUtilizador.MostrarEspacos(nossoSistema);
+novoUtilizador.PesquisarEspacos(nossoSistema,"Padel", "", "Disponivel", 4);
 nossoSistema.AdicionarEspaco("Campo de Ténis 1", "Ténis", "Porto", 4, "Disponivel");
 nossoSistema.EditarEspaco(1, "Campo de Padel A", "", "", 0, "Indisponivel");
 nossoSistema.RemoverEspaco(2);
