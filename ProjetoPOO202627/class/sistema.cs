@@ -810,7 +810,7 @@ public class Sistema
     }
 
     // admin: adicionar espaço (o Id é atribuído automaticamente)
-    public void AdicionarEspaco(string nome, string tipo, string localizacao,
+    public EspacoDesportivo AdicionarEspaco(string nome, string tipo, string localizacao,
                                             int capacidadeMax, string estado)
     {
         // Só o administrador pode criar espaços
@@ -823,13 +823,13 @@ public class Sistema
             string.IsNullOrEmpty(localizacao))
         {
             Console.WriteLine("Erro: Nome, tipo e localização são obrigatórios.");
-            
+            return null;
         }
 
         if (capacidadeMax <= 0)
         {
             Console.WriteLine("Erro: A capacidade máxima tem de ser maior que zero.");
-            
+            return null;
         }
 
         if (estado != "Disponivel" && estado != "Indisponivel")
@@ -841,7 +841,7 @@ public class Sistema
         if (UtilizadorAutenticado.TipoDeUtilizador.ToLower() != "admin")
         {
             Console.WriteLine("Erro: Apenas o administrador pode adicionar espaços.");
-            return;
+            return null;
         }
 
         // Calcular o próximo Id
@@ -858,7 +858,7 @@ public class Sistema
         Espacos.Add(novoEspaco);
 
         Console.WriteLine("Espaço adicionado com sucesso (Id " + novoEspaco.IdEspaco + ").");
-        
+        return novoEspaco;
     }
 
 
@@ -902,7 +902,7 @@ public class Sistema
         // Só o administrador pode editar espaços
         if (!ValidarAdministrador())
         {
-            return false;
+            return;
         }
 
         EspacoDesportivo espaco = ObterEspacoPorId(idEspaco);
