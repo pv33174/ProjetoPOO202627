@@ -810,7 +810,7 @@ public class Sistema
     }
 
     // admin: adicionar espaço (o Id é atribuído automaticamente)
-    public EspacoDesportivo AdicionarEspaco(string nome, string tipo, string localizacao,
+    public void AdicionarEspaco(string nome, string tipo, string localizacao,
                                             int capacidadeMax, string estado)
     {
         // Só o administrador pode criar espaços
@@ -823,19 +823,25 @@ public class Sistema
             string.IsNullOrEmpty(localizacao))
         {
             Console.WriteLine("Erro: Nome, tipo e localização são obrigatórios.");
-            return null;
+            
         }
 
         if (capacidadeMax <= 0)
         {
             Console.WriteLine("Erro: A capacidade máxima tem de ser maior que zero.");
-            return null;
+            
         }
 
         if (estado != "Disponivel" && estado != "Indisponivel")
         {
             Console.WriteLine("Erro: O estado tem de ser \"Disponivel\" ou \"Indisponivel\".");
-            return null;
+            
+        }
+
+        if (UtilizadorAutenticado.TipoDeUtilizador.ToLower() != "admin")
+        {
+            Console.WriteLine("Erro: Apenas o administrador pode adicionar espaços.");
+            return;
         }
 
         // Calcular o próximo Id
@@ -848,11 +854,11 @@ public class Sistema
             }
         }
 
-        EspacoDesportivo novo = new EspacoDesportivo(maiorId + 1, nome, tipo, localizacao, capacidadeMax, estado);
-        Espacos.Add(novo);
+        EspacoDesportivo novoEspaco = new EspacoDesportivo(maiorId + 1, nome, tipo, localizacao, capacidadeMax, estado);
+        Espacos.Add(novoEspaco);
 
-        Console.WriteLine("Espaço adicionado com sucesso (Id " + novo.IdEspaco + ").");
-        return novo;
+        Console.WriteLine("Espaço adicionado com sucesso (Id " + novoEspaco.IdEspaco + ").");
+        
     }
 
 
@@ -890,7 +896,7 @@ public class Sistema
 
     // admin: editar espaço
     // Para não alterar um campo: texto "" / null, ou número 0.
-    public bool EditarEspaco(int idEspaco, string novoNome, string novoTipo,
+    public void EditarEspaco(int idEspaco, string novoNome, string novoTipo,
                             string novaLocalizacao, int novaCapacidade, string novoEstado)
     {
         // Só o administrador pode editar espaços
@@ -904,20 +910,20 @@ public class Sistema
         if (espaco == null)
         {
             Console.WriteLine("Erro: Espaço não encontrado.");
-            return false;
+            
         }
 
         if (novoEstado != null && novoEstado != "" &&
             novoEstado != "Disponivel" && novoEstado != "Indisponivel")
         {
             Console.WriteLine("Erro: O estado tem de ser \"Disponivel\" ou \"Indisponivel\".");
-            return false;
+            
         }
 
         if (novaCapacidade < 0)
         {
             Console.WriteLine("Erro: A capacidade não pode ser negativa.");
-            return false;
+            
         }
 
         if (!string.IsNullOrEmpty(novoNome))
@@ -946,7 +952,7 @@ public class Sistema
         }
 
         Console.WriteLine("Espaço editado com sucesso.");
-        return true;
+        
     }
 
 
