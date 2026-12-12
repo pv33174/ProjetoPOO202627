@@ -1,5 +1,3 @@
-
-
 public class RelatorioEstatisticas
 {
     private List<Reserva> ListaReservas = new List<Reserva>();

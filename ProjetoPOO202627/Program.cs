@@ -233,6 +233,49 @@ Console.WriteLine(u1 != null ? "Encontrado: " + u1.NomeUtilizador : "Não encont
 nossoSistema.ObterUtilizadorPorId(99);                         // não existe
 nossoSistema.ObterUtilizadorPorEmail("naoexiste@email.com");   // não existe
 
+Titulo("8.7 Relatórios e estatísticas");
+
+// O relatório recebe as listas do sistema (por referência, ficam sempre atualizadas)
+RelatorioEstatisticas relatorio = new RelatorioEstatisticas(nossoSistema.Reservas, nossoSistema.Espacos);
+
+// ---- Total de reservas ----
+int total = relatorio.ObterTotalReservas();
+Console.WriteLine("Total de reservas: " + total + " (esperado: 5, conta também as canceladas)");
+
+// ---- Reservas por espaço ----
+EspacoDesportivo campoFechado = nossoSistema.Espacos[1];
+Console.WriteLine("Campo de Padel 1: " + relatorio.ObterReservasPorEspaco(campo) + " (esperado: 5)");
+Console.WriteLine("Campo Fechado: " + relatorio.ObterReservasPorEspaco(campoFechado) + " (esperado: 0)");
+
+// ---- Espaço mais utilizado ----
+EspacoDesportivo maisUsado = relatorio.ObterEspacoMaisUtilizado();
+Console.WriteLine("Mais utilizado: " + (maisUsado != null ? maisUsado.NomeEspaco : "null") + " (esperado: Campo de Padel 1)");
+
+// ---- Por período de datas ----
+Console.WriteLine("Amanhã a amanhã: " + relatorio.ObterReservasPorPeriodoData(amanha, amanha).Count + " (esperado: 5)");
+Console.WriteLine("Hoje a hoje: " + relatorio.ObterReservasPorPeriodoData(DateTime.Today, DateTime.Today).Count + " (esperado: 0)");
+Console.WriteLine("Hoje a depois de amanhã: " + relatorio.ObterReservasPorPeriodoData(DateTime.Today, amanha.AddDays(1)).Count + " (esperado: 5)");
+Console.WriteLine("Intervalo invertido: " + relatorio.ObterReservasPorPeriodoData(amanha, DateTime.Today).Count + " (esperado: 0)");
+
+// ---- Por período de horas ----
+Console.WriteLine("10:00-12:00: " + relatorio.ObterReservasPorPeriodoTempo(new TimeSpan(10, 0, 0), new TimeSpan(12, 0, 0)).Count + " (esperado: 3, reservas 1, 2 e 4)");
+Console.WriteLine("16:00-18:00: " + relatorio.ObterReservasPorPeriodoTempo(new TimeSpan(16, 0, 0), new TimeSpan(18, 0, 0)).Count + " (esperado: 1, reserva 3)");
+Console.WriteLine("00:00-08:00: " + relatorio.ObterReservasPorPeriodoTempo(new TimeSpan(0, 0, 0), new TimeSpan(8, 0, 0)).Count + " (esperado: 0)");
+
+// ---- Listas vazias ----
+RelatorioEstatisticas vazio = new RelatorioEstatisticas(new List<Reserva>(), new List<EspacoDesportivo>());
+Console.WriteLine("Vazio, total: " + vazio.ObterTotalReservas() + " (esperado: 0)");
+Console.WriteLine("Vazio, mais utilizado: " + (vazio.ObterEspacoMaisUtilizado() == null ? "null" : "FALHOU") + " (esperado: null)");
+
+// ---- Relatório acompanha o sistema ----
+nossoSistema.TerminarSessao();
+nossoSistema.IniciarSessao("rui@email.com", "1234");
+nossoSistema.CriarReserva(rui, campo, amanha, new TimeSpan(22, 0, 0), new TimeSpan(23, 0, 0));
+Console.WriteLine("Total depois de nova reserva: " + relatorio.ObterTotalReservas() + " (esperado: 6)");
+
+nossoSistema.TerminarSessao();
+nossoSistema.IniciarSessao("admin@email.com", "admin");
+
 // ---------- 9. Sem sessão ----------
 Titulo("9. Sem sessão iniciada");
 nossoSistema.TerminarSessao();
