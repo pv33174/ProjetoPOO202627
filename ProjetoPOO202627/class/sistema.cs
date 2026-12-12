@@ -42,6 +42,68 @@ public class Sistema
 
 
 
+
+
+    // --------------------------------------------------- Autenticação ------------------------------------------------
+    // Devolve true se existir um utilizador autenticado
+    public bool EstaAutenticado()
+    {
+        return UtilizadorAutenticado != null;
+    }
+
+    public void TerminarSessao()
+    {
+        UtilizadorAutenticado = null;
+    }
+
+    // Inicia sessão com email e palavra-passe. Devolve true se correu bem.
+    public bool IniciarSessao(string email, string palavraPasse)
+    {
+        foreach (Utilizador u in Utilizadores)
+        {
+            if (u.Email.ToLower() == email.ToLower() && u.PalavraPasse == palavraPasse)
+            {
+                UtilizadorAutenticado = u;
+                Console.WriteLine("Sessão iniciada com sucesso!");
+                return true;
+            }
+        }
+        Console.WriteLine("Email ou palavra-passe incorretos.");
+        return false;
+    }
+
+    public bool ValidarAdministrador()
+    {
+        Utilizador autenticado = UtilizadorAutenticado;
+
+        if (autenticado == null)
+        {
+            Console.WriteLine("Nenhum utilizador autenticado.");
+            return false;
+        }
+
+        if (autenticado is Cliente)
+        {
+            Console.WriteLine("Apenas o administrador pode fazer esta operação.");
+            return false;
+        }
+
+        return true;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // -------------- Reservas ------------------------------------------------
     public Reserva CriarReserva(Cliente cliente, EspacoDesportivo espaco, DateTime dia,
                                 TimeSpan horaInicio, TimeSpan horaFim)
@@ -120,13 +182,13 @@ public class Sistema
     }
 
 
-    public List<Reserva> ObterReservasDoUtilizador(Utilizador utilizador)
+    public List<Reserva> ObterReservasDoUtilizador(Cliente cliente)
     {
         List<Reserva> reservasDoUtilizador = new List<Reserva>();
 
         foreach (Reserva r in Reservas)
         {
-            if (r.Cliente == utilizador)
+            if (r.Cliente == cliente)
             {
                 reservasDoUtilizador.Add(r);
             }
@@ -136,305 +198,239 @@ public class Sistema
     }
 
     // Procura uma reserva pelo id, mas só se pertencer ao cliente indicado
-private Reserva ProcurarReservaDoCliente(Cliente cliente, int idReserva)
-{
-    foreach (Reserva r in Reservas)
+    public Reserva ProcurarReservaDoCliente(Cliente cliente, int idReserva)
     {
-        if (r.Id == idReserva && r.Cliente.Id == cliente.Id)
+        List<Reserva> reservasDoUtilizador = ObterReservasDoUtilizador(cliente);
+
+        foreach (Reserva r in reservasDoUtilizador)
         {
-            return r;
-        }
-    }
-    return null;
-}
-
-public bool CancelarReserva(Cliente cliente, int idReserva)
-{
-    Reserva reserva = ProcurarReservaDoCliente(cliente, idReserva);
-
-    if (reserva == null)
-    {
-        Console.WriteLine("Reserva não encontrada.");
-        return false;
-    }
-
-    if (reserva.Estado == "Cancelada")
-    {
-        Console.WriteLine("Essa reserva já está cancelada.");
-        return false;
-    }
-
-    reserva.Estado = "Cancelada";
-    Console.WriteLine("Reserva nº " + reserva.Id + " cancelada com sucesso.");
-    return true;
-}
-
-public bool AlterarReserva(Cliente cliente, int idReserva, DateTime novoDia,
-                           TimeSpan novaHoraInicio, TimeSpan novaHoraFim)
-{
-    Reserva reserva = ProcurarReservaDoCliente(cliente, idReserva);
-
-    if (reserva == null)
-    {
-        Console.WriteLine("Reserva não encontrada.");
-        return false;
-    }
-
-    if (reserva.Estado == "Cancelada")
-    {
-        Console.WriteLine("Não é possível alterar uma reserva cancelada.");
-        return false;
-    }
-
-    if (novaHoraInicio >= novaHoraFim)
-    {
-        Console.WriteLine("A hora de início tem de ser anterior à hora de fim.");
-        return false;
-    }
-
-    if (novoDia.Date < DateTime.Today)
-    {
-        Console.WriteLine("Não é possível reservar para uma data passada.");
-        return false;
-    }
-
-    // Verifica se o novo horário colide com outra reserva no mesmo espaço
-    foreach (Reserva r in Reservas)
-    {
-        if (r.Id != reserva.Id
-            && r.Espaco == reserva.Espaco
-            && r.Estado != "Cancelada"
-            && r.Dia.Date == novoDia.Date
-            && novaHoraInicio < r.HoraFim
-            && novaHoraFim > r.HoraInicio)
-        {
-            Console.WriteLine("O espaço já está reservado nesse horário.");
-            return false;
-        }
-    }
-
-    reserva.Dia = novoDia.Date;
-    reserva.HoraInicio = novaHoraInicio;
-    reserva.HoraFim = novaHoraFim;
-    Console.WriteLine("Reserva nº " + reserva.Id + " alterada com sucesso.");
-    return true;
-}
-
-private bool EAdministrador()
-{
-    if (UtilizadorAutenticado == null || UtilizadorAutenticado.TipoDeUtilizador != "Administrador")
-    {
-        Console.WriteLine("Não tem permissões para esta operação.");
-        return false;
-    }
-    return true;
-}
-
-// Listar Reservas
-public void ListarReservas()
-{
-    if (!EAdministrador())
-    {
-        return;
-    }
-
-    if (Reservas.Count == 0)
-    {
-        Console.WriteLine("Não existem reservas.");
-        return;
-    }
-
-    foreach (Reserva r in Reservas)
-    {
-        MostrarReserva(r);
-    }
-}
-
-// Mostrar Reserva
-public void MostrarReserva(Reserva r)
-{
-    Console.WriteLine("Reserva nº " + r.Id);
-    Console.WriteLine("Cliente: " + r.Cliente.NomeUtilizador);
-    Console.WriteLine("Espaço: " + r.Espaco.NomeEspaco + " (" + r.Espaco.TipoEspaco + ")");
-    Console.WriteLine("Local: " + r.Espaco.LocalizacaoEspaco);
-    Console.WriteLine("Dia: " + r.Dia.ToString("dd/MM/yyyy"));
-    Console.WriteLine("Horário: " + r.HoraInicio.ToString(@"hh\:mm") + " - " + r.HoraFim.ToString(@"hh\:mm"));
-    Console.WriteLine("Estado: " + r.Estado);
-    Console.WriteLine("-----------------------------");
-}
-
-// Obter Espaço Por Id
-public EspacoDesportivo ObterEspacoPorId(int idEspaco)
-{
-    foreach (EspacoDesportivo e in Espacos)
-    {
-        if (e.IdEspaco == idEspaco)
-        {
-            return e;
-        }
-    }
-    return null;
-}
-
-// Obter Reservas Espaço
-public List<Reserva> ObterReservasEspaco(EspacoDesportivo espaco)
-{
-    List<Reserva> resultado = new List<Reserva>();
-
-    foreach (Reserva r in Reservas)
-    {
-        if (r.Espaco == espaco)
-        {
-            resultado.Add(r);
-        }
-    }
-    return resultado;
-}
-
-// Obter Reserva Por Id
-public Reserva ObterReservaPorId(int idReserva)
-{
-    foreach (Reserva r in Reservas)
-    {
-        if (r.Id == idReserva)
-        {
-            return r;
-        }
-    }
-    return null;
-}
-
-// Verifica se o horário colide com outra reserva ativa no mesmo espaço
-private bool HaConflito(Reserva reserva, DateTime dia, TimeSpan inicio, TimeSpan fim)
-{
-    foreach (Reserva r in Reservas)
-    {
-        if (r.Id != reserva.Id
-            && r.Espaco == reserva.Espaco
-            && r.Estado != "Cancelada"
-            && r.Dia.Date == dia.Date
-            && inicio < r.HoraFim
-            && fim > r.HoraInicio)
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
-// Alterar Reserva (administrador)
-public bool AlterarReserva(int idReserva, DateTime novoDia, TimeSpan novaHoraInicio, TimeSpan novaHoraFim)
-{
-    if (!EAdministrador())
-    {
-        return false;
-    }
-
-    Reserva reserva = ObterReservaPorId(idReserva);
-
-    if (reserva == null)
-    {
-        Console.WriteLine("Reserva não encontrada.");
-        return false;
-    }
-
-    if (reserva.Estado == "Cancelada")
-    {
-        Console.WriteLine("Não é possível alterar uma reserva cancelada.");
-        return false;
-    }
-
-    if (novaHoraInicio >= novaHoraFim)
-    {
-        Console.WriteLine("A hora de início tem de ser anterior à hora de fim.");
-        return false;
-    }
-
-    if (HaConflito(reserva, novoDia, novaHoraInicio, novaHoraFim))
-    {
-        Console.WriteLine("O espaço já está reservado nesse horário.");
-        return false;
-    }
-
-    reserva.Dia = novoDia.Date;
-    reserva.HoraInicio = novaHoraInicio;
-    reserva.HoraFim = novaHoraFim;
-    Console.WriteLine("Reserva nº " + reserva.Id + " alterada com sucesso.");
-    return true;
-}
-
-// Atualizar Estado Reserva
-public bool AtualizarEstadoReserva(int idReserva, string novoEstado)
-{
-    if (!EAdministrador())
-    {
-        return false;
-    }
-
-    if (novoEstado != "Confirmada" && novoEstado != "Cancelada")
-    {
-        Console.WriteLine("Estado inválido. Use \"Confirmada\" ou \"Cancelada\".");
-        return false;
-    }
-
-    Reserva reserva = ObterReservaPorId(idReserva);
-
-    if (reserva == null)
-    {
-        Console.WriteLine("Reserva não encontrada.");
-        return false;
-    }
-
-    // Ao voltar a confirmar uma reserva cancelada, o horário pode já estar ocupado
-    if (novoEstado == "Confirmada" && reserva.Estado == "Cancelada"
-        && HaConflito(reserva, reserva.Dia, reserva.HoraInicio, reserva.HoraFim))
-    {
-        Console.WriteLine("Não é possível confirmar: o espaço já está reservado nesse horário.");
-        return false;
-    }
-
-    reserva.Estado = novoEstado;
-    Console.WriteLine("Estado da reserva nº " + reserva.Id + " atualizado para " + novoEstado + ".");
-    return true;
-}
-
-
-    // --------------------------------------------------- Autenticação ------------------------------------------------
-    // Devolve true se existir um utilizador autenticado
-    public bool EstaAutenticado()
-    {
-        return UtilizadorAutenticado != null;
-    }
-
-    public void TerminarSessao()
-    {
-        UtilizadorAutenticado = null;
-    }
-
-    // Inicia sessão com email e palavra-passe. Devolve true se correu bem.
-    public bool IniciarSessao(string email, string palavraPasse)
-    {
-        foreach (Utilizador u in Utilizadores)
-        {
-            if (u.Email.ToLower() == email.ToLower() && u.PalavraPasse == palavraPasse)
+            if (r.Id == idReserva)
             {
-                UtilizadorAutenticado = u;
-                Console.WriteLine("Sessão iniciada com sucesso!");
-                return true;
+                return r;
             }
         }
-        Console.WriteLine("Email ou palavra-passe incorretos.");
-        return false;
+        return null;
     }
 
+    public bool CancelarReserva(Cliente cliente, int idReserva)
+    {
+        Reserva reserva = ProcurarReservaDoCliente(cliente, idReserva);
+
+        if (reserva == null)
+        {
+            Console.WriteLine("Reserva não encontrada.");
+            return false;
+        }
+
+        if (reserva.Estado == "Cancelada")
+        {
+            Console.WriteLine("Essa reserva já está cancelada.");
+            return false;
+        }
+        else
+        {
+            reserva.Estado = "Cancelada";
+        }
+
+        Console.WriteLine("Reserva nº " + reserva.Id + " cancelada com sucesso.");
+        return true;
+    }
+
+    public bool AlterarReserva(Cliente cliente, int idReserva, DateTime novoDia,
+                            TimeSpan novaHoraInicio, TimeSpan novaHoraFim)
+    {
+        Reserva reserva = ProcurarReservaDoCliente(cliente, idReserva);
+
+        if (reserva == null)
+        {
+            Console.WriteLine("Reserva não encontrada.");
+            return false;
+        }
+
+        if (reserva.Estado == "Cancelada")
+        {
+            Console.WriteLine("Não é possível alterar uma reserva cancelada.");
+            return false;
+        }
+
+        if (novaHoraInicio >= novaHoraFim)
+        {
+            Console.WriteLine("A hora de início tem de ser anterior à hora de fim.");
+            return false;
+        }
+
+        if (novoDia.Date < DateTime.Today)
+        {
+            Console.WriteLine("Não é possível reservar para uma data passada.");
+            return false;
+        }
+
+        // Verifica se o novo horário colide com outra reserva no mesmo espaço
+        foreach (Reserva r in Reservas)
+        {
+            if (r.Id != reserva.Id
+                && r.Espaco == reserva.Espaco
+                && r.Estado != "Cancelada"
+                && r.Dia.Date == novoDia.Date
+                && novaHoraInicio < r.HoraFim
+                && novaHoraFim > r.HoraInicio)
+            {
+                Console.WriteLine("O espaço já está reservado nesse horário.");
+                return false;
+            }
+        }
+
+        reserva.Dia = novoDia.Date;
+        reserva.HoraInicio = novaHoraInicio;
+        reserva.HoraFim = novaHoraFim;
+        Console.WriteLine("Reserva nº " + reserva.Id + " alterada com sucesso.");
+        return true;
+    }
+
+    // Atualizar Estado Reserva
+    public bool AtualizarEstadoReserva(int idReserva, string novoEstado)
+    {
+        // Só o administrador pode atualizar o estado da reserva
+        if (!ValidarAdministrador())
+        {
+            return false;
+        }
+
+        if (novoEstado != "Confirmada" && novoEstado != "Cancelada")
+        {
+            Console.WriteLine("Estado inválido. Use \"Confirmada\" ou \"Cancelada\".");
+            return false;
+        }
+
+        Reserva reserva = ObterReservaPorId(idReserva);
+
+        if (reserva == null)
+        {
+            Console.WriteLine("Reserva não encontrada.");
+            return false;
+        }
+
+        // Ao voltar a confirmar uma reserva cancelada, o horário pode já estar ocupado
+        if (reserva.Estado == "Cancelada" && novoEstado == "Confirmada")
+        {
+            foreach (Reserva r in Reservas)
+            {
+                if (r.Id != reserva.Id
+                    && r.Espaco == reserva.Espaco
+                    && r.Estado != "Cancelada"
+                    && r.Dia.Date == reserva.Dia.Date
+                    && reserva.HoraInicio < r.HoraFim
+                    && reserva.HoraFim > r.HoraInicio)
+                {
+                    Console.WriteLine("Não é possível confirmar: o espaço já está reservado nesse horário.");
+                    return false;
+                }
+            }
+        }
+
+        reserva.Estado = novoEstado;
+        Console.WriteLine("Estado da reserva nº " + reserva.Id + " atualizado para " + novoEstado + ".");
+        return true;
+    }
+
+    // Listar Reservas
+    public void ListarReservas()
+    {
+        // Só o administrador pode listar todas as reservas
+        if (!ValidarAdministrador())
+        {
+            return;
+        }
+
+        if (Reservas.Count == 0)
+        {
+            Console.WriteLine("Não existem reservas.");
+            return;
+        }
+
+        foreach (Reserva r in Reservas)
+        {
+            MostrarReserva(r);
+        }
+    }
+
+    // Mostrar Reserva
+    public void MostrarReserva(Reserva r)
+    {
+        Console.WriteLine("Reserva nº " + r.Id);
+        Console.WriteLine("Cliente: " + r.Cliente.NomeUtilizador);
+        Console.WriteLine("Espaço: " + r.Espaco.NomeEspaco + " (" + r.Espaco.TipoEspaco + ")");
+        Console.WriteLine("Local: " + r.Espaco.LocalizacaoEspaco);
+        Console.WriteLine("Dia: " + r.Dia.ToString("dd/MM/yyyy"));
+        Console.WriteLine("Horário: " + r.HoraInicio.ToString(@"hh\:mm") + " - " + r.HoraFim.ToString(@"hh\:mm"));
+        Console.WriteLine("Estado: " + r.Estado);
+        Console.WriteLine("-----------------------------");
+    }
+
+    // Obter Reserva Por Id
+    public Reserva ObterReservaPorId(int idReserva)
+    {
+        //só o administrador pode obter reservas de um espaço
+        if (!ValidarAdministrador())
+        {
+            return null;
+        }
+        
+        foreach (Reserva r in Reservas)
+        {
+            if (r.Id == idReserva)
+            {
+                return r;
+            }
+        }
+        return null;
+    }
+
+    // Obter Reservas Espaço
+    public List<Reserva> ObterReservasEspaco(EspacoDesportivo espaco)
+    {
+        // Só o administrador pode obter reservas de um espaço
+        if (!ValidarAdministrador())
+        {
+            return null;
+        }
+
+        List<Reserva> listaReservasEspacos = new List<Reserva>();
+
+        foreach (Reserva r in Reservas)
+        {
+            if (r.Espaco == espaco)
+            {
+                listaReservasEspacos.Add(r);
+            }
+        }
+        return listaReservasEspacos;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
 
     // --------------------------------------------------- Equipamentos ------------------------------------------------
     public void AdicionarEquipamento(string nome, string tipo, int quantidade)
     {
         // Só o administrador pode adicionar
-        if (UtilizadorAutenticado.TipoDeUtilizador.ToLower() != "admin")
+        if (!ValidarAdministrador())
         {
-            Console.WriteLine("Erro: Apenas o administrador pode adicionar equipamento.");
             return;
         }
 
@@ -489,9 +485,8 @@ public bool AtualizarEstadoReserva(int idReserva, string novoEstado)
     public void RemoverEquipamento(int idEquipamento)
     {
         // Só o administrador pode remover
-        if (UtilizadorAutenticado.TipoDeUtilizador.ToLower() != "admin")
+        if (!ValidarAdministrador())
         {
-            Console.WriteLine("Erro: Apenas o administrador pode remover equipamento.");
             return;
         }
 
@@ -529,9 +524,8 @@ public bool AtualizarEstadoReserva(int idReserva, string novoEstado)
     public void EditarEquipamento(int idEquipamento, string novoNome, string novoTipo, int novaQuantidade)
     {
         // Só o administrador pode editar
-        if (UtilizadorAutenticado.TipoDeUtilizador.ToLower() != "admin")
+        if (!ValidarAdministrador())
         {
-            Console.WriteLine("Erro: Apenas o administrador pode editar equipamento.");
             return;
         }
 
@@ -597,14 +591,28 @@ public bool AtualizarEstadoReserva(int idReserva, string novoEstado)
 
         Console.WriteLine("Equipamento editado com sucesso!");
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     
     // --------------------------------------------------- Gerir Utilizadores ------------------------------------------------
     public void ListarUtilizadores()
     {
         // Só o administrador pode listar
-        if (UtilizadorAutenticado.TipoDeUtilizador.ToLower() != "admin")
+        if (!ValidarAdministrador())
         {
-            Console.WriteLine("Erro: Apenas o administrador pode listar utilizadores.");
             return;
         }
 
@@ -631,9 +639,8 @@ public bool AtualizarEstadoReserva(int idReserva, string novoEstado)
     public Utilizador ObterUtilizadorPorId(int id)
     {
         // Só o administrador pode pesquisar
-        if (UtilizadorAutenticado.TipoDeUtilizador.ToLower() != "admin")
+        if (!ValidarAdministrador())
         {
-            Console.WriteLine("Erro: Apenas o administrador pode pesquisar utilizadores.");
             return null;
         }
 
@@ -653,9 +660,8 @@ public bool AtualizarEstadoReserva(int idReserva, string novoEstado)
     public Utilizador ObterUtilizadorPorEmail(string email)
     {
         // Só o administrador pode pesquisar
-        if (UtilizadorAutenticado.TipoDeUtilizador.ToLower() != "admin")
+        if (!ValidarAdministrador())
         {
-            Console.WriteLine("Erro: Apenas o administrador pode pesquisar utilizadores.");
             return null;
         }
 
@@ -684,10 +690,26 @@ public bool AtualizarEstadoReserva(int idReserva, string novoEstado)
 
 
 
+    // -------------------- Espaços -------------------------------------------------------------
+    // Obter Espaço Por Id
+    public EspacoDesportivo ObterEspacoPorId(int idEspaco)
+    {
+        // Só o administrador pode obter espaços
+        if (!ValidarAdministrador())
+        {
+            return null;
+        }
 
+        foreach (EspacoDesportivo e in Espacos)
+        {
+            if (e.IdEspaco == idEspaco)
+            {
+                return e;
+            }
+        }
+        return null;
+    }
 
-
-    // -------------- Espaços ------------------------------------------------
 
     // admin, cliente: mostrar lista de espaços
     public void MostrarEspacos()
@@ -707,7 +729,7 @@ public bool AtualizarEstadoReserva(int idReserva, string novoEstado)
     }
 
     // Auxiliar: mostra um espaço
-    private void MostrarEspaco(EspacoDesportivo e)
+    public void MostrarEspaco(EspacoDesportivo e)
     {
         Console.WriteLine("Id: " + e.IdEspaco);
         Console.WriteLine("Nome: " + e.NomeEspaco);
@@ -770,6 +792,12 @@ public bool AtualizarEstadoReserva(int idReserva, string novoEstado)
     // Procurar um espaço pelo Id (devolve null se não existir)
     public EspacoDesportivo ObterEspacoPorID(int id)
     {
+        // Só o administrador pode obter espaços
+        if (!ValidarAdministrador())
+        {
+            return null;
+        }
+
         foreach (EspacoDesportivo e in Espacos)
         {
             if (e.IdEspaco == id)
@@ -785,6 +813,12 @@ public bool AtualizarEstadoReserva(int idReserva, string novoEstado)
     public EspacoDesportivo AdicionarEspaco(string nome, string tipo, string localizacao,
                                             int capacidadeMax, string estado)
     {
+        // Só o administrador pode criar espaços
+        if (!ValidarAdministrador())
+        {
+            return null;
+        }
+
         if (string.IsNullOrEmpty(nome) || string.IsNullOrEmpty(tipo) ||
             string.IsNullOrEmpty(localizacao))
         {
@@ -823,36 +857,48 @@ public bool AtualizarEstadoReserva(int idReserva, string novoEstado)
 
 
     // admin: remover espaço
-public bool RemoverEspaco(int idEspaco)
-{
-    EspacoDesportivo espaco = ObterEspacoPorId(idEspaco);
-
-    if (espaco == null)
+    public bool RemoverEspaco(int idEspaco)
     {
-        Console.WriteLine("Erro: Espaço não encontrado.");
-        return false;
-    }
-
-    // Não remover se tiver reservas ativas
-    foreach (Reserva r in Reservas)
-    {
-        if (r.Espaco.IdEspaco == idEspaco && r.Estado != "Cancelada")
+        // Só o administrador pode remover espaços
+        if (!ValidarAdministrador())
         {
-            Console.WriteLine("Erro: Não é possível remover um espaço com reservas ativas.");
             return false;
         }
-    }
 
-    Espacos.Remove(espaco);
-    Console.WriteLine("Espaço removido com sucesso.");
-    return true;
-}
+        EspacoDesportivo espaco = ObterEspacoPorId(idEspaco);
+
+        if (espaco == null)
+        {
+            Console.WriteLine("Erro: Espaço não encontrado.");
+            return false;
+        }
+
+        // Não remover se tiver reservas ativas
+        foreach (Reserva r in Reservas)
+        {
+            if (r.Espaco.IdEspaco == idEspaco && r.Estado != "Cancelada")
+            {
+                Console.WriteLine("Erro: Não é possível remover um espaço com reservas ativas.");
+                return false;
+            }
+        }
+
+        Espacos.Remove(espaco);
+        Console.WriteLine("Espaço removido com sucesso.");
+        return true;
+    }
 
     // admin: editar espaço
     // Para não alterar um campo: texto "" / null, ou número 0.
     public bool EditarEspaco(int idEspaco, string novoNome, string novoTipo,
                             string novaLocalizacao, int novaCapacidade, string novoEstado)
     {
+        // Só o administrador pode editar espaços
+        if (!ValidarAdministrador())
+        {
+            return false;
+        }
+
         EspacoDesportivo espaco = ObterEspacoPorId(idEspaco);
 
         if (espaco == null)
@@ -923,16 +969,11 @@ public bool RemoverEspaco(int idEspaco)
 
 
 
-    /*
-    // Métodos do Espaço
-    public void CriarEspaco() { }
-    public void EliminarEspaco() { }
-    public void AlterarEspaco() { }
 
-    // Métodos Admin - Utilizadores
-    public void ConsultarUtilizadores() { }
-    public void EliminarUtilizador() { }
-    
-    */
+
+
+
+
+
     
 }
