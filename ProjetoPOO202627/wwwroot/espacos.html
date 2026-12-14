@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="utf-8" />
+    <title>Espaços Desportivos</title>
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+    <h1>Espaços Desportivos</h1>
+
+    <form id="form-espaco">
+        <input id="nome" placeholder="Nome" required />
+        <input id="tipo" placeholder="Tipo" required />
+        <input id="localizacao" placeholder="Localização" required />
+        <input id="capacidade" type="number" placeholder="Capacidade" required />
+        <input id="estado" placeholder="Estado" value="Disponivel" required />
+        <button type="submit">Adicionar</button>
+    </form>
+
+    <table id="tabela">
+        <thead>
+            <tr>
+                <th>ID</th><th>Nome</th><th>Tipo</th>
+                <th>Localização</th><th>Capacidade</th><th>Estado</th><th></th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <script src="js/api.js"></script>
+    <script>
+        async function carregar() {
+            const espacos = await api("/espacos");
+            const tbody = document.querySelector("#tabela tbody");
+            tbody.innerHTML = espacos.map(e => `
+                <tr>
+                    <td>${e.idEspaco}</td>
+                    <td>${e.nomeEspaco}</td>
+                    <td>${e.tipoEspaco}</td>
+                    <td>${e.localizacaoEspaco}</td>
+                    <td>${e.capacidadeMax}</td>
+                    <td>${e.estadoEspaco}</td>
+                    <td><button onclick="remover(${e.idEspaco})">Remover</button></td>
+                </tr>`).join("");
+        }
+
+        async function remover(id) {
+            await api("/espacos/" + id, "DELETE");
+            carregar();
+        }
+
+        document.getElementById("form-espaco").addEventListener("submit", async (ev) => {
+            ev.preventDefault();
+            await api("/espacos", "POST", {
+                nome: document.getElementById("nome").value,
+                tipo: document.getElementById("tipo").value,
+                localizacao: document.getElementById("localizacao").value,
+                capacidadeMax: parseInt(document.getElementById("capacidade").value),
+                estado: document.getElementById("estado").value
+            });
+            ev.target.reset();
+            carregar();
+        });
+
+        carregar();
+    </script>
+</body>
+</html>
