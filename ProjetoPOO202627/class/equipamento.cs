@@ -13,29 +13,4 @@ public class Equipamento
         TipoEquipamento = Tipo;
         QuantidadeDisponivel = Quantidade;
     }
-
-    // ------ Métodos ------
-    public bool VerificarDisponibilidade()
-    {
-        if (QuantidadeDisponivel > 0)
-        {
-            return true;
-        }
-        else
-        {
-            return false;
-        }
-    }
 }
-
-/*
-    Id: int
-    Nome: string
-    Tipo: string
-    QuantidadeTotal: int   <----------- sugiro eliminar, não é requisito do projeto
-    QuantidadeDisponivel: int
-
-    Métodos:
-    verificarDisponibilidade
-    atualizarStock   <---------------------- a classe sistema acaba por fazer isso
-*/

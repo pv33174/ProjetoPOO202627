@@ -1,5 +1,3 @@
-
-
 public class Reserva
 {
     public int Id { get; set; }
@@ -23,28 +21,4 @@ public class Reserva
         Estado = estado;
     }
 
-     //Metodos
-    public void ConfirmarReserva()
-    {
-        Estado = "Confirmada";
-    }
-
-
-    public void CancelarReserva()
-    {
-        Estado = "Cancelada";
-    }
-
-    public void AdicionarEquipamento()
-    {
-        
-    }
 }
-
-
-
-
-
-
-
-  

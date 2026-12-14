@@ -1,5 +1,3 @@
-
-
 public class EspacoDesportivo
 {
     public int IdEspaco{get; set; }

@@ -175,7 +175,7 @@ public class Sistema
             }
         }
 
-        Reserva novaReserva = new Reserva(maiorId + 1, cliente, espaco, dia.Date, horaInicio, horaFim, "Confirmada");
+        Reserva novaReserva = new Reserva(maiorId + 1, cliente, espaco, dia.Date, horaInicio, horaFim, "Pendente");
 
         Reservas.Add(novaReserva);
         return novaReserva;
@@ -307,6 +307,12 @@ public class Sistema
         if (reserva == null)
         {
             Console.WriteLine("Reserva não encontrada.");
+            return false;
+        }
+
+        if (reserva.Estado == novoEstado)
+        {
+            Console.WriteLine("A reserva já está no estado " + novoEstado + ".");
             return false;
         }
 
@@ -592,6 +598,85 @@ public class Sistema
         Console.WriteLine("Equipamento editado com sucesso!");
     }
 
+    public bool AssociarEquipamentoAEspaco(int idEspaco, int idEquipamento)
+    {
+        // Só o administrador pode associar
+        if (!ValidarAdministrador())
+        {
+            return false;
+        }
+
+        EspacoDesportivo espaco = ObterEspacoPorId(idEspaco);
+        if (espaco == null)
+        {
+            Console.WriteLine("Erro: Espaço não encontrado.");
+            return false;
+        }
+
+        Equipamento equipamento = null;
+        foreach (Equipamento e in Equipamentos)
+        {
+            if (e.IdEquipamento == idEquipamento)
+            {
+                equipamento = e;
+                break;
+            }
+        }
+
+        if (equipamento == null)
+        {
+            Console.WriteLine("Erro: Equipamento não encontrado.");
+            return false;
+        }
+
+        // Evitar associar duas vezes o mesmo equipamento
+        if (espaco.Equipamentos.Contains(equipamento))
+        {
+            Console.WriteLine("Erro: Esse equipamento já está associado a este espaço.");
+            return false;
+        }
+
+        espaco.Equipamentos.Add(equipamento);
+        Console.WriteLine("Equipamento associado ao espaço com sucesso.");
+        return true;
+    }
+
+    public bool DesassociarEquipamentoDeEspaco(int idEspaco, int idEquipamento)
+    {
+        // Só o administrador pode desassociar
+        if (!ValidarAdministrador())
+        {
+            return false;
+        }
+
+        EspacoDesportivo espaco = ObterEspacoPorId(idEspaco);
+        if (espaco == null)
+        {
+            Console.WriteLine("Erro: Espaço não encontrado.");
+            return false;
+        }
+
+        Equipamento equipamento = null;
+        foreach (Equipamento e in espaco.Equipamentos)
+        {
+            if (e.IdEquipamento == idEquipamento)
+            {
+                equipamento = e;
+                break;
+            }
+        }
+
+        if (equipamento == null)
+        {
+            Console.WriteLine("Erro: Esse equipamento não está associado a este espaço.");
+            return false;
+        }
+
+        espaco.Equipamentos.Remove(equipamento);
+        Console.WriteLine("Equipamento desassociado do espaço com sucesso.");
+        return true;
+    }
+
 
 
 
@@ -743,7 +828,7 @@ public class Sistema
     // admin, cliente: pesquisar com filtros
     // Qualquer filtro pode ficar vazio ("") ou null para ser ignorado.
     // capacidadeMinima = 0 ignora o filtro.
-    public void PesquisarEspacos(string tipo, string localizacao, string estado, int capacidadeMinima)
+    public void PesquisarEspacos(string tipo, string localizacao, string estado)
     {
         bool encontrou = false;
 
@@ -771,11 +856,6 @@ public class Sistema
                 corresponde = false;
             }
 
-            if (e.CapacidadeMax < capacidadeMinima)
-            {
-                corresponde = false;
-            }
-
             if (corresponde)
             {
                 encontrou = true;
@@ -792,12 +872,6 @@ public class Sistema
     // Procurar um espaço pelo Id (devolve null se não existir)
     public EspacoDesportivo ObterEspacoPorID(int id)
     {
-        // Só o administrador pode obter espaços
-        if (!ValidarAdministrador())
-        {
-            return null;
-        }
-
         foreach (EspacoDesportivo e in Espacos)
         {
             if (e.IdEspaco == id)
@@ -805,7 +879,6 @@ public class Sistema
                 return e;
             }
         }
-
         return null;
     }
 
@@ -910,20 +983,20 @@ public class Sistema
         if (espaco == null)
         {
             Console.WriteLine("Erro: Espaço não encontrado.");
-            
+            return;
         }
 
         if (novoEstado != null && novoEstado != "" &&
             novoEstado != "Disponivel" && novoEstado != "Indisponivel")
         {
             Console.WriteLine("Erro: O estado tem de ser \"Disponivel\" ou \"Indisponivel\".");
-            
+            return;
         }
 
         if (novaCapacidade < 0)
         {
             Console.WriteLine("Erro: A capacidade não pode ser negativa.");
-            
+            return;
         }
 
         if (!string.IsNullOrEmpty(novoNome))

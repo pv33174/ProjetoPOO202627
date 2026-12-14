@@ -6,7 +6,6 @@ public class Cliente : Utilizador
     {
     }
 
-
     public void MostrarReservas(Sistema sistema)
     {
         bool encontrou = false;
@@ -31,6 +30,4 @@ public class Cliente : Utilizador
             Console.WriteLine("Não tem reservas.");
         }
     }
-
-   
 }
