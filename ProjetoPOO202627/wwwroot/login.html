@@ -10,11 +10,102 @@
     <h1>TÍTULO</h1>
 
     <!-- conteúdo aqui -->
+     <div class="caixa">
+        <h1>Iniciar Sessão</h1>
+
+        <div class="campo">
+            <label for="email">Email</label>
+            <input type="email" id="email">
+        </div>
+
+        <div class="campo">
+            <label for="palavraPasse">Palavra-passe</label>
+            <input type="password" id="palavraPasse">
+        </div>
+
+        <button id="botaoEntrar">Entrar</button>
+
+        <p id="mensagem"></p>
+
+        <p class="link">Ainda não tens conta? <a href="registo.html">Registar</a></p>
+     </div>
+
 
     <script src="js/api.js"></script>
     <script src="js/menu.js"></script>
     <script>
         // código da página aqui
+    const campoEmail = document.getElementById("email");
+    const campoPalavraPasse = document.getElementById("palavraPasse");
+    const botaoEntrar = document.getElementById("botaoEntrar");
+    const mensagem = document.getElementById("mensagem");
+
+    function entrar() 
+    {
+        mensagem.textContent = "";
+
+        const email = campoEmail.value.trim();
+        const palavraPasse = campoPalavraPasse.value;
+
+        if (email === "" || palavraPasse === "") 
+        {
+            mensagem.textContent = "Preenche o email e a palavra-passe.";
+            return;
+        }
+
+        const corpo = { email: email, palavraPasse: palavraPasse };
+
+        fetch("/sessao", 
+        {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(corpo)
+        })
+
+        .then(function (resposta) 
+        {
+            if (!resposta.ok) 
+            {
+                
+                return resposta.text().then(function (texto) 
+                {
+                    throw new Error(texto || "Erro no servidor.");
+                });
+            
+            }
+                return resposta.json();
+        })
+
+        .then(function (dados) 
+        {
+            if (dados === false) 
+            {
+                mensagem.textContent = "Email ou palavra-passe incorretos.";
+                return;
+            }
+            window.location.href = "index.html";
+        })
+
+        .catch(function (e) 
+        {
+            mensagem.textContent = e.message;
+        });
+
+    }
+
+    botaoEntrar.addEventListener("click", entrar);
+
+    campoPalavraPasse.addEventListener("keydown", function (evento) 
+    {
+        if (evento.key === "Enter") 
+        {
+            entrar();
+        }
+        
+    });
+
+    
+
     </script>
 </body>
 </html>

@@ -10,11 +10,154 @@
     <h1>TÍTULO</h1>
 
     <!-- conteúdo aqui -->
+       <div class="caixa">
+        <h1>Registo</h1>
+
+        <div class="campo">
+            <label for="nomeUtilizador">Nome</label>
+            <input type="text" id="nomeUtilizador">
+        </div>
+
+        <div class="campo">
+            <label for="email">Email</label>
+            <input type="email" id="email">
+        </div>
+
+        <div class="campo">
+            <label for="palavraPasse">Palavra-passe</label>
+            <input type="password" id="palavraPasse">
+        </div>
+
+        <div class="campo">
+            <label for="confirmarPalavraPasse">Confirmar palavra-passe</label>
+            <input type="password" id="confirmarPalavraPasse">
+        </div>
+
+        <div class="campo">
+            <label for="tipo">Tipo de conta</label>
+            <select id="tipo">
+                <option value="cliente">Cliente</option>
+                <option value="administrador">Administrador</option>
+            </select>
+        </div>
+
+        <button id="botaoRegistar">Registar</button>
+
+        <p id="mensagem"></p>
+
+        <p class="link">Já tens conta? <a href="login.html">Iniciar sessão</a></p>
+    </div>
+
 
     <script src="js/api.js"></script>
     <script src="js/menu.js"></script>
     <script>
         // código da página aqui
+
+        const campoNome = document.getElementById("nomeUtilizador");
+        const campoEmail = document.getElementById("email");
+        const campoPalavraPasse = document.getElementById("palavraPasse");
+        const campoConfirmar = document.getElementById("confirmarPalavraPasse");
+        const campoTipo = document.getElementById("tipo");
+        const botaoRegistar = document.getElementById("botaoRegistar");
+        const mensagem = document.getElementById("mensagem");
+
+        function registar() 
+        {
+            mensagem.style.color = "red";
+            mensagem.textContent = "";
+
+            const nomeUtilizador = campoNome.value.trim();
+            const email = campoEmail.value.trim();
+            const palavraPasse = campoPalavraPasse.value;
+            const confirmar = campoConfirmar.value;
+            const tipo = campoTipo.value;
+
+            // 1. Validações simples (no próprio browser)
+            if (nomeUtilizador === "" || email === "" || palavraPasse === "") 
+            {
+                mensagem.textContent = "Preenche todos os campos.";
+                return;
+            }
+            if (palavraPasse !== confirmar) 
+            {
+                mensagem.textContent = "As palavras-passe não coincidem.";
+                return;
+            }
+
+            // 2. Escolher a rota conforme o tipo de conta
+            let rota = "/clientes";
+            if (tipo === "administrador") 
+            {
+                rota = "/administradores";
+            }
+
+            const corpo = 
+            {
+                nomeUtilizador: nomeUtilizador,
+                email: email,
+                palavraPasse: palavraPasse
+            };
+
+            // 3. Verificar se o email já existe
+            fetch("/utilizadores/email-existe?email=" + encodeURIComponent(email))
+
+                .then(function (resposta) 
+                {
+                    if (!resposta.ok) {
+                        return resposta.text().then(function (texto) 
+                        {
+                            throw new Error(texto || "Erro no servidor.");
+                        });
+                    }
+                    return resposta.json();
+                })
+
+                .then(function (existe) 
+                {
+                    if (existe === true) 
+                    {
+                        throw new Error("Esse email já está registado.");
+                    }
+
+                    // 4. Email livre: criar a conta
+                    return fetch(rota, 
+                    {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(corpo)
+                    });
+
+                })
+                
+                .then(function (resposta) 
+                {
+                    if (!resposta.ok) 
+                    {
+                        return resposta.text().then(function (texto) 
+                        {
+                            throw new Error(texto || "Erro no servidor.");
+                        });
+                    }
+
+                    // 5. Sucesso: avisar e ir para o login
+                    mensagem.style.color = "green";
+                    mensagem.textContent = "Conta criada com sucesso! A redirecionar...";
+                    setTimeout(function () 
+                    {
+                        window.location.href = "login.html";
+                    }, 1500);
+
+                })
+
+                .catch(function (e) 
+                {
+                    mensagem.textContent = e.message;
+                });
+    }
+
+        botaoRegistar.addEventListener("click", registar);
+        
     </script>
 </body>
 </html>
