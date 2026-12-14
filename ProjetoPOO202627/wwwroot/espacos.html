@@ -6,59 +6,177 @@
     <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
+    <div id="menu"></div>
     <h1>Espaços Desportivos</h1>
 
+    <!-- PESQUISA -->
+    <form id="form-pesquisa">
+        <input id="p-tipo" placeholder="Tipo" />
+        <input id="p-localizacao" placeholder="Localização" />
+        <select id="p-estado">
+            <option value="">Todos os estados</option>
+            <option value="Disponivel">Disponivel</option>
+            <option value="Indisponivel">Indisponivel</option>
+        </select>
+        <input id="p-capacidade" type="number" min="1" placeholder="Capacidade mínima" />
+        <button type="submit">Pesquisar</button>
+        <button type="button" id="limpar">Limpar</button>
+    </form>
+
+    <!-- ADICIONAR / EDITAR (só admin) -->
+    <h2 id="titulo-form">Adicionar espaço</h2>
     <form id="form-espaco">
         <input id="nome" placeholder="Nome" required />
         <input id="tipo" placeholder="Tipo" required />
         <input id="localizacao" placeholder="Localização" required />
-        <input id="capacidade" type="number" placeholder="Capacidade" required />
-        <input id="estado" placeholder="Estado" value="Disponivel" required />
-        <button type="submit">Adicionar</button>
+        <input id="capacidade" type="number" min="1" placeholder="Capacidade" required />
+        <select id="estado">
+            <option value="Disponivel">Disponivel</option>
+            <option value="Indisponivel">Indisponivel</option>
+        </select>
+        <button type="submit" id="btn-guardar">Adicionar</button>
+        <button type="button" id="btn-cancelar" style="display:none">Cancelar edição</button>
     </form>
+
+    <p id="mensagem"></p>
 
     <table id="tabela">
         <thead>
             <tr>
                 <th>ID</th><th>Nome</th><th>Tipo</th>
-                <th>Localização</th><th>Capacidade</th><th>Estado</th><th></th>
+                <th>Localização</th><th>Capacidade</th><th>Estado</th>
+                <th>Equipamentos</th><th></th>
             </tr>
         </thead>
         <tbody></tbody>
     </table>
 
     <script src="js/api.js"></script>
+    <script src="js/menu.js"></script>
     <script>
+        let idEmEdicao = null;   // null = a adicionar; número = a editar esse espaço
+
+        function mostrar(texto, erro = false) {
+            const p = document.getElementById("mensagem");
+            p.innerText = texto;
+            p.style.color = erro ? "red" : "green";
+        }
+
+        // ---------- LISTAR / PESQUISAR ----------
         async function carregar() {
-            const espacos = await api("/espacos");
-            const tbody = document.querySelector("#tabela tbody");
-            tbody.innerHTML = espacos.map(e => `
-                <tr>
-                    <td>${e.idEspaco}</td>
-                    <td>${e.nomeEspaco}</td>
-                    <td>${e.tipoEspaco}</td>
-                    <td>${e.localizacaoEspaco}</td>
-                    <td>${e.capacidadeMax}</td>
-                    <td>${e.estadoEspaco}</td>
-                    <td><button onclick="remover(${e.idEspaco})">Remover</button></td>
-                </tr>`).join("");
+            try {
+                const params = new URLSearchParams();
+                const tipo = document.getElementById("p-tipo").value.trim();
+                const loc = document.getElementById("p-localizacao").value.trim();
+                const estado = document.getElementById("p-estado").value;
+                const cap = document.getElementById("p-capacidade").value;
+
+                if (tipo) params.append("tipo", tipo);
+                if (loc) params.append("localizacao", loc);
+                if (estado) params.append("estado", estado);
+                if (cap) params.append("capacidadeMax", cap);
+
+                const url = "/espacos" + (params.toString() ? "?" + params.toString() : "");
+                const espacos = await api(url);
+
+                const tbody = document.querySelector("#tabela tbody");
+                tbody.innerHTML = espacos.map(e => `
+                    <tr>
+                        <td>${e.idEspaco}</td>
+                        <td>${e.nomeEspaco}</td>
+                        <td>${e.tipoEspaco}</td>
+                        <td>${e.localizacaoEspaco}</td>
+                        <td>${e.capacidadeMax}</td>
+                        <td>${e.estadoEspaco}</td>
+                        <td>${e.equipamentos.map(q => q.nomeEquipamento).join(", ") || "-"}</td>
+                        <td>
+                            <button onclick="editar(${e.idEspaco})">Editar</button>
+                            <button onclick="remover(${e.idEspaco})">Remover</button>
+                        </td>
+                    </tr>`).join("");
+
+                if (espacos.length === 0) mostrar("Nenhum espaço encontrado.");
+            } catch (e) {
+                mostrar(e.message, true);
+            }
         }
 
+        // ---------- REMOVER ----------
         async function remover(id) {
-            await api("/espacos/" + id, "DELETE");
-            carregar();
+            if (!confirm("Remover o espaço " + id + "?")) return;
+            try {
+                await api("/espacos/" + id, "DELETE");
+                mostrar("Espaço removido.");
+                carregar();
+            } catch (e) {
+                mostrar(e.message, true);
+            }
         }
 
+        // ---------- EDITAR ----------
+        async function editar(id) {
+            try {
+                const e = await api("/espacos/" + id);
+                idEmEdicao = id;
+                document.getElementById("nome").value = e.nomeEspaco;
+                document.getElementById("tipo").value = e.tipoEspaco;
+                document.getElementById("localizacao").value = e.localizacaoEspaco;
+                document.getElementById("capacidade").value = e.capacidadeMax;
+                document.getElementById("estado").value = e.estadoEspaco;
+
+                document.getElementById("titulo-form").innerText = "Editar espaço " + id;
+                document.getElementById("btn-guardar").innerText = "Guardar alterações";
+                document.getElementById("btn-cancelar").style.display = "inline";
+                window.scrollTo(0, 0);
+            } catch (err) {
+                mostrar(err.message, true);
+            }
+        }
+
+        function sairDaEdicao() {
+            idEmEdicao = null;
+            document.getElementById("form-espaco").reset();
+            document.getElementById("titulo-form").innerText = "Adicionar espaço";
+            document.getElementById("btn-guardar").innerText = "Adicionar";
+            document.getElementById("btn-cancelar").style.display = "none";
+        }
+
+        document.getElementById("btn-cancelar").addEventListener("click", sairDaEdicao);
+
+        // ---------- ADICIONAR OU GUARDAR EDIÇÃO ----------
         document.getElementById("form-espaco").addEventListener("submit", async (ev) => {
             ev.preventDefault();
-            await api("/espacos", "POST", {
+            const dados = {
                 nome: document.getElementById("nome").value,
                 tipo: document.getElementById("tipo").value,
                 localizacao: document.getElementById("localizacao").value,
                 capacidadeMax: parseInt(document.getElementById("capacidade").value),
                 estado: document.getElementById("estado").value
-            });
-            ev.target.reset();
+            };
+
+            try {
+                if (idEmEdicao === null) {
+                    await api("/espacos", "POST", dados);
+                    mostrar("Espaço adicionado.");
+                } else {
+                    await api("/espacos/" + idEmEdicao, "PUT", dados);
+                    mostrar("Espaço editado.");
+                }
+                sairDaEdicao();
+                carregar();
+            } catch (e) {
+                mostrar(e.message, true);
+            }
+        });
+
+        // ---------- PESQUISA ----------
+        document.getElementById("form-pesquisa").addEventListener("submit", (ev) => {
+            ev.preventDefault();
+            carregar();
+        });
+
+        document.getElementById("limpar").addEventListener("click", () => {
+            document.getElementById("form-pesquisa").reset();
             carregar();
         });
 
