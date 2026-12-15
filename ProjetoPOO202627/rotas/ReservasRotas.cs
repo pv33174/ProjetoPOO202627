@@ -16,6 +16,17 @@ public static class ReservasRotas
         };
     }
 
+    // Converte uma lista de reservas numa lista de objetos simples
+    private static List<object> ListaParaDto(List<Reserva> reservas)
+    {
+        List<object> resultado = new List<object>();
+        foreach (Reserva r in reservas)
+        {
+            resultado.Add(ParaDto(r));
+        }
+        return resultado;
+    }
+
     public static void MapReservas(this WebApplication app, Sistema sistema)
     {
         // VER TODAS AS RESERVAS (só admin)
@@ -24,37 +35,56 @@ public static class ReservasRotas
             if (!sistema.ValidarAdministrador())
                 return Results.Json(new { erro = "Só administradores podem ver todas as reservas." }, statusCode: 403);
 
-            return Results.Json(sistema.Reservas.Select(ParaDto).ToList());
+            return Results.Json(ListaParaDto(sistema.Reservas));
         });
 
         // VER AS RESERVAS DE UM CLIENTE
         app.MapGet("/utilizadores/{id:int}/reservas", (int id) =>
         {
-            var u = sistema.UtilizadorAutenticado;
+            Utilizador u = sistema.UtilizadorAutenticado;
             if (u == null)
                 return Results.Json(new { erro = "Tem de iniciar sessão." }, statusCode: 401);
 
             if (u is Cliente && u.Id != id)
                 return Results.Json(new { erro = "Só pode ver as suas reservas." }, statusCode: 403);
 
-            var cliente = sistema.Utilizadores.FirstOrDefault(x => x.Id == id) as Cliente;
+            Cliente cliente = null;
+            foreach (Utilizador x in sistema.Utilizadores)
+            {
+                if (x.Id == id)
+                {
+                    cliente = x as Cliente;
+                    break;
+                }
+            }
+
             if (cliente == null)
                 return Results.Json(new { erro = "Cliente não encontrado." }, statusCode: 404);
 
-            return Results.Json(sistema.ObterReservasDoUtilizador(cliente).Select(ParaDto).ToList());
+            return Results.Json(ListaParaDto(sistema.ObterReservasDoUtilizador(cliente)));
         });
 
         // CRIAR RESERVA (só cliente)
         app.MapPost("/reservas", (NovaReserva d) =>
         {
-            if (sistema.UtilizadorAutenticado is not Cliente cliente)
+            Cliente cliente = sistema.UtilizadorAutenticado as Cliente;
+            if (cliente == null)
                 return Results.Json(new { erro = "Só clientes com sessão iniciada podem reservar." }, statusCode: 403);
 
-            var espaco = sistema.Espacos.FirstOrDefault(e => e.IdEspaco == d.IdEspaco);
+            EspacoDesportivo espaco = null;
+            foreach (EspacoDesportivo e in sistema.Espacos)
+            {
+                if (e.IdEspaco == d.IdEspaco)
+                {
+                    espaco = e;
+                    break;
+                }
+            }
+
             if (espaco == null)
                 return Results.Json(new { erro = "Espaço não encontrado." }, statusCode: 404);
 
-            var criada = sistema.CriarReserva(cliente, espaco,
+            Reserva criada = sistema.CriarReserva(cliente, espaco,
                 DateTime.Parse(d.Dia), TimeSpan.Parse(d.HoraInicio), TimeSpan.Parse(d.HoraFim));
 
             if (criada == null)
@@ -78,13 +108,14 @@ public static class ReservasRotas
         // CANCELAR RESERVA (dono ou admin)
         app.MapPut("/reservas/{id:int}/cancelar", (int id) =>
         {
-            var u = sistema.UtilizadorAutenticado;
+            Utilizador u = sistema.UtilizadorAutenticado;
             if (u == null)
                 return Results.Json(new { erro = "Tem de iniciar sessão." }, statusCode: 401);
 
             bool ok;
-            if (u is Cliente cliente)
-                ok = sistema.CancelarReserva(cliente, id);          // só cancela as suas
+            Cliente cliente = u as Cliente;
+            if (cliente != null)
+                ok = sistema.CancelarReserva(cliente, id);           // só cancela as suas
             else
                 ok = sistema.AtualizarEstadoReserva(id, "Cancelada"); // admin
 
@@ -96,4 +127,11 @@ public static class ReservasRotas
     }
 }
 
-public record NovaReserva(int IdEspaco, string Dia, string HoraInicio, string HoraFim);
+// Classe que recebe o JSON enviado pela página
+public class NovaReserva
+{
+    public int IdEspaco { get; set; }
+    public string Dia { get; set; } = "";
+    public string HoraInicio { get; set; } = "";
+    public string HoraFim { get; set; } = "";
+}
