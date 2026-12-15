@@ -13,14 +13,14 @@ public static class AuthRotas
             if (!sistema.IniciarSessao(d.Email, d.PalavraPasse))
                 return Results.Json(new { erro = "Email ou palavra-passe incorretos." }, statusCode: 401);
 
-            var u = sistema.UtilizadorAutenticado!;
+            Utilizador u = sistema.UtilizadorAutenticado;
             return Results.Json(new { sucesso = true, id = u.Id, nomeUtilizador = u.NomeUtilizador, tipoDeUtilizador = u.TipoDeUtilizador });
         });
 
-        // ESTÁ AUTENTICADO? (o menu usa isto para saber se mostra links de admin)
+        // ESTÁ AUTENTICADO?
         app.MapGet("/sessao", () =>
         {
-            var u = sistema.UtilizadorAutenticado;
+            Utilizador u = sistema.UtilizadorAutenticado;
             if (u == null)
                 return Results.Json(new { autenticado = false });
 
@@ -54,11 +54,19 @@ public static class AuthRotas
         // REGISTAR CLIENTE (público)
         app.MapPost("/clientes", (RegistoPedido d) =>
         {
-            var erro = ValidarRegisto(sistema, d);
-            if (erro != null)
-                return erro;
+            if (string.IsNullOrWhiteSpace(d.NomeUtilizador))
+                return Results.Json(new { erro = "O nome não pode estar vazio." }, statusCode: 400);
 
-            var novo = Utilizador.RegistarCliente(sistema, d.NomeUtilizador, d.Email, d.PalavraPasse);
+            if (string.IsNullOrWhiteSpace(d.Email))
+                return Results.Json(new { erro = "O email não pode estar vazio." }, statusCode: 400);
+
+            if (string.IsNullOrWhiteSpace(d.PalavraPasse))
+                return Results.Json(new { erro = "A palavra-passe não pode estar vazia." }, statusCode: 400);
+
+            if (Utilizador.EmailJaExiste(sistema.Utilizadores, d.Email))
+                return Results.Json(new { erro = "Este email já existe." }, statusCode: 409);
+
+            Utilizador novo = Utilizador.RegistarCliente(sistema, d.NomeUtilizador, d.Email, d.PalavraPasse);
             if (novo == null)
                 return Results.Json(new { erro = "Não foi possível registar o cliente." }, statusCode: 400);
 
@@ -71,11 +79,19 @@ public static class AuthRotas
             if (!sistema.ValidarAdministrador())
                 return Results.Json(new { erro = "Só administradores podem registar administradores." }, statusCode: 403);
 
-            var erro = ValidarRegisto(sistema, d);
-            if (erro != null)
-                return erro;
+            if (string.IsNullOrWhiteSpace(d.NomeUtilizador))
+                return Results.Json(new { erro = "O nome não pode estar vazio." }, statusCode: 400);
 
-            var novo = Utilizador.RegistarAdministrador(sistema, d.NomeUtilizador, d.Email, d.PalavraPasse);
+            if (string.IsNullOrWhiteSpace(d.Email))
+                return Results.Json(new { erro = "O email não pode estar vazio." }, statusCode: 400);
+
+            if (string.IsNullOrWhiteSpace(d.PalavraPasse))
+                return Results.Json(new { erro = "A palavra-passe não pode estar vazia." }, statusCode: 400);
+
+            if (Utilizador.EmailJaExiste(sistema.Utilizadores, d.Email))
+                return Results.Json(new { erro = "Este email já existe." }, statusCode: 409);
+
+            Utilizador novo = Utilizador.RegistarAdministrador(sistema, d.NomeUtilizador, d.Email, d.PalavraPasse);
             if (novo == null)
                 return Results.Json(new { erro = "Não foi possível registar o administrador." }, statusCode: 400);
 
@@ -87,7 +103,7 @@ public static class AuthRotas
         // MOSTRAR PERFIL (sem palavra-passe)
         app.MapGet("/perfil", () =>
         {
-            var u = sistema.UtilizadorAutenticado;
+            Utilizador u = sistema.UtilizadorAutenticado;
             if (u == null)
                 return Results.Json(new { erro = "Tem de iniciar sessão." }, statusCode: 401);
 
@@ -97,40 +113,39 @@ public static class AuthRotas
         // ATUALIZAR PERFIL (campos vazios = mantém)
         app.MapPut("/perfil", (AtualizarPerfilPedido d) =>
         {
-            var u = sistema.UtilizadorAutenticado;
+            Utilizador u = sistema.UtilizadorAutenticado;
             if (u == null)
                 return Results.Json(new { erro = "Tem de iniciar sessão." }, statusCode: 401);
 
             if (!string.IsNullOrWhiteSpace(d.NovoEmail) &&
-                !string.Equals(d.NovoEmail, u.Email, StringComparison.OrdinalIgnoreCase) &&
+                d.NovoEmail.ToLower() != u.Email.ToLower() &&
                 Utilizador.EmailJaExiste(sistema.Utilizadores, d.NovoEmail))
                 return Results.Json(new { erro = "Este email já existe." }, statusCode: 409);
 
-            u.AtualizarPerfil(sistema, u, d.NovoNome ?? "", d.NovoEmail ?? "", d.NovaPalavraPasse ?? "");
+            u.AtualizarPerfil(sistema, u, d.NovoNome, d.NovoEmail, d.NovaPalavraPasse);
 
             return Results.Json(new { id = u.Id, nomeUtilizador = u.NomeUtilizador, email = u.Email, tipoDeUtilizador = u.TipoDeUtilizador });
         });
     }
-
-    // Validações comuns ao registo de cliente e de admin. Devolve null se estiver tudo bem.
-    private static IResult? ValidarRegisto(Sistema sistema, RegistoPedido d)
-    {
-        if (string.IsNullOrWhiteSpace(d.NomeUtilizador))
-            return Results.Json(new { erro = "O nome não pode estar vazio." }, statusCode: 400);
-
-        if (string.IsNullOrWhiteSpace(d.Email))
-            return Results.Json(new { erro = "O email não pode estar vazio." }, statusCode: 400);
-
-        if (string.IsNullOrWhiteSpace(d.PalavraPasse))
-            return Results.Json(new { erro = "A palavra-passe não pode estar vazia." }, statusCode: 400);
-
-        if (Utilizador.EmailJaExiste(sistema.Utilizadores, d.Email))
-            return Results.Json(new { erro = "Este email já existe." }, statusCode: 409);
-
-        return null;
-    }
 }
 
-public record LoginPedido(string Email, string PalavraPasse);
-public record RegistoPedido(string NomeUtilizador, string Email, string PalavraPasse);
-public record AtualizarPerfilPedido(string? NovoNome, string? NovoEmail, string? NovaPalavraPasse);
+// Classes que recebem o JSON enviado pela página
+public class LoginPedido
+{
+    public string Email { get; set; } = "";
+    public string PalavraPasse { get; set; } = "";
+}
+
+public class RegistoPedido
+{
+    public string NomeUtilizador { get; set; } = "";
+    public string Email { get; set; } = "";
+    public string PalavraPasse { get; set; } = "";
+}
+
+public class AtualizarPerfilPedido
+{
+    public string NovoNome { get; set; } = "";
+    public string NovoEmail { get; set; } = "";
+    public string NovaPalavraPasse { get; set; } = "";
+}

@@ -6,24 +6,42 @@ public static class EquipamentosRotas
         // Exemplos: /equipamentos   /equipamentos?tipo=bol   /equipamentos?nome=raq
         app.MapGet("/equipamentos", (string? tipo, string? nome) =>
         {
-            IEnumerable<Equipamento> resultado = sistema.Equipamentos;
+            List<Equipamento> resultado = new List<Equipamento>();
 
-            if (!string.IsNullOrWhiteSpace(tipo))
-                resultado = resultado.Where(e => (e.TipoEquipamento ?? "").Contains(tipo, StringComparison.OrdinalIgnoreCase));
+            foreach (Equipamento e in sistema.Equipamentos)
+            {
+                bool corresponde = true;
 
-            if (!string.IsNullOrWhiteSpace(nome))
-                resultado = resultado.Where(e => (e.NomeEquipamento ?? "").Contains(nome, StringComparison.OrdinalIgnoreCase));
+                if (!string.IsNullOrWhiteSpace(tipo) &&
+                    !e.TipoEquipamento.ToLower().Contains(tipo.ToLower()))
+                {
+                    corresponde = false;
+                }
 
-            return Results.Json(resultado.ToList());
+                if (!string.IsNullOrWhiteSpace(nome) &&
+                    !e.NomeEquipamento.ToLower().Contains(nome.ToLower()))
+                {
+                    corresponde = false;
+                }
+
+                if (corresponde)
+                {
+                    resultado.Add(e);
+                }
+            }
+
+            return Results.Json(resultado);
         });
 
-        // OBTER POR ID (útil para preencher o formulário de edição)
+        // OBTER POR ID
         app.MapGet("/equipamentos/{id:int}", (int id) =>
         {
-            var eq = sistema.Equipamentos.FirstOrDefault(e => e.IdEquipamento == id);
-            return eq == null
-                ? Results.Json(new { erro = "Equipamento não encontrado." }, statusCode: 404)
-                : Results.Json(eq);
+            Equipamento encontrado = ProcurarPorId(sistema, id);
+
+            if (encontrado == null)
+                return Results.Json(new { erro = "Equipamento não encontrado." }, statusCode: 404);
+
+            return Results.Json(encontrado);
         });
 
         // ADICIONAR
@@ -41,11 +59,15 @@ public static class EquipamentosRotas
             if (d.Quantidade <= 0)
                 return Results.Json(new { erro = "A quantidade tem de ser superior a zero." }, statusCode: 400);
 
-            bool duplicado = sistema.Equipamentos.Any(e =>
-                string.Equals(e.NomeEquipamento, d.Nome, StringComparison.OrdinalIgnoreCase) &&
-                string.Equals(e.TipoEquipamento, d.Tipo, StringComparison.OrdinalIgnoreCase));
-            if (duplicado)
-                return Results.Json(new { erro = "Já existe um equipamento com esse nome e tipo." }, statusCode: 409);
+            // Evitar duplicados (mesmo nome e tipo)
+            foreach (Equipamento e in sistema.Equipamentos)
+            {
+                if (e.NomeEquipamento.ToLower() == d.Nome.ToLower() &&
+                    e.TipoEquipamento.ToLower() == d.Tipo.ToLower())
+                {
+                    return Results.Json(new { erro = "Já existe um equipamento com esse nome e tipo." }, statusCode: 409);
+                }
+            }
 
             int antes = sistema.Equipamentos.Count;
             sistema.AdicionarEquipamento(d.Nome, d.Tipo, d.Quantidade);
@@ -53,7 +75,9 @@ public static class EquipamentosRotas
             if (sistema.Equipamentos.Count == antes)
                 return Results.Json(new { erro = "Não foi possível adicionar o equipamento." }, statusCode: 400);
 
-            return Results.Json(sistema.Equipamentos.Last());
+            // O equipamento novo é o último da lista
+            Equipamento criado = sistema.Equipamentos[sistema.Equipamentos.Count - 1];
+            return Results.Json(criado);
         });
 
         // EDITAR (campos em falta = mantém o valor antigo)
@@ -62,25 +86,44 @@ public static class EquipamentosRotas
             if (!sistema.ValidarAdministrador())
                 return Results.Json(new { erro = "Só administradores podem editar equipamentos." }, statusCode: 403);
 
-            var encontrado = sistema.Equipamentos.FirstOrDefault(e => e.IdEquipamento == id);
+            Equipamento encontrado = ProcurarPorId(sistema, id);
             if (encontrado == null)
                 return Results.Json(new { erro = "Equipamento não encontrado." }, statusCode: 404);
 
-            int quantidade = d.Quantidade ?? -1;   // -1 = manter
+            // -1 = manter a quantidade atual
+            int quantidade = -1;
+            if (d.Quantidade.HasValue)
+            {
+                quantidade = d.Quantidade.Value;
+            }
+
             if (quantidade < -1)
                 return Results.Json(new { erro = "A quantidade não pode ser negativa." }, statusCode: 400);
 
-            string nomeFinal = string.IsNullOrWhiteSpace(d.Nome) ? encontrado.NomeEquipamento : d.Nome;
-            string tipoFinal = string.IsNullOrWhiteSpace(d.Tipo) ? encontrado.TipoEquipamento : d.Tipo;
+            string nomeFinal = encontrado.NomeEquipamento;
+            if (!string.IsNullOrWhiteSpace(d.Nome))
+            {
+                nomeFinal = d.Nome;
+            }
 
-            bool duplicado = sistema.Equipamentos.Any(e =>
-                e.IdEquipamento != id &&
-                string.Equals(e.NomeEquipamento, nomeFinal, StringComparison.OrdinalIgnoreCase) &&
-                string.Equals(e.TipoEquipamento, tipoFinal, StringComparison.OrdinalIgnoreCase));
-            if (duplicado)
-                return Results.Json(new { erro = "Já existe outro equipamento com esse nome e tipo." }, statusCode: 409);
+            string tipoFinal = encontrado.TipoEquipamento;
+            if (!string.IsNullOrWhiteSpace(d.Tipo))
+            {
+                tipoFinal = d.Tipo;
+            }
 
-            sistema.EditarEquipamento(id, d.Nome ?? "", d.Tipo ?? "", quantidade);
+            // Evitar duplicados (outro equipamento com o mesmo nome e tipo)
+            foreach (Equipamento e in sistema.Equipamentos)
+            {
+                if (e.IdEquipamento != id &&
+                    e.NomeEquipamento.ToLower() == nomeFinal.ToLower() &&
+                    e.TipoEquipamento.ToLower() == tipoFinal.ToLower())
+                {
+                    return Results.Json(new { erro = "Já existe outro equipamento com esse nome e tipo." }, statusCode: 409);
+                }
+            }
+
+            sistema.EditarEquipamento(id, d.Nome, d.Tipo, quantidade);
             return Results.Json(encontrado);
         });
 
@@ -90,14 +133,39 @@ public static class EquipamentosRotas
             if (!sistema.ValidarAdministrador())
                 return Results.Json(new { erro = "Só administradores podem remover equipamentos." }, statusCode: 403);
 
-            if (!sistema.Equipamentos.Any(e => e.IdEquipamento == id))
+            if (ProcurarPorId(sistema, id) == null)
                 return Results.Json(new { erro = "Equipamento não encontrado." }, statusCode: 404);
 
             sistema.RemoverEquipamento(id);
             return Results.Json(new { sucesso = true });
         });
     }
+
+    // Procura um equipamento pelo id (devolve null se não existir)
+    private static Equipamento ProcurarPorId(Sistema sistema, int id)
+    {
+        foreach (Equipamento e in sistema.Equipamentos)
+        {
+            if (e.IdEquipamento == id)
+            {
+                return e;
+            }
+        }
+        return null;
+    }
 }
 
-public record NovoEquipamento(string Nome, string Tipo, int Quantidade);
-public record EditarEquipamentoPedido(string? Nome, string? Tipo, int? Quantidade);
+// Classes que recebem o JSON enviado pela página
+public class NovoEquipamento
+{
+    public string Nome { get; set; } = "";
+    public string Tipo { get; set; } = "";
+    public int Quantidade { get; set; }
+}
+
+public class EditarEquipamentoPedido
+{
+    public string Nome { get; set; } = "";
+    public string Tipo { get; set; } = "";
+    public int? Quantidade { get; set; }   // se não vier, mantém a quantidade
+}
