@@ -2,7 +2,7 @@ using System.Globalization;
 
 public static class AdminRotas
 {
-    // Utilizador "limpo" (sem palavra-passe)
+    // Utilizador sem a palavra-passe
     private static object ParaDto(Utilizador u)
     {
         return new
@@ -14,7 +14,7 @@ public static class AdminRotas
         };
     }
 
-    // Reserva "limpa" (sem palavra-passe)
+    // Reserva sem a palavra-passe do cliente
     private static object ReservaParaDto(Reserva r)
     {
         return new
@@ -34,19 +34,32 @@ public static class AdminRotas
     {
         // ---------- UTILIZADORES (só admin) ----------
 
-        // LISTAR TODOS + pesquisar por email ("contém", sem maiúsculas)
+        // LISTAR TODOS + pesquisar por email (contém, sem distinguir maiúsculas)
         // Exemplos: /utilizadores   /utilizadores?email=ana
         app.MapGet("/utilizadores", (string? email) =>
         {
             if (!sistema.ValidarAdministrador())
                 return Results.Json(new { erro = "Só administradores podem ver utilizadores." }, statusCode: 403);
 
-            IEnumerable<Utilizador> lista = sistema.Utilizadores;
+            List<object> resultado = new List<object>();
 
-            if (!string.IsNullOrWhiteSpace(email))
-                lista = lista.Where(u => u.Email.Contains(email, StringComparison.OrdinalIgnoreCase));
+            foreach (Utilizador u in sistema.Utilizadores)
+            {
+                bool corresponde = true;
 
-            return Results.Json(lista.Select(ParaDto).ToList());
+                if (!string.IsNullOrWhiteSpace(email) &&
+                    !u.Email.ToLower().Contains(email.ToLower()))
+                {
+                    corresponde = false;
+                }
+
+                if (corresponde)
+                {
+                    resultado.Add(ParaDto(u));
+                }
+            }
+
+            return Results.Json(resultado);
         });
 
         // OBTER UTILIZADOR POR ID
@@ -55,11 +68,21 @@ public static class AdminRotas
             if (!sistema.ValidarAdministrador())
                 return Results.Json(new { erro = "Só administradores podem ver utilizadores." }, statusCode: 403);
 
-            var u = sistema.Utilizadores.FirstOrDefault(x => x.Id == id);
-            if (u == null)
+            Utilizador encontrado = null;
+
+            foreach (Utilizador u in sistema.Utilizadores)
+            {
+                if (u.Id == id)
+                {
+                    encontrado = u;
+                    break;
+                }
+            }
+
+            if (encontrado == null)
                 return Results.Json(new { erro = "Utilizador não encontrado." }, statusCode: 404);
 
-            return Results.Json(ParaDto(u));
+            return Results.Json(ParaDto(encontrado));
         });
 
         // ---------- ESTATÍSTICAS (só admin) ----------
@@ -70,8 +93,8 @@ public static class AdminRotas
             if (!sistema.ValidarAdministrador())
                 return Results.Json(new { erro = "Só administradores podem ver estatísticas." }, statusCode: 403);
 
-            var rel = new RelatorioEstatisticas(sistema.Reservas, sistema.Espacos);
-            return Results.Json(new { total = rel.ObterTotalReservas() });
+            RelatorioEstatisticas relatorio = new RelatorioEstatisticas(sistema.Reservas, sistema.Espacos);
+            return Results.Json(new { total = relatorio.ObterTotalReservas() });
         });
 
         // RESERVAS POR ESPAÇO
@@ -80,27 +103,57 @@ public static class AdminRotas
             if (!sistema.ValidarAdministrador())
                 return Results.Json(new { erro = "Só administradores podem ver estatísticas." }, statusCode: 403);
 
-            var espaco = sistema.Espacos.FirstOrDefault(e => e.IdEspaco == idEspaco);
+            EspacoDesportivo espaco = null;
+
+            foreach (EspacoDesportivo e in sistema.Espacos)
+            {
+                if (e.IdEspaco == idEspaco)
+                {
+                    espaco = e;
+                    break;
+                }
+            }
+
             if (espaco == null)
                 return Results.Json(new { erro = "Espaço não encontrado." }, statusCode: 404);
 
-            var rel = new RelatorioEstatisticas(sistema.Reservas, sistema.Espacos);
-            return Results.Json(new { idEspaco = idEspaco, nomeEspaco = espaco.NomeEspaco, total = rel.ObterReservasPorEspaco(espaco) });
+            RelatorioEstatisticas relatorio = new RelatorioEstatisticas(sistema.Reservas, sistema.Espacos);
+            return Results.Json(new
+            {
+                idEspaco = idEspaco,
+                nomeEspaco = espaco.NomeEspaco,
+                total = relatorio.ObterReservasPorEspaco(espaco)
+            });
         });
 
         // RESERVAS ENTRE DUAS DATAS
         // Exemplo: /estatisticas/reservas/periodo?inicio=2027-01-01&fim=2027-01-31
-        app.MapGet("/estatisticas/reservas/periodo", (string? inicio, string? fim) =>
+        app.MapGet("/estatisticas/reservas/periodo", (string inicio, string fim) =>
         {
             if (!sistema.ValidarAdministrador())
                 return Results.Json(new { erro = "Só administradores podem ver estatísticas." }, statusCode: 403);
 
-            if (!DateTime.TryParseExact(inicio, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var di) ||
-                !DateTime.TryParseExact(fim, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var df))
+            DateTime dataInicio;
+            DateTime dataFim;
+
+            bool inicioValido = DateTime.TryParseExact(inicio, "yyyy-MM-dd",
+                CultureInfo.InvariantCulture, DateTimeStyles.None, out dataInicio);
+            bool fimValido = DateTime.TryParseExact(fim, "yyyy-MM-dd",
+                CultureInfo.InvariantCulture, DateTimeStyles.None, out dataFim);
+
+            if (!inicioValido || !fimValido)
                 return Results.Json(new { erro = "Indique inicio e fim no formato aaaa-mm-dd." }, statusCode: 400);
 
-            var rel = new RelatorioEstatisticas(sistema.Reservas, sistema.Espacos);
-            return Results.Json(rel.ObterReservasPorPeriodoData(di, df).Select(ReservaParaDto).ToList());
+            RelatorioEstatisticas relatorio = new RelatorioEstatisticas(sistema.Reservas, sistema.Espacos);
+            List<Reserva> reservas = relatorio.ObterReservasPorPeriodoData(dataInicio, dataFim);
+
+            List<object> resultado = new List<object>();
+            foreach (Reserva r in reservas)
+            {
+                resultado.Add(ReservaParaDto(r));
+            }
+
+            return Results.Json(resultado);
         });
 
         // ESPAÇO MAIS UTILIZADO
@@ -109,17 +162,17 @@ public static class AdminRotas
             if (!sistema.ValidarAdministrador())
                 return Results.Json(new { erro = "Só administradores podem ver estatísticas." }, statusCode: 403);
 
-            var rel = new RelatorioEstatisticas(sistema.Reservas, sistema.Espacos);
-            var espaco = rel.ObterEspacoMaisUtilizado();
+            RelatorioEstatisticas relatorio = new RelatorioEstatisticas(sistema.Reservas, sistema.Espacos);
+            EspacoDesportivo espaco = relatorio.ObterEspacoMaisUtilizado();
 
-            if (espaco == null || rel.ObterReservasPorEspaco(espaco) == 0)
+            if (espaco == null || relatorio.ObterReservasPorEspaco(espaco) == 0)
                 return Results.Json(new { erro = "Ainda não há reservas." }, statusCode: 404);
 
             return Results.Json(new
             {
                 idEspaco = espaco.IdEspaco,
                 nomeEspaco = espaco.NomeEspaco,
-                total = rel.ObterReservasPorEspaco(espaco)
+                total = relatorio.ObterReservasPorEspaco(espaco)
             });
         });
     }
