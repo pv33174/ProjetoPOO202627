@@ -10,11 +10,192 @@
     <h1>TÍTULO</h1>
 
     <!-- conteúdo aqui -->
+    <div class="caixa">
+    <h1>Criar conta</h1>
+
+    <form id="formRegisto">
+      <div class="campo">
+        <label for="nomeUtilizador">Nome de utilizador</label>
+        <input type="text" id="nomeUtilizador" autocomplete="username" required>
+      </div>
+
+      <div class="campo">
+        <label for="email">Email</label>
+        <input type="email" id="email" autocomplete="email" required>
+      </div>
+
+      <div class="campo">
+        <label for="palavraPasse">Palavra-passe</label>
+        <input type="password" id="palavraPasse" autocomplete="new-password" minlength="4" required>
+      </div>
+
+      <div class="campo">
+        <label for="confirmarPalavraPasse">Confirmar palavra-passe</label>
+        <input type="password" id="confirmarPalavraPasse" autocomplete="new-password" required>
+      </div>
+
+      <div class="campo">
+        <label for="tipoConta">Tipo de conta</label>
+        <select id="tipoConta">
+          <option value="cliente">Cliente</option>
+          <option value="administrador">Administrador</option>
+        </select>
+      </div>
+
+      <p id="mensagem" role="alert"></p>
+
+      <button type="submit" id="botao">Registar</button>
+    </form>
+
+    <p class="rodape">Já tem conta? <a href="login.html">Iniciar sessão</a></p>
+  </div>
+
 
     <script src="js/api.js"></script>
     <script src="js/menu.js"></script>
     <script>
         // código da página aqui
+        const textoNome = document.getElementById("textoNome");
+        const textoEmail = document.getElementById("textoEmail");
+        const textoTipo = document.getElementById("textoTipo");
+        const seccaoCliente = document.getElementById("seccaoCliente");
+        const seccaoAdmin = document.getElementById("seccaoAdmin");
+        const campoNovoNome = document.getElementById("novoNome");
+        const campoNovoEmail = document.getElementById("novoEmail");
+        const campoNovaPalavraPasse = document.getElementById("novaPalavraPasse");
+        const botaoGuardar = document.getElementById("botaoGuardar");
+        const botaoSair = document.getElementById("botaoSair");
+        const mensagem = document.getElementById("mensagem");
+
+        // Mostra no <p id="mensagem"> o texto de erro que o servidor enviou
+        function mostrarErro(resposta) 
+        {
+            resposta.text().then(function (texto) 
+            {
+                mensagem.style.color = "red";
+                mensagem.textContent = texto || "Erro no servidor.";
+            });
+        }
+
+        // AJUSTAR: como saber se o utilizador é administrador
+        function ehAdministrador(utilizador) 
+        {
+            return utilizador.tipo === "administrador";
+        }
+
+        // 1. Carregar o perfil quando a página abre (GET /perfil)
+        function CarregarPerfil() 
+        {
+            fetch("/perfil")
+                .then(function (resposta) 
+                {
+                    if (!resposta.ok) {
+                        mostrarErro(resposta);
+                        return;
+                    }
+
+                    resposta.json().then(function (utilizador) 
+                    {
+                        console.log("Dados do perfil:", utilizador);
+
+                        // AJUSTAR: nomes dos campos devolvidos pelo servidor
+                        textoNome.textContent = utilizador.nomeUtilizador;
+                        textoEmail.textContent = utilizador.email;
+                        campoNovoNome.value = utilizador.nomeUtilizador;
+                        campoNovoEmail.value = utilizador.email;
+
+                        // 2. Permissões: mostrar só a secção certa
+                        if (ehAdministrador(utilizador)) {
+                            textoTipo.textContent = "Administrador";
+                            seccaoAdmin.style.display = "flex";
+                            seccaoCliente.style.display = "none";
+                        } else {
+                            textoTipo.textContent = "Cliente";
+                            seccaoCliente.style.display = "flex";
+                            seccaoAdmin.style.display = "none";
+                        }
+                    });
+                })
+                .catch(function (e) 
+                {
+                    mensagem.style.color = "red";
+                    mensagem.textContent = e.message;
+                });
+        }
+
+        // 3. Guardar alterações (PUT /perfil)
+        function GuardarAlteracoesPerfil() 
+        {
+            mensagem.style.color = "red";
+            mensagem.textContent = "";
+
+            const novoNome = campoNovoNome.value.trim();
+            const novoEmail = campoNovoEmail.value.trim();
+            const novaPalavraPasse = campoNovaPalavraPasse.value;
+
+            if (novoNome === "" || novoEmail === "") 
+            {
+                mensagem.textContent = "O nome e o email não podem ficar vazios.";
+                return;
+            }
+
+            const corpo = { novoNome: novoNome, novoEmail: novoEmail };
+            if (novaPalavraPasse !== "") 
+            {
+                corpo.novaPalavraPasse = novaPalavraPasse;
+            }
+
+            fetch("/perfil", 
+            {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(corpo)
+            })
+                .then(function (resposta) 
+                {
+                    if (!resposta.ok) 
+                    {
+                        mostrarErro(resposta);
+                        return;
+                    }
+
+                    mensagem.style.color = "green";
+                    mensagem.textContent = "Perfil atualizado com sucesso!";
+                    campoNovaPalavraPasse.value = "";
+                    carregarPerfil();
+                })
+                .catch(function (e) 
+                {
+                    mensagem.textContent = e.message;
+                });
+        }
+
+        // 4. Terminar sessão (DELETE /sessao)
+        function TerminarSessao() 
+        {
+            fetch("/sessao", { method: "DELETE" })
+                .then(function (resposta) 
+                {
+                    if (!resposta.ok) 
+                    {
+                        mostrarErro(resposta);
+                        return;
+                    }
+                    window.location.href = "login.html";
+                })
+                .catch(function (e) 
+                {
+                    mensagem.style.color = "red";
+                    mensagem.textContent = e.message;
+                });
+        }
+
+        botaoGuardar.addEventListener("click", guardar);
+        botaoSair.addEventListener("click", sair);
+
+        carregarPerfil();
+
     </script>
+
 </body>
 </html>

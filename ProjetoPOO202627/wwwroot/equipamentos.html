@@ -1,20 +1,184 @@
+
+Equipamentos
+ · HTML
 <!DOCTYPE html>
 <html lang="pt">
 <head>
     <meta charset="utf-8" />
-    <title>TÍTULO</title>
+    <title>Equipamentos</title>
     <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
     <div id="menu"></div>
-    <h1>TÍTULO</h1>
-
-    <!-- conteúdo aqui -->
-
+    <h1>Equipamentos</h1>
+ 
+    <!-- PESQUISA -->
+    <form id="form-pesquisa">
+        <input id="p-tipo" placeholder="Tipo" />
+        <button type="submit">Pesquisar</button>
+        <button type="button" id="limpar">Limpar</button>
+    </form>
+ 
+    <!-- ADICIONAR / EDITAR (só admin) -->
+    <h2 id="titulo-form">Adicionar equipamento</h2>
+    <form id="form-equipamento">
+        <input id="nome" placeholder="Nome" required />
+        <input id="tipo" placeholder="Tipo" required />
+        <input id="quantidade" type="number" min="0" max="2147483647" placeholder="Quantidade" required />
+        <button type="submit" id="btn-guardar">Adicionar</button>
+        <button type="button" id="btn-cancelar" style="display:none">Cancelar edição</button>
+    </form>
+ 
+    <p id="mensagem"></p>
+ 
+    <table id="tabela">
+        <thead>
+            <tr>
+                <th>ID</th><th>Nome</th><th>Tipo</th>
+                <th>Quantidade disponível</th><th></th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+ 
     <script src="js/api.js"></script>
     <script src="js/menu.js"></script>
     <script>
-        // código da página aqui
+        let idEmEdicao = null;      // null = a adicionar; número = a editar esse equipamento
+        let listaEquipamentos = []; // guarda os equipamentos que estão na tabela
+ 
+        function mostrar(texto, erro = false) {
+            const p = document.getElementById("mensagem");
+            p.innerText = texto;
+            p.style.color = erro ? "red" : "green";
+        }
+ 
+        // Mostra o texto como texto, mesmo que tenha sinais como < ou >
+        function escapar(texto) {
+            const div = document.createElement("div");
+            div.innerText = texto;
+            return div.innerHTML;
+        }
+ 
+        // ---------- LISTAR / PESQUISAR ----------
+        let ultimoPedido = 0; // número da pesquisa mais recente
+ 
+        async function carregar() {
+            const pedido = ++ultimoPedido;
+            try {
+                const params = new URLSearchParams();
+                const tipo = document.getElementById("p-tipo").value.trim();
+ 
+                if (tipo) params.append("tipo", tipo);
+ 
+                const url = "/equipamentos" + (params.toString() ? "?" + params.toString() : "");
+                const resposta = await api(url);
+                if (pedido !== ultimoPedido) return; // já há uma pesquisa mais nova
+                listaEquipamentos = resposta;
+ 
+                const tbody = document.querySelector("#tabela tbody");
+                tbody.innerHTML = listaEquipamentos.map(q => `
+                    <tr>
+                        <td>${q.idEquipamento}</td>
+                        <td>${escapar(q.nomeEquipamento)}</td>
+                        <td>${escapar(q.tipoEquipamento)}</td>
+                        <td>${q.quantidadeDisponivel}</td>
+                        <td>
+                            <button onclick="editar(${q.idEquipamento})">Editar</button>
+                            <button onclick="remover(${q.idEquipamento})">Remover</button>
+                        </td>
+                    </tr>`).join("");
+ 
+                if (listaEquipamentos.length === 0) mostrar("Nenhum equipamento encontrado.");
+            } catch (e) {
+                if (pedido === ultimoPedido) mostrar(e.message, true);
+            }
+        }
+ 
+        // ---------- REMOVER ----------
+        async function remover(id) {
+            if (!confirm("Remover o equipamento " + id + "?")) return;
+            try {
+                await api("/equipamentos/" + id, "DELETE");
+                mostrar("Equipamento removido.");
+                if (idEmEdicao === id) sairDaEdicao();
+                carregar();
+            } catch (e) {
+                mostrar(e.message, true);
+            }
+        }
+ 
+        // ---------- EDITAR ----------
+        function editar(id) {
+            const q = listaEquipamentos.find(item => item.idEquipamento === id);
+            idEmEdicao = id;
+            document.getElementById("nome").value = q.nomeEquipamento;
+            document.getElementById("tipo").value = q.tipoEquipamento;
+            document.getElementById("quantidade").value = q.quantidadeDisponivel;
+ 
+            document.getElementById("titulo-form").innerText = "Editar equipamento " + id;
+            document.getElementById("btn-guardar").innerText = "Guardar alterações";
+            document.getElementById("btn-cancelar").style.display = "inline";
+            window.scrollTo(0, 0);
+        }
+ 
+        function sairDaEdicao() {
+            idEmEdicao = null;
+            document.getElementById("form-equipamento").reset();
+            document.getElementById("titulo-form").innerText = "Adicionar equipamento";
+            document.getElementById("btn-guardar").innerText = "Adicionar";
+            document.getElementById("btn-cancelar").style.display = "none";
+        }
+ 
+        document.getElementById("btn-cancelar").addEventListener("click", sairDaEdicao);
+ 
+        // ---------- ADICIONAR OU GUARDAR EDIÇÃO ----------
+        document.getElementById("form-equipamento").addEventListener("submit", async (ev) => {
+            ev.preventDefault();
+            const dados = {
+                nome: document.getElementById("nome").value.trim(),
+                tipo: document.getElementById("tipo").value.trim(),
+                quantidade: parseInt(document.getElementById("quantidade").value)
+            };
+ 
+            if (!dados.nome || !dados.tipo) {
+                mostrar("Preenche o nome e o tipo.", true);
+                return;
+            }
+ 
+            const botao = document.getElementById("btn-guardar");
+            botao.disabled = true; // evita guardar duas vezes
+            try {
+                if (idEmEdicao === null) {
+                    await api("/equipamentos", "POST", dados);
+                    mostrar("Equipamento adicionado.");
+                } else {
+                    await api("/equipamentos/" + idEmEdicao, "PUT", dados);
+                    mostrar("Equipamento editado.");
+                }
+                sairDaEdicao();
+                carregar();
+            } catch (e) {
+                mostrar(e.message, true);
+            } finally {
+                botao.disabled = false;
+            }
+        });
+ 
+        // ---------- PESQUISA ----------
+        document.getElementById("form-pesquisa").addEventListener("submit", (ev) => {
+            ev.preventDefault();
+            mostrar("");
+            carregar();
+        });
+ 
+        document.getElementById("limpar").addEventListener("click", () => {
+            document.getElementById("form-pesquisa").reset();
+            mostrar("");
+            carregar();
+        });
+ 
+        carregar();
     </script>
 </body>
 </html>

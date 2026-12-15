@@ -2,19 +2,161 @@
 <html lang="pt">
 <head>
     <meta charset="utf-8" />
-    <title>TÍTULO</title>
+    <title>Relatórios</title>
     <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
     <div id="menu"></div>
-    <h1>TÍTULO</h1>
+    <h1>Relatórios</h1>
 
-    <!-- conteúdo aqui -->
+    <p id="mensagem"></p>
+
+    <h2>Total de reservas</h2>
+    <p id="total">-</p>
+
+    <h2>Espaço mais utilizado</h2>
+    <p id="mais-utilizado">-</p>
+
+    <h2>Reservas por espaço</h2>
+    <form id="form-espaco">
+        <select id="id-espaco" required>
+            <option value="">Escolhe um espaço</option>
+        </select>
+        <button type="submit">Ver</button>
+    </form>
+    <p id="por-espaco">-</p>
+
+    <h2>Reservas por período</h2>
+    <form id="form-periodo">
+        <label>Início <input id="inicio" type="datetime-local" required /></label>
+        <label>Fim <input id="fim" type="datetime-local" required /></label>
+        <button type="submit">Pesquisar</button>
+    </form>
+
+    <table id="tabela">
+        <thead></thead>
+        <tbody></tbody>
+    </table>
 
     <script src="js/api.js"></script>
     <script src="js/menu.js"></script>
     <script>
-        // código da página aqui
+        function mostrar(texto, erro = false) {
+            const p = document.getElementById("mensagem");
+            p.innerText = texto;
+            p.style.color = erro ? "red" : "green";
+        }
+
+        // Nunca mostrar palavras-passe
+        function campos(objeto) {
+            return Object.keys(objeto).filter(c => !/passe|password/i.test(c));
+        }
+
+        // Transforma o que o servidor devolve em texto
+        function formatar(valor) {
+            if (valor === null || valor === undefined) return "-";
+            if (Array.isArray(valor)) return valor.map(formatar).join(", ") || "-";
+            if (typeof valor === "object") {
+                return campos(valor).map(c => c + ": " + formatar(valor[c])).join("; ");
+            }
+            return String(valor);
+        }
+
+        // ---------- TOTAL DE RESERVAS ----------
+        async function carregarTotal() {
+            try {
+                const total = await api("/estatisticas/reservas/total");
+                document.getElementById("total").innerText = formatar(total);
+            } catch (e) {
+                mostrar(e.message, true);
+            }
+        }
+
+        // ---------- ESPAÇO MAIS UTILIZADO ----------
+        async function carregarMaisUtilizado() {
+            try {
+                const espaco = await api("/estatisticas/espaco-mais-utilizado");
+                document.getElementById("mais-utilizado").innerText = espaco?.nomeEspaco ?? formatar(espaco);
+            } catch (e) {
+                mostrar(e.message, true);
+            }
+        }
+
+        // ---------- LISTA DE ESPAÇOS (para escolher) ----------
+        async function carregarEspacos() {
+            try {
+                const espacos = await api("/espacos");
+                const select = document.getElementById("id-espaco");
+                espacos.forEach(e => select.add(new Option(e.nomeEspaco, e.idEspaco)));
+            } catch (e) {
+                mostrar(e.message, true);
+            }
+        }
+
+        // ---------- RESERVAS POR ESPAÇO ----------
+        document.getElementById("form-espaco").addEventListener("submit", async (ev) => {
+            ev.preventDefault();
+            mostrar("");
+            const id = document.getElementById("id-espaco").value;
+            const resultado = document.getElementById("por-espaco");
+            resultado.innerText = "-";
+            try {
+                const numero = await api("/estatisticas/reservas/por-espaco/" + id);
+                resultado.innerText = formatar(numero);
+            } catch (e) {
+                mostrar(e.message, true);
+            }
+        });
+
+        // ---------- RESERVAS POR PERÍODO ----------
+        function desenharTabela(reservas) {
+            const thead = document.querySelector("#tabela thead");
+            const tbody = document.querySelector("#tabela tbody");
+            thead.innerHTML = "";
+            tbody.innerHTML = "";
+            if (reservas.length === 0) return;
+
+            // As colunas são os campos que o servidor devolve
+            const colunas = campos(reservas[0]);
+
+            const cabecalho = thead.insertRow();
+            colunas.forEach(c => {
+                const th = document.createElement("th");
+                th.innerText = c;
+                cabecalho.appendChild(th);
+            });
+
+            reservas.forEach(r => {
+                const linha = tbody.insertRow();
+                colunas.forEach(c => linha.insertCell().innerText = formatar(r[c]));
+            });
+        }
+
+        document.getElementById("form-periodo").addEventListener("submit", async (ev) => {
+            ev.preventDefault();
+            mostrar("");
+            desenharTabela([]);
+            const inicio = document.getElementById("inicio").value;
+            const fim = document.getElementById("fim").value;
+
+            if (fim <= inicio) {
+                mostrar("O fim tem de ser depois do início.", true);
+                return;
+            }
+
+            try {
+                const params = new URLSearchParams({ inicio, fim });
+                const reservas = await api("/reservas?" + params.toString());
+                desenharTabela(reservas);
+                if (reservas.length === 0) mostrar("Nenhuma reserva neste período.");
+            } catch (e) {
+                mostrar(e.message, true);
+            }
+        });
+
+        carregarTotal();
+        carregarMaisUtilizado();
+        carregarEspacos();
     </script>
 </body>
 </html>
