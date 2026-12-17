@@ -10,30 +10,30 @@
     <h1>TÍTULO</h1>
 
     <!-- conteúdo aqui -->
-       <div class="caixa">
+       <div class="caixaRegisto">
         <h1>Registo</h1>
 
-        <div class="campo">
+        <div class="campoRegisto">
             <label for="nomeUtilizador">Nome</label>
             <input type="text" id="nomeUtilizador">
         </div>
 
-        <div class="campo">
+        <div class="campoRegisto">
             <label for="email">Email</label>
             <input type="email" id="email">
         </div>
 
-        <div class="campo">
+        <div class="campoRegisto">
             <label for="palavraPasse">Palavra-passe</label>
             <input type="password" id="palavraPasse">
         </div>
 
-        <div class="campo">
+        <div class="campoRegisto">
             <label for="confirmarPalavraPasse">Confirmar palavra-passe</label>
             <input type="password" id="confirmarPalavraPasse">
         </div>
 
-        <div class="campo">
+        <div class="campoRegisto">
             <label for="tipo">Tipo de conta</label>
             <select id="tipo">
                 <option value="cliente">Cliente</option>
@@ -41,7 +41,7 @@
             </select>
         </div>
 
-        <button id="botaoRegistar">Registar</button>
+        <button id="buttonPagRegisto">Registar</button>
 
         <p id="mensagem"></p>
 
@@ -59,7 +59,7 @@
         const campoPalavraPasse = document.getElementById("palavraPasse");
         const campoConfirmar = document.getElementById("confirmarPalavraPasse");
         const campoTipo = document.getElementById("tipo");
-        const botaoRegistar = document.getElementById("botaoRegistar");
+        const buttonPagRegisto = document.getElementById("buttonPagRegisto");
         const mensagem = document.getElementById("mensagem");
 
         function registar() 
@@ -156,7 +156,7 @@
                 });
     }
 
-        botaoRegistar.addEventListener("click", registar);
+        buttonPagRegisto.addEventListener("click", registar);
         
     </script>
 </body>
