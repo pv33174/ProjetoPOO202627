@@ -49,23 +49,68 @@ public class RelatorioEstatisticas
     }
 
     // Devolve o espaço com mais reservas
-    public EspacoDesportivo ObterEspacoMaisUtilizado()
+    // Mostra os espaços ordenados do mais utilizado para o menos utilizado
+    public void  ObterEspacoMaisUtilizado()
     {
-        EspacoDesportivo maisUtilizado = null;
-        int maiorContagem = -1;
+        if (ListaEspacos.Count == 0)
+        {
+            Console.WriteLine("Não existem espaços registados.");
+            return;
+        }
+
+        List<EspacoDesportivo> espacos = new List<EspacoDesportivo>();
+        List<int> contagens = new List<int>();
 
         foreach (EspacoDesportivo e in ListaEspacos)
         {
             int contagem = ObterReservasPorEspaco(e);
 
-            if (contagem > maiorContagem)
+            if (contagem > 0)
             {
-                maiorContagem = contagem;
-                maisUtilizado = e;
+                espacos.Add(e);
+                contagens.Add(contagem);
             }
         }
 
-        return maisUtilizado;
+        if (espacos.Count == 0)
+        {
+            Console.WriteLine("Ainda não existem espaços com reservas.");
+            return;
+        }
+
+        // Bubble Sort decrescente (troca as duas listas em simultâneo)
+        for (int i = 0; i < espacos.Count - 1; i++)
+        {
+            for (int j = 0; j < espacos.Count - 1 - i; j++)
+            {
+                if (contagens[j] < contagens[j + 1])
+                {
+                    int tempContagem = contagens[j];
+                    contagens[j] = contagens[j + 1];
+                    contagens[j + 1] = tempContagem;
+
+                    EspacoDesportivo tempEspaco = espacos[j];
+                    espacos[j] = espacos[j + 1];
+                    espacos[j + 1] = tempEspaco;
+                }
+            }
+        }
+
+        Console.WriteLine("----- Espaços Mais Utilizados -----");
+
+        for (int i = 0; i < espacos.Count; i++)
+        {
+            EspacoDesportivo e = espacos[i];
+
+            Console.WriteLine((i + 1) + "º lugar - " + contagens[i] + " reserva(s)");
+            Console.WriteLine("Id: " + e.IdEspaco);
+            Console.WriteLine("Nome: " + e.NomeEspaco);
+            Console.WriteLine("Tipo: " + e.TipoEspaco);
+            Console.WriteLine("Localização: " + e.LocalizacaoEspaco);
+            Console.WriteLine("Capacidade máxima: " + e.CapacidadeMax);
+            Console.WriteLine("Estado: " + e.EstadoEspaco);
+            Console.WriteLine("---------------------------------");
+        }
     }
 
     public List<Reserva> ObterReservasPorPeriodoData(DateTime dataInicial, DateTime dataFinal)
