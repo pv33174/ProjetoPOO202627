@@ -5,32 +5,32 @@ public class RelatorioEstatisticas
 
     // --- Estatísticas ---
 
- public RelatorioEstatisticas(List<Reserva> reservas, List<EspacoDesportivo> espacos)
-    {
-        ListaReservas = reservas;
-        ListaEspacos = espacos;
-    }
-
-    public int ObterTotalReservas()
-    {
-        return ListaReservas.Count;
-    }
-
-  // Conta quantas reservas tem um espaço
-  public int ObterReservasPorEspaco(EspacoDesportivo espaco)
-    {
-        int contador = 0;
-
-        foreach (Reserva r in ListaReservas)
+    public RelatorioEstatisticas(List<Reserva> reservas, List<EspacoDesportivo> espacos)
         {
-            if (r.Espaco == espaco)
-            {
-                contador++;
-            }
+            ListaReservas = reservas;
+            ListaEspacos = espacos;
         }
 
-        return contador;
-    }
+        public int ObterTotalReservas()
+        {
+            return ListaReservas.Count;
+        }
+
+  // Conta quantas reservas tem um espaço
+    public int ObterReservasPorEspaco(EspacoDesportivo espaco)
+        {
+            int contador = 0;
+
+            foreach (Reserva r in ListaReservas)
+            {
+                if (r.Espaco == espaco)
+                {
+                    contador++;
+                }
+            }
+
+            return contador;
+        }
 
  // Devolve as reservas que estão entre duas datas
     public List<Reserva> ObterReservasPorPeriodoTempo(TimeSpan horaInicio, TimeSpan horaFim)
@@ -146,34 +146,51 @@ public class RelatorioEstatisticas
 
 
 
-// Horário de funcionamento dos espaços (ajusta se necessário)
+
+
+
+
+    // Horário de funcionamento dos espaços (ajusta se necessário)
     public TimeSpan HoraAbertura { get; set; } = new TimeSpan(8, 0, 0);
     public TimeSpan HoraFecho { get; set; } = new TimeSpan(22, 0, 0);
 
-    public double ObterTaxaOcupacao(EspacoDesportivo espaco, DateTime inicio, DateTime fim, List<Reserva> Reservas)
-    {
-        // Horário de funcionamento (ajusta se necessário)
-        int horaAbertura = 8;
-        int horaFecho = 22;
 
+    public bool ContaParaOcupacao(Reserva r)  // Auxiliar: só Confirmada e Concluida contam para a ocupação
+    {
+        if (r.Estado == null)
+        {
+            return false;
+        }
+
+        string estado = r.Estado.ToLower();
+
+        return estado == "confirmada" || estado == "concluida" || estado == "concluída";
+    }
+
+
+   public double ObterTaxaOcupacao(EspacoDesportivo espaco, DateTime inicio, DateTime fim, List<Reserva> Reservas)
+    {
         if (espaco == null)
         {
-            Console.WriteLine("Erro: Espaço inválido.");
-            return 0;
+            throw new DadosInvalidosException("Espaço inválido.");
         }
 
         if (fim.Date < inicio.Date)
         {
-            Console.WriteLine("Erro: A data de fim não pode ser anterior à data de início.");
-            return 0;
+            throw new DadosInvalidosException("A data de fim não pode ser anterior à data de início.");
         }
+
 
         // Nº de dias do período (inclui o dia de início e o dia de fim)
         int numeroDias = (fim.Date - inicio.Date).Days + 1;
 
-        double horasPorDia = horaFecho - horaAbertura;
-        double horasDisponiveis = numeroDias * horasPorDia;
+        // Horário de funcionamento: 08h às 22h
+        int horaAbertura = 8;
+        int horaFecho = 22;
 
+        double horasPorDia = horaFecho - horaAbertura;          // 14
+        double horasDisponiveis = numeroDias * horasPorDia;     // 14 x nº de dias
+        
         // Somar as horas das reservas deste espaço dentro do período
         double horasReservadas = 0;
 
@@ -191,8 +208,8 @@ public class RelatorioEstatisticas
                 continue;
             }
 
-            // Ignorar reservas canceladas
-            if (r.Estado != null && r.Estado.ToLower() == "cancelada")
+            // Só contam Confirmadas e Concluídas
+            if (!ContaParaOcupacao(r))
             {
                 continue;
             }
@@ -211,5 +228,119 @@ public class RelatorioEstatisticas
         return taxa;
     }
 
+     //Versão para TODOS os espaços (devolve a lista de resultados)
+    public List<OcupacaoEspaco> ObterTaxaOcupacaoTodos(DateTime inicio, DateTime fim,List<EspacoDesportivo>espacos,List<Reserva> reservas)
+    {
+        if (fim.Date < inicio.Date)
+        {
+            throw new DadosInvalidosException("A data de fim não pode ser anterior à data de início.");
+        }
+
+        List<OcupacaoEspaco> resultado = new List<OcupacaoEspaco>();
+
+        foreach (EspacoDesportivo e in espacos)
+        {
+            double taxa = ObterTaxaOcupacao(e, inicio, fim, reservas);
+            resultado.Add(new OcupacaoEspaco(e.IdEspaco, e.NomeEspaco, taxa));
+        }
+
+        return resultado;
+    }
+
+    //Tabela com a % por espaço (com barra)
+    public void MostrarTaxaOcupacaoTodos(DateTime inicio, DateTime fim, List<EspacoDesportivo> espacos, List<Reserva> reservas)
+    {
+        List<OcupacaoEspaco> lista = ObterTaxaOcupacaoTodos(inicio, fim, espacos, reservas);
+
+        if (lista.Count == 0)
+        {
+            Console.WriteLine("Não existem espaços registados.");
+            return;
+        }
+
+        Console.WriteLine("----- Taxa de Ocupação (" + inicio.ToString("dd/MM/yyyy") + " a " + fim.ToString("dd/MM/yyyy") + ") -----");
+
+        Console.WriteLine("Id | Espaço                | Ocupação");
+        Console.WriteLine("---------------------------------------------------------");
+
+        foreach (OcupacaoEspaco o in lista)
+        {
+                // Barra: 1 "#" por cada 5%
+                int tamanhoBarra = (int)(o.Taxa / 5);
+                string barra = new string('#', tamanhoBarra);
+
+                Console.WriteLine(o.IdEspaco.ToString().PadRight(2) + " | " +
+                                o.NomeEspaco.PadRight(21) + " | " +
+                                o.Taxa.ToString("F1").PadLeft(5) + "% " + barra);
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 }
+
+
+
+
+
+
+
+
+ // Guarda o resultado de cada espaço
+public class OcupacaoEspaco
+{
+    public int IdEspaco { get; set; }
+    public string NomeEspaco { get; set; }
+    public double Taxa { get; set; }
+
+    public OcupacaoEspaco(int id, string nome, double taxa)
+    {
+        IdEspaco = id;
+        NomeEspaco = nome;
+        Taxa = taxa;
+    }
+}
+
+// Exceção (se ainda não existir noutro ficheiro)
+public class DadosInvalidosException : Exception
+{
+    public DadosInvalidosException(string mensagem) : base(mensagem)
+    {
+    }
+}
+   
