@@ -2,19 +2,161 @@
 <html lang="pt">
 <head>
     <meta charset="utf-8" />
-    <title>TÍTULO</title>
+    <title>Minhas Reservas</title>
     <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
     <div id="menu"></div>
-    <h1>TÍTULO</h1>
+    <h1>Minhas Reservas</h1>
 
-    <!-- conteúdo aqui -->
+    <!-- CRIAR RESERVA -->
+    <h2>Nova reserva</h2>
+    <form id="form-reserva">
+        <select id="id-espaco" required>
+            <option value="">Escolhe um espaço</option>
+        </select>
+        <input id="dia" type="date" required />
+        <input id="hora-inicio" type="time" required />
+        <input id="hora-fim" type="time" required />
+        <button type="submit" id="btn-reservar">Reservar</button>
+    </form>
+
+    <p id="mensagem"></p>
+
+    <h2>As minhas reservas</h2>
+    <table id="tabela">
+        <thead></thead>
+        <tbody></tbody>
+    </table>
 
     <script src="js/api.js"></script>
     <script src="js/menu.js"></script>
     <script>
-        // código da página aqui
+        function mostrar(texto, erro = false) {
+            const p = document.getElementById("mensagem");
+            p.innerText = texto;
+            p.style.color = erro ? "red" : "green";
+        }
+
+        // Nunca mostrar palavras-passe
+        function campos(objeto) {
+            return Object.keys(objeto).filter(c => !/passe|password/i.test(c));
+        }
+
+        // Transforma o que o servidor devolve em texto
+        function formatar(valor) {
+            if (valor === null || valor === undefined) return "-";
+            if (Array.isArray(valor)) return valor.map(formatar).join(", ") || "-";
+            if (typeof valor === "object") {
+                return campos(valor).map(c => c + ": " + formatar(valor[c])).join("; ");
+            }
+            return String(valor);
+        }
+
+        // ---------- LISTA DE ESPAÇOS (para escolher) ----------
+        async function carregarEspacos() {
+            try {
+                const espacos = await api("/espacos");
+                const select = document.getElementById("id-espaco");
+                espacos.forEach(e => select.add(new Option(e.nomeEspaco, e.idEspaco)));
+            } catch (e) {
+                mostrar(e.message, true);
+            }
+        }
+
+        // ---------- LISTAR AS MINHAS RESERVAS ----------
+        let ultimoPedido = 0; // número da listagem mais recente
+
+        function desenharTabela(reservas) {
+            const thead = document.querySelector("#tabela thead");
+            const tbody = document.querySelector("#tabela tbody");
+            thead.innerHTML = "";
+            tbody.innerHTML = "";
+            if (reservas.length === 0) return;
+
+            // As colunas são os campos que o servidor devolve
+            const colunas = campos(reservas[0]);
+
+            const cabecalho = thead.insertRow();
+            colunas.forEach(c => {
+                const th = document.createElement("th");
+                th.innerText = c;
+                cabecalho.appendChild(th);
+            });
+            cabecalho.appendChild(document.createElement("th")); // coluna do botão
+
+            reservas.forEach(r => {
+                const linha = tbody.insertRow();
+                colunas.forEach(c => linha.insertCell().innerText = formatar(r[c]));
+
+                const id = r.idReserva ?? r.id;
+                const jaCancelada = Object.values(r).some(v => /cancelad/i.test(String(v)));
+                const botao = document.createElement("button");
+                botao.innerText = "Cancelar";
+                botao.disabled = jaCancelada;
+                botao.addEventListener("click", () => cancelar(id));
+                linha.insertCell().appendChild(botao);
+            });
+        }
+
+        async function carregar() {
+            const pedido = ++ultimoPedido;
+            try {
+                const perfil = await api("/perfil");               // quem sou eu
+                const idUtilizador = perfil.id ?? perfil.idUtilizador;
+                const reservas = await api("/utilizadores/" + idUtilizador + "/reservas");
+                if (pedido !== ultimoPedido) return;               // já há uma listagem mais nova
+                desenharTabela(reservas);
+                if (reservas.length === 0) mostrar("Ainda não tens reservas.");
+            } catch (e) {
+                if (pedido === ultimoPedido) mostrar(e.message, true);
+            }
+        }
+
+        // ---------- CANCELAR ----------
+        async function cancelar(id) {
+            if (!confirm("Cancelar a reserva " + id + "?")) return;
+            try {
+                await api("/reservas/" + id + "/cancelar", "PUT");
+                mostrar("Reserva cancelada.");
+                carregar();
+            } catch (e) {
+                mostrar(e.message, true);
+            }
+        }
+
+        // ---------- CRIAR RESERVA ----------
+        document.getElementById("form-reserva").addEventListener("submit", async (ev) => {
+            ev.preventDefault();
+            mostrar("");
+            const dados = {
+                idEspaco: parseInt(document.getElementById("id-espaco").value),
+                dia: document.getElementById("dia").value,
+                horaInicio: document.getElementById("hora-inicio").value,
+                horaFim: document.getElementById("hora-fim").value
+            };
+
+            if (dados.horaFim <= dados.horaInicio) {
+                mostrar("A hora de fim tem de ser depois da hora de início.", true);
+                return;
+            }
+
+            const botao = document.getElementById("btn-reservar");
+            botao.disabled = true; // evita reservar duas vezes
+            try {
+                await api("/reservas", "POST", dados);
+                mostrar("Reserva criada.");
+                document.getElementById("form-reserva").reset();
+                carregar();
+            } catch (e) {
+                mostrar(e.message, true);
+            } finally {
+                botao.disabled = false;
+            }
+        });
+
+        carregarEspacos();
+        carregar();
     </script>
 </body>
 </html>
