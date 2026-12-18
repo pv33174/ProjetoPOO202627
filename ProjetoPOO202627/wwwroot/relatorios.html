@@ -66,7 +66,7 @@
         async function carregarTotal() {
             try {
                 const total = await api("/estatisticas/reservas/total");
-                document.getElementById("total").innerText = formatar(total);
+                document.getElementById("total").innerText = total?.total ?? formatar(total);
             } catch (e) {
                 mostrar(e.message, true);
             }
@@ -78,8 +78,12 @@
                 const espaco = await api("/estatisticas/espaco-mais-utilizado");
                 document.getElementById("mais-utilizado").innerText = espaco?.nomeEspaco ?? formatar(espaco);
             } catch (e) {
+                if (e.message.includes("404")) {
+                    document.getElementById("mais-utilizado").innerText = "Ainda não há reservas.";
+            } else {
                 mostrar(e.message, true);
             }
+        }
         }
 
         // ---------- LISTA DE ESPAÇOS (para escolher) ----------
