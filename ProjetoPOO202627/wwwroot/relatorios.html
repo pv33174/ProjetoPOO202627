@@ -158,9 +158,69 @@
             }
         });
 
+
+
+
+
+        // ---------- RANKING DOS ESPAÇOS MAIS UTILIZADOS ----------
+        async function carregarRanking() 
+        {
+            const tbody = document.querySelector("#tabela-ranking tbody");
+            tbody.innerHTML = "";
+
+            try 
+            {
+                const ranking = await api("/estatisticas/espacos-mais-utilizados");
+
+                if (ranking.length === 0) 
+                {
+                    const linha = tbody.insertRow();
+                    const celula = linha.insertCell();
+                    celula.colSpan = 5;
+                    celula.innerText = "Não existem espaços registados.";
+                    return;
+                }
+
+                ranking.forEach(e => {
+                    const linha = tbody.insertRow();
+                    linha.insertCell().innerText = e.posicao + "º";
+                    linha.insertCell().innerText = e.nome;
+                    linha.insertCell().innerText = e.tipo;
+                    linha.insertCell().innerText = e.localizacao;
+                    linha.insertCell().innerText = e.totalReservas;
+                });
+            } catch (e) 
+            {
+                mostrar(e.message, true);
+            }
+        }
+
         carregarTotal();
-        carregarMaisUtilizado();
+        carregarRanking(); 
+        //carregarMaisUtilizado();
         carregarEspacos();
+
     </script>
+
+
+
+
+    <h2>Espaços mais utilizados</h2>
+<p><small>Contam apenas reservas Confirmadas e Concluídas.</small></p>
+<table id="tabela-ranking">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Espaço</th>
+            <th>Tipo</th>
+            <th>Localização</th>
+            <th>Reservas</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+
+
 </body>
 </html>

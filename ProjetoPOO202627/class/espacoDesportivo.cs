@@ -20,10 +20,10 @@ public class EspacoDesportivo
         Equipamentos = new List<Equipamento>();
     }
 
+
+
+
     
-
-
-
 
 }
 

@@ -291,20 +291,71 @@ public class RelatorioEstatisticas
 
 
 
+  // Só contam as reservas Confirmadas e Concluídas
+    private bool ReservaConta(Reserva r)
+    {
+        if (string.IsNullOrWhiteSpace(r.Estado))
+            return false;
 
+        string estado = r.Estado.ToLower();
+        return estado == "confirmada" || estado == "concluida" || estado == "concluída";
+    }
 
+    // Conta as reservas válidas de um espaço
+    public int ObterReservasValidasPorEspaco(EspacoDesportivo espaco)
+    {
+        int contador = 0;
 
+        foreach (Reserva r in ListaReservas)
+        {
+            if (r.Espaco != null && r.Espaco.IdEspaco == espaco.IdEspaco && ReservaConta(r))
+            {
+                contador++;
+            }
+        }
 
+        return contador;
+    }
 
+    // 7.1 Todos os espaços, do mais utilizado para o menos utilizado
+    public List<EspacoRanking> ObterEspacosMaisUtilizados()
+    {
+        List<EspacoRanking> ranking = new List<EspacoRanking>();
 
+        foreach (EspacoDesportivo e in ListaEspacos)
+        {
+            EspacoRanking linha = new EspacoRanking();
+            linha.IdEspaco = e.IdEspaco;
+            linha.Nome = e.NomeEspaco;
+            linha.Tipo = e.TipoEspaco;
+            linha.Localizacao = e.LocalizacaoEspaco;
+            linha.TotalReservas = ObterReservasValidasPorEspaco(e);
+            ranking.Add(linha);
+        }
 
+        // Bubble Sort decrescente por TotalReservas
+        for (int i = 0; i < ranking.Count - 1; i++)
+        {
+            for (int j = 0; j < ranking.Count - 1 - i; j++)
+            {
+                if (ranking[j].TotalReservas < ranking[j + 1].TotalReservas)
+                {
+                    EspacoRanking temp = ranking[j];
+                    ranking[j] = ranking[j + 1];
+                    ranking[j + 1] = temp;
+                }
+            }
+        }
 
+        // Numerar as posições depois de ordenar
+        for (int i = 0; i < ranking.Count; i++)
+        {
+            ranking[i].Posicao = i + 1;
+        }
 
-
-
-
-
-
+        return ranking;
+    }
+   
 
 
 
@@ -313,6 +364,23 @@ public class RelatorioEstatisticas
 
 
 }
+
+ // Linha do ranking
+    public class EspacoRanking
+    {
+        public int Posicao { get; set; }
+        public int IdEspaco { get; set; }
+        public string Nome { get; set; } = "";
+        public string Tipo { get; set; } = "";
+        public string Localizacao { get; set; } = "";
+        public int TotalReservas { get; set; }
+    }
+
+
+
+
+
+
 
 
 
@@ -343,4 +411,8 @@ public class DadosInvalidosException : Exception
     {
     }
 }
+
    
+
+
+

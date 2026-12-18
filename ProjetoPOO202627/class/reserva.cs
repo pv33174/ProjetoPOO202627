@@ -21,4 +21,21 @@ public class Reserva
         Estado = estado;
     }
 
+
+
+
+
+
+
+
+
+
+
+
+  
+
+  
+
+
+
 }

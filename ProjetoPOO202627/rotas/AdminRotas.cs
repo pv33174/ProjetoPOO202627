@@ -157,13 +157,19 @@ public static class AdminRotas
         });
 
         // ESPAÇO MAIS UTILIZADO
-        app.MapGet("/estatisticas/espaco-mais-utilizado", () =>
+        /*app.MapGet("/estatisticas/espaco-mais-utilizado", () =>
         {
             if (!sistema.ValidarAdministrador())
                 return Results.Json(new { erro = "Só administradores podem ver estatísticas." }, statusCode: 403);
 
-            RelatorioEstatisticas relatorio = new RelatorioEstatisticas(sistema.Reservas, sistema.Espacos);
-            EspacoDesportivo espaco = relatorio.ObterEspacoMaisUtilizado();
+            //RelatorioEstatisticas relatorio = new RelatorioEstatisticas(sistema.Reservas, sistema.Espacos);
+            //EspacoDesportivo espaco = relatorio.ObterEspacoMaisUtilizado();
+
+            app.MapGet("/estatisticas/espacos-mais-utilizados", () =>
+{
+                RelatorioEstatisticas relatorio = new RelatorioEstatisticas(sistema.Reservas, sistema.Espacos);
+                return Results.Json(relatorio.ObterEspacosMaisUtilizados());
+            });
 
             if (espaco == null || relatorio.ObterReservasPorEspaco(espaco) == 0)
                 return Results.Json(new { erro = "Ainda não há reservas." }, statusCode: 404);
@@ -174,6 +180,16 @@ public static class AdminRotas
                 nomeEspaco = espaco.NomeEspaco,
                 total = relatorio.ObterReservasPorEspaco(espaco)
             });
+        }); */
+
+        // ESPAÇOS MAIS UTILIZADOS (ranking)
+        app.MapGet("/estatisticas/espacos-mais-utilizados", () =>
+        {
+            if (!sistema.ValidarAdministrador())
+                return Results.Json(new { erro = "Só administradores podem ver estatísticas." }, statusCode: 403);
+
+            RelatorioEstatisticas relatorio = new RelatorioEstatisticas(sistema.Reservas, sistema.Espacos);
+            return Results.Json(relatorio.ObterEspacosMaisUtilizados());
         });
     }
 }
