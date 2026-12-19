@@ -85,6 +85,40 @@ public static class AdminRotas
             return Results.Json(ParaDto(encontrado));
         });
 
+
+
+
+
+
+
+
+
+        // REMOVER UTILIZADOR
+        app.MapDelete("/utilizadores/{id:int}", (int id) =>
+        {
+            if (!sistema.ValidarAdministrador())
+                return Results.Json(new { erro = "Só administradores podem remover utilizadores." }, statusCode: 403);
+
+            try
+            {
+                sistema.RemoverUtilizador(id);
+                return Results.Json(new { mensagem = "Utilizador removido com sucesso.", id = id });
+            }
+            catch (UtilizadorInexistenteException)
+            {
+                return Results.Json(new { erro = "Utilizador não encontrado." }, statusCode: 404);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Results.Json(new { erro = ex.Message }, statusCode: 409);
+            }
+        });
+
+
+
+
+
+
         // ---------- ESTATÍSTICAS (só admin) ----------
 
         // TOTAL DE RESERVAS
@@ -166,7 +200,7 @@ public static class AdminRotas
             //EspacoDesportivo espaco = relatorio.ObterEspacoMaisUtilizado();
 
             app.MapGet("/estatisticas/espacos-mais-utilizados", () =>
-{
+            {
                 RelatorioEstatisticas relatorio = new RelatorioEstatisticas(sistema.Reservas, sistema.Espacos);
                 return Results.Json(relatorio.ObterEspacosMaisUtilizados());
             });
@@ -192,4 +226,23 @@ public static class AdminRotas
             return Results.Json(relatorio.ObterEspacosMaisUtilizados());
         });
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
 }

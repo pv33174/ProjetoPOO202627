@@ -2,19 +2,86 @@
 <html lang="pt">
 <head>
     <meta charset="utf-8" />
-    <title>TÍTULO</title>
+    <title>UTILIZADORES</title>
     <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
     <div id="menu"></div>
-    <h1>TÍTULO</h1>
+    <h1>Utilizadores</h1>
 
     <!-- conteúdo aqui -->
+     <p id="mensagem"></p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Nome</th>
+                <th>Email</th>
+                <th>Tipo</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody id="corpoTabela"></tbody>
+    </table>
+
 
     <script src="js/api.js"></script>
     <script src="js/menu.js"></script>
     <script>
         // código da página aqui
+        function mostrarMensagem(texto, erro) {
+            const p = document.getElementById("mensagem");
+            p.textContent = texto;
+            p.style.color = erro ? "red" : "green";
+        }
+
+        async function carregarUtilizadores() {
+            const corpo = document.getElementById("corpoTabela");
+            corpo.innerHTML = "";
+
+            try {
+                const utilizadores = await api("/utilizadores");
+
+                for (const u of utilizadores) {
+                    const linha = document.createElement("tr");
+
+                    for (const valor of [u.id, u.nomeUtilizador, u.email, u.tipoDeUtilizador]) {
+                        const td = document.createElement("td");
+                        td.textContent = valor;
+                        linha.appendChild(td);
+                    }
+
+                    const tdAcoes = document.createElement("td");
+                    const botao = document.createElement("button");
+                    botao.textContent = "Remover";
+                    botao.onclick = () => removerUtilizador(u.id, u.nomeUtilizador);
+                    tdAcoes.appendChild(botao);
+                    linha.appendChild(tdAcoes);
+
+                    corpo.appendChild(linha);
+                }
+            } catch (e) {
+                mostrarMensagem(e.message, true);
+            }
+        }
+
+        async function removerUtilizador(id, nome) {
+            if (!confirm("Remover o utilizador '" + nome + "'?\nAs reservas pendentes e confirmadas futuras serão canceladas.")) {
+                return;
+            }
+
+            try {
+                const resposta = await api("/utilizadores/" + id, "DELETE");
+                mostrarMensagem(resposta.mensagem, false);
+            } catch (e) {
+                mostrarMensagem(e.message, true);
+            }
+
+            carregarUtilizadores();
+        }
+
+        carregarUtilizadores();
     </script>
 </body>
 </html>
