@@ -63,6 +63,13 @@ public static class EquipamentosRotas
             if (d.Estado != "Disponivel" && d.Estado != "Indisponivel")
                 return Results.Json(new { erro = "O estado tem de ser Disponivel ou Indisponivel." }, statusCode: 400);
 
+            // NOVO: se foi indicado um espaço (0 = nenhum), ele tem de existir
+            if (d.IdEspaco < 0)
+                return Results.Json(new { erro = "O espaço indicado é inválido." }, statusCode: 400);
+
+            if (d.IdEspaco > 0 && ProcurarEspaco(sistema, d.IdEspaco) == null)
+                return Results.Json(new { erro = "Espaço não encontrado." }, statusCode: 404);
+
             // Evitar duplicados (mesmo nome e tipo)
             foreach (Equipamento e in sistema.Equipamentos)
             {
@@ -82,6 +89,7 @@ public static class EquipamentosRotas
             // O equipamento novo é o último da lista
             Equipamento criado = sistema.Equipamentos[sistema.Equipamentos.Count - 1];
             criado.EstadoEquipamento = d.Estado;   // NOVO
+            LigarAoEspaco(sistema, criado, d.IdEspaco);   // NOVO
             return Results.Json(criado);
         });
 
@@ -109,6 +117,14 @@ public static class EquipamentosRotas
             if (!string.IsNullOrWhiteSpace(d.Estado) &&
                 d.Estado != "Disponivel" && d.Estado != "Indisponivel")
                 return Results.Json(new { erro = "O estado tem de ser Disponivel ou Indisponivel." }, statusCode: 400);
+
+            // NOVO: se vier um espaço (0 = tirar do espaço), tem de existir
+            if (d.IdEspaco.HasValue && d.IdEspaco.Value < 0)
+                return Results.Json(new { erro = "O espaço indicado é inválido." }, statusCode: 400);
+
+            if (d.IdEspaco.HasValue && d.IdEspaco.Value > 0 &&
+                ProcurarEspaco(sistema, d.IdEspaco.Value) == null)
+                return Results.Json(new { erro = "Espaço não encontrado." }, statusCode: 404);
 
             string nomeFinal = encontrado.NomeEquipamento;
             if (!string.IsNullOrWhiteSpace(d.Nome))
@@ -141,6 +157,12 @@ public static class EquipamentosRotas
                 encontrado.EstadoEquipamento = d.Estado;
             }
 
+            // NOVO: mudar o equipamento de espaço (se vier idEspaco)
+            if (d.IdEspaco.HasValue)
+            {
+                LigarAoEspaco(sistema, encontrado, d.IdEspaco.Value);
+            }
+
             return Results.Json(encontrado);
         });
 
@@ -153,9 +175,47 @@ public static class EquipamentosRotas
             if (ProcurarPorId(sistema, id) == null)
                 return Results.Json(new { erro = "Equipamento não encontrado." }, statusCode: 404);
 
+            // NOVO: tirar o equipamento de todos os espaços antes de o remover
+            foreach (EspacoDesportivo es in sistema.Espacos)
+            {
+                es.Equipamentos.RemoveAll(q => q.IdEquipamento == id);
+            }
+
             sistema.RemoverEquipamento(id);
             return Results.Json(new { sucesso = true });
         });
+    }
+
+    // NOVO: procura um espaço pelo id (devolve null se não existir)
+    private static EspacoDesportivo ProcurarEspaco(Sistema sistema, int idEspaco)
+    {
+        foreach (EspacoDesportivo es in sistema.Espacos)
+        {
+            if (es.IdEspaco == idEspaco)
+            {
+                return es;
+            }
+        }
+        return null;
+    }
+
+    // NOVO: põe o equipamento num espaço. idEspaco = 0 tira-o de todos os espaços.
+    // Um equipamento fica no máximo num espaço.
+    private static void LigarAoEspaco(Sistema sistema, Equipamento equipamento, int idEspaco)
+    {
+        foreach (EspacoDesportivo es in sistema.Espacos)
+        {
+            es.Equipamentos.RemoveAll(q => q.IdEquipamento == equipamento.IdEquipamento);
+        }
+
+        if (idEspaco > 0)
+        {
+            EspacoDesportivo destino = ProcurarEspaco(sistema, idEspaco);
+            if (destino != null)
+            {
+                destino.Equipamentos.Add(equipamento);
+            }
+        }
     }
 
     // Procura um equipamento pelo id (devolve null se não existir)
@@ -179,6 +239,7 @@ public class NovoEquipamento
     public string Tipo { get; set; } = "";
     public int Quantidade { get; set; }
     public string Estado { get; set; } = "Disponivel";   // NOVO
+    public int IdEspaco { get; set; } = 0;                // NOVO: 0 = sem espaço
 }
 
 public class EditarEquipamentoPedido
@@ -187,4 +248,5 @@ public class EditarEquipamentoPedido
     public string Tipo { get; set; } = "";
     public int? Quantidade { get; set; }   // se não vier, mantém a quantidade
     public string Estado { get; set; } = "";   // NOVO: se não vier, mantém o estado
+    public int? IdEspaco { get; set; }         // NOVO: se não vier, mantém o espaço (0 = tirar do espaço)
 }
