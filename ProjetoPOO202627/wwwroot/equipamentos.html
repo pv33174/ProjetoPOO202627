@@ -21,7 +21,10 @@
     <form id="form-equipamento">
         <input id="nome" placeholder="Nome" required />
         <input id="tipo" placeholder="Tipo" required />
-        <input id="quantidade" type="number" min="0" max="2147483647" placeholder="Quantidade" required />
+        <input id="quantidade" type="number" min="1" max="2147483647" placeholder="Quantidade" required />
+        <select id="espaco">
+            <option value="0">Sem espaço</option>
+        </select>
         <select id="estado">
             <option value="Disponivel">Disponivel</option>
             <option value="Indisponivel">Indisponivel</option>
@@ -47,6 +50,7 @@
     <script>
         let idEmEdicao = null;      // null = a adicionar; número = a editar esse equipamento
         let listaEquipamentos = []; // guarda os equipamentos que estão na tabela
+        let listaEspacos = [];      // guarda os espaços (cada um com os seus equipamentos)
 
         function mostrar(texto, erro = false) {
             const p = document.getElementById("mensagem");
@@ -61,6 +65,15 @@
             return div.innerHTML;
         }
 
+        // Enche a lista de escolha do formulário com os espaços
+        function preencherEspacos(espacos) {
+            const select = document.getElementById("espaco");
+            const atual = select.value || "0";
+            select.innerHTML = '<option value="0">Sem espaço</option>';
+            espacos.forEach(es => select.add(new Option(es.nomeEspaco + " (" + es.idEspaco + ")", es.idEspaco)));
+            select.value = atual;
+        }
+
         // ---------- LIGAÇÃO AOS ESPAÇOS ----------
         // /espacos devolve, para cada espaço, a lista dos seus equipamentos.
         // Daí tiramos em que espaço(s) está cada equipamento.
@@ -68,12 +81,15 @@
             const mapa = {};
             try {
                 const espacos = await api("/espacos");
+                listaEspacos = espacos;
+                preencherEspacos(espacos);
                 espacos.forEach(es => {
                     (es.equipamentos || []).forEach(q => {
                         [q.idEquipamento, q.nomeEquipamento].forEach(chave => {
                             if (chave === undefined || chave === null) return;
                             if (!mapa[chave]) mapa[chave] = [];
-                            if (!mapa[chave].includes(es.nomeEspaco)) mapa[chave].push(es.nomeEspaco);
+                            const rotulo = es.nomeEspaco + " (" + es.idEspaco + ")";
+                            if (!mapa[chave].includes(rotulo)) mapa[chave].push(rotulo);
                         });
                     });
                 });
@@ -143,6 +159,10 @@
             document.getElementById("quantidade").value = q.quantidadeDisponivel;
             if (q.estadoEquipamento) document.getElementById("estado").value = q.estadoEquipamento;
 
+            // espaço onde o equipamento está neste momento (0 = nenhum)
+            const dono = listaEspacos.find(es => (es.equipamentos || []).some(x => x.idEquipamento === id));
+            document.getElementById("espaco").value = dono ? dono.idEspaco : 0;
+
             document.getElementById("titulo-form").innerText = "Editar equipamento " + id;
             document.getElementById("btn-guardar").innerText = "Guardar alterações";
             document.getElementById("btn-cancelar").style.display = "inline";
@@ -166,7 +186,8 @@
                 nome: document.getElementById("nome").value.trim(),
                 tipo: document.getElementById("tipo").value.trim(),
                 quantidade: parseInt(document.getElementById("quantidade").value),
-                estado: document.getElementById("estado").value
+                estado: document.getElementById("estado").value,
+                idEspaco: parseInt(document.getElementById("espaco").value)
             };
 
             if (!dados.nome || !dados.tipo) {
