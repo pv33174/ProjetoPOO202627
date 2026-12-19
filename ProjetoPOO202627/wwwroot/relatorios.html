@@ -117,7 +117,7 @@
             resultado.innerText = "-";
             try {
                 const numero = await api("/estatisticas/reservas/por-espaco/" + id);
-                resultado.innerText = formatar(numero);
+                resultado.innerText = numero.nomeEspaco + ": " + numero.total + " reserva(s)";
             } catch (e) {
                 mostrar(e.message, true);
             }
