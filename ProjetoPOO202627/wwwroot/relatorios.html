@@ -14,9 +14,6 @@
     <h2>Total de reservas</h2>
     <p id="total">-</p>
 
-    <h2>Espaço mais utilizado</h2>
-    <p id="mais-utilizado">-</p>
-
     <h2>Reservas por espaço</h2>
     <form id="form-espaco">
         <select id="id-espaco" required>
@@ -35,6 +32,22 @@
 
     <table id="tabela">
         <thead></thead>
+        <tbody></tbody>
+    </table>
+
+    <!-- A tabela do ranking TEM de estar antes do script que a usa -->
+    <h2>Espaços mais utilizados</h2>
+    <p><small>Contam apenas reservas Confirmadas e Concluídas.</small></p>
+    <table id="tabela-ranking">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Espaço</th>
+                <th>Tipo</th>
+                <th>Localização</th>
+                <th>Reservas</th>
+            </tr>
+        </thead>
         <tbody></tbody>
     </table>
 
@@ -62,6 +75,18 @@
             return String(valor);
         }
 
+        // Nomes legíveis para os cabeçalhos da tabela de reservas
+        const NOMES_COLUNAS = {
+            id: "ID",
+            nomeCliente: "Cliente",
+            idEspaco: "ID do espaço",
+            nomeEspaco: "Espaço",
+            dia: "Dia",
+            horaInicio: "Início",
+            horaFim: "Fim",
+            estado: "Estado"
+        };
+
         // ---------- TOTAL DE RESERVAS ----------
         async function carregarTotal() {
             try {
@@ -70,20 +95,6 @@
             } catch (e) {
                 mostrar(e.message, true);
             }
-        }
-
-        // ---------- ESPAÇO MAIS UTILIZADO ----------
-        async function carregarMaisUtilizado() {
-            try {
-                const espaco = await api("/estatisticas/espaco-mais-utilizado");
-                document.getElementById("mais-utilizado").innerText = espaco?.nomeEspaco ?? formatar(espaco);
-            } catch (e) {
-                if (e.message.includes("404")) {
-                    document.getElementById("mais-utilizado").innerText = "Ainda não há reservas.";
-            } else {
-                mostrar(e.message, true);
-            }
-        }
         }
 
         // ---------- LISTA DE ESPAÇOS (para escolher) ----------
@@ -126,7 +137,7 @@
             const cabecalho = thead.insertRow();
             colunas.forEach(c => {
                 const th = document.createElement("th");
-                th.innerText = c;
+                th.innerText = NOMES_COLUNAS[c] ?? c;
                 cabecalho.appendChild(th);
             });
 
@@ -158,22 +169,15 @@
             }
         });
 
-
-
-
-
         // ---------- RANKING DOS ESPAÇOS MAIS UTILIZADOS ----------
-        async function carregarRanking() 
-        {
+        async function carregarRanking() {
             const tbody = document.querySelector("#tabela-ranking tbody");
             tbody.innerHTML = "";
 
-            try 
-            {
+            try {
                 const ranking = await api("/estatisticas/espacos-mais-utilizados");
 
-                if (ranking.length === 0) 
-                {
+                if (ranking.length === 0) {
                     const linha = tbody.insertRow();
                     const celula = linha.insertCell();
                     celula.colSpan = 5;
@@ -189,38 +193,14 @@
                     linha.insertCell().innerText = e.localizacao;
                     linha.insertCell().innerText = e.totalReservas;
                 });
-            } catch (e) 
-            {
+            } catch (e) {
                 mostrar(e.message, true);
             }
         }
 
         carregarTotal();
-        carregarRanking(); 
-        //carregarMaisUtilizado();
+        carregarRanking();
         carregarEspacos();
-
     </script>
-
-
-
-
-    <h2>Espaços mais utilizados</h2>
-<p><small>Contam apenas reservas Confirmadas e Concluídas.</small></p>
-<table id="tabela-ranking">
-    <thead>
-        <tr>
-            <th>#</th>
-            <th>Espaço</th>
-            <th>Tipo</th>
-            <th>Localização</th>
-            <th>Reservas</th>
-        </tr>
-    </thead>
-    <tbody></tbody>
-</table>
-
-
-
 </body>
 </html>
