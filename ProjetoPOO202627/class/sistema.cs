@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.Json;
 
 public class Sistema
 {
@@ -771,7 +772,76 @@ public class Sistema
 
 
 
+// REMOVER UTILIZADOR
+   /* public class UtilizadorInexistenteException : Exception
+    {
+        public UtilizadorInexistenteException(int id)
+            : base("Não existe nenhum utilizador com o Id " + id + ".") { }
+    }*/
 
+
+    // Remove um utilizador. Regras:
+    //  - Id inexistente -> UtilizadorInexistenteException
+    //  - Não remove o administrador com sessão ativa nem o último administrador -> InvalidOperationException
+    //  - Reservas: cancela as pendentes/confirmadas futuras; mantém as concluídas e as passadas
+    public void RemoverUtilizador(int id)
+    {
+        // 1. Procurar o utilizador
+        Utilizador alvo = null;
+        foreach (Utilizador u in Utilizadores)
+        {
+            if (u.Id == id)
+            {
+                alvo = u;
+                break;
+            }
+        }
+
+        if (alvo == null)
+            throw new UtilizadorInexistenteException(id);
+
+        // 2. Não remover o utilizador com sessão ativa
+        if (UtilizadorAutenticado != null && UtilizadorAutenticado.Id == id)
+            throw new InvalidOperationException("Não pode remover o utilizador com sessão ativa.");
+
+        // 3. Não remover o último administrador
+        if (alvo.TipoDeUtilizador == "admin")
+        {
+            int totalAdmins = 0;
+            foreach (Utilizador u in Utilizadores)
+            {
+                if (u.TipoDeUtilizador == "admin")
+                    totalAdmins++;
+            }
+
+            if (totalAdmins <= 1)
+                throw new InvalidOperationException("Não pode remover o último administrador.");
+        }
+
+        // 4. Reservas: cancelar as pendentes e confirmadas futuras.
+        //    As concluídas (e as passadas) ficam, para os relatórios não mudarem.
+        DateTime agora = DateTime.Now;
+
+        foreach (Reserva r in Reservas)
+        {
+            if (r.Cliente == null || r.Cliente.Id != id)
+                continue;
+
+            bool futura = r.Dia.Date + r.HoraInicio > agora;
+            bool ativa = r.Estado == "pendente" || r.Estado == "confirmada";
+
+            if (ativa && futura)
+            {
+                r.Estado = "cancelada";
+            }
+        }
+
+        // 5. Remover da lista e guardar
+        Utilizadores.Remove(alvo);
+        GuardarDados();
+    }
+
+    /*Atenção: as reservas concluídas continuam a apontar para um cliente que já não está em Utilizadores. Se o GuardarDados() / CarregarDados() ligarem a reserva ao cliente pelo Id, ao reabrir a app o cliente não é encontrado e pode dar erro ou null. Confirma como o carregamento resolve essa ligação. Se der problema, uma solução é, no carregamento, ignorar a ligação em falta e guardar o nome do cliente na própria reserva, para o relatório continuar a funcionar.*/
 
 
 
@@ -1038,6 +1108,177 @@ public class Sistema
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // ------------------------- Persistência -------------------------
+    private const string FicheiroDados = "dados.json";
+
+    public void GuardarDados()
+    {
+        DadosFicheiro dados = new DadosFicheiro();
+
+        foreach (Utilizador u in Utilizadores)
+        {
+            UtilizadorDados ud = new UtilizadorDados();
+            ud.Id = u.Id;
+            ud.NomeUtilizador = u.NomeUtilizador;
+            ud.Email = u.Email;
+            ud.PalavraPasse = u.PalavraPasse;
+            ud.TipoDeUtilizador = u.TipoDeUtilizador;
+            dados.Utilizadores.Add(ud);
+        }
+
+        foreach (Equipamento e in Equipamentos)
+        {
+            EquipamentoDados ed = new EquipamentoDados();
+            ed.IdEquipamento = e.IdEquipamento;
+            ed.NomeEquipamento = e.NomeEquipamento;
+            ed.TipoEquipamento = e.TipoEquipamento;
+            ed.QuantidadeDisponivel = e.QuantidadeDisponivel;
+            dados.Equipamentos.Add(ed);
+        }
+
+        foreach (EspacoDesportivo esp in Espacos)
+        {
+            EspacoDados sd = new EspacoDados();
+            sd.IdEspaco = esp.IdEspaco;
+            sd.NomeEspaco = esp.NomeEspaco;
+            sd.TipoEspaco = esp.TipoEspaco;
+            sd.LocalizacaoEspaco = esp.LocalizacaoEspaco;
+            sd.CapacidadeMax = esp.CapacidadeMax;
+            sd.EstadoEspaco = esp.EstadoEspaco;
+
+            foreach (Equipamento e in esp.Equipamentos)
+            {
+                sd.IdsEquipamentos.Add(e.IdEquipamento);
+            }
+
+            dados.Espacos.Add(sd);
+        }
+
+        foreach (Reserva r in Reservas)
+        {
+            ReservaDados rd = new ReservaDados();
+            rd.Id = r.Id;
+            rd.IdCliente = r.Cliente.Id;
+            rd.NomeCliente = r.Cliente.NomeUtilizador;
+            rd.EmailCliente = r.Cliente.Email;
+            rd.IdEspaco = r.Espaco.IdEspaco;
+            rd.Dia = r.Dia;
+            rd.HoraInicio = r.HoraInicio;
+            rd.HoraFim = r.HoraFim;
+            rd.Estado = r.Estado;
+            dados.Reservas.Add(rd);
+        }
+
+        string json = JsonSerializer.Serialize(dados, new JsonSerializerOptions { WriteIndented = true });
+        File.WriteAllText(FicheiroDados, json);
+    }
+
+    // Devolve false se o ficheiro ainda não existe (1.ª vez que a app corre)
+    public bool CarregarDados()
+    {
+        if (!File.Exists(FicheiroDados))
+            return false;
+
+        DadosFicheiro dados = JsonSerializer.Deserialize<DadosFicheiro>(File.ReadAllText(FicheiroDados));
+        if (dados == null)
+            return false;
+
+        Utilizadores.Clear();
+        Equipamentos.Clear();
+        Espacos.Clear();
+        Reservas.Clear();
+        UtilizadorAutenticado = null;
+
+        // 1. Utilizadores (clientes como Cliente, admins como Utilizador)
+        foreach (UtilizadorDados ud in dados.Utilizadores)
+        {
+            if (ud.TipoDeUtilizador == "cliente")
+                Utilizadores.Add(new Cliente(ud.Id, ud.NomeUtilizador, ud.Email, ud.PalavraPasse, ud.TipoDeUtilizador));
+            else
+                Utilizadores.Add(new Utilizador(ud.Id, ud.NomeUtilizador, ud.Email, ud.PalavraPasse, ud.TipoDeUtilizador));
+        }
+
+        // 2. Equipamentos
+        foreach (EquipamentoDados ed in dados.Equipamentos)
+        {
+            Equipamentos.Add(new Equipamento(ed.IdEquipamento, ed.NomeEquipamento, ed.TipoEquipamento, ed.QuantidadeDisponivel));
+        }
+
+        // 3. Espaços (ligar os equipamentos pelo Id)
+        foreach (EspacoDados sd in dados.Espacos)
+        {
+            EspacoDesportivo esp = new EspacoDesportivo(sd.IdEspaco, sd.NomeEspaco, sd.TipoEspaco,
+                sd.LocalizacaoEspaco, sd.CapacidadeMax, sd.EstadoEspaco);
+
+            foreach (int idEq in sd.IdsEquipamentos)
+            {
+                foreach (Equipamento e in Equipamentos)
+                {
+                    if (e.IdEquipamento == idEq)
+                    {
+                        esp.Equipamentos.Add(e);
+                        break;
+                    }
+                }
+            }
+
+            Espacos.Add(esp);
+        }
+
+        // 4. Reservas (ligar cliente e espaço pelo Id)
+        foreach (ReservaDados rd in dados.Reservas)
+        {
+            Cliente cliente = null;
+            foreach (Utilizador u in Utilizadores)
+            {
+                if (u.Id == rd.IdCliente && u is Cliente c)
+                {
+                    cliente = c;
+                    break;
+                }
+            }
+
+            // Cliente já removido: recriar só para a reserva (não entra em Utilizadores)
+            if (cliente == null)
+                cliente = new Cliente(rd.IdCliente, rd.NomeCliente, rd.EmailCliente, "", "cliente");
+
+            EspacoDesportivo espaco = null;
+            foreach (EspacoDesportivo e in Espacos)
+            {
+                if (e.IdEspaco == rd.IdEspaco)
+                {
+                    espaco = e;
+                    break;
+                }
+            }
+
+            if (espaco == null)
+                continue; // espaço desapareceu: ignora esta reserva
+
+            Reservas.Add(new Reserva(rd.Id, cliente, espaco, rd.Dia, rd.HoraInicio, rd.HoraFim, rd.Estado));
+        }
+
+        return true;
+    }
 
 
 
