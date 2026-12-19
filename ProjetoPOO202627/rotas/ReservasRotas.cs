@@ -29,13 +29,31 @@ public static class ReservasRotas
 
     public static void MapReservas(this WebApplication app, Sistema sistema)
     {
-        // VER TODAS AS RESERVAS (só admin)
-        app.MapGet("/reservas", () =>
+        // VER TODAS AS RESERVAS (só admin), com filtro opcional por período
+        app.MapGet("/reservas", (DateTime? inicio, DateTime? fim) =>
         {
             if (!sistema.ValidarAdministrador())
                 return Results.Json(new { erro = "Só administradores podem ver todas as reservas." }, statusCode: 403);
 
-            return Results.Json(ListaParaDto(sistema.Reservas));
+            // Sem parâmetros: devolve todas
+            if (inicio == null && fim == null)
+                return Results.Json(ListaParaDto(sistema.Reservas));
+
+            List<Reserva> filtradas = new List<Reserva>();
+            foreach (Reserva r in sistema.Reservas)
+            {
+                // junta o dia com a hora para comparar datas completas
+                DateTime inicioReserva = r.Dia.Date + r.HoraInicio;
+                DateTime fimReserva = r.Dia.Date + r.HoraFim;
+
+                // a reserva tem de ficar toda dentro do período
+                if (inicio != null && inicioReserva < inicio.Value) continue;
+                if (fim != null && fimReserva > fim.Value) continue;
+
+                filtradas.Add(r);
+            }
+
+            return Results.Json(ListaParaDto(filtradas));
         });
 
         // VER AS RESERVAS DE UM CLIENTE
