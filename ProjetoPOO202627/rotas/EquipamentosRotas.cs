@@ -59,6 +59,10 @@ public static class EquipamentosRotas
             if (d.Quantidade <= 0)
                 return Results.Json(new { erro = "A quantidade tem de ser superior a zero." }, statusCode: 400);
 
+            // NOVO: o estado só pode ser Disponivel ou Indisponivel
+            if (d.Estado != "Disponivel" && d.Estado != "Indisponivel")
+                return Results.Json(new { erro = "O estado tem de ser Disponivel ou Indisponivel." }, statusCode: 400);
+
             // Evitar duplicados (mesmo nome e tipo)
             foreach (Equipamento e in sistema.Equipamentos)
             {
@@ -77,6 +81,7 @@ public static class EquipamentosRotas
 
             // O equipamento novo é o último da lista
             Equipamento criado = sistema.Equipamentos[sistema.Equipamentos.Count - 1];
+            criado.EstadoEquipamento = d.Estado;   // NOVO
             return Results.Json(criado);
         });
 
@@ -99,6 +104,11 @@ public static class EquipamentosRotas
 
             if (quantidade < -1)
                 return Results.Json(new { erro = "A quantidade não pode ser negativa." }, statusCode: 400);
+
+            // NOVO: se vier um estado, tem de ser válido (vazio = mantém)
+            if (!string.IsNullOrWhiteSpace(d.Estado) &&
+                d.Estado != "Disponivel" && d.Estado != "Indisponivel")
+                return Results.Json(new { erro = "O estado tem de ser Disponivel ou Indisponivel." }, statusCode: 400);
 
             string nomeFinal = encontrado.NomeEquipamento;
             if (!string.IsNullOrWhiteSpace(d.Nome))
@@ -124,6 +134,13 @@ public static class EquipamentosRotas
             }
 
             sistema.EditarEquipamento(id, d.Nome, d.Tipo, quantidade);
+
+            // NOVO: guardar o estado
+            if (!string.IsNullOrWhiteSpace(d.Estado))
+            {
+                encontrado.EstadoEquipamento = d.Estado;
+            }
+
             return Results.Json(encontrado);
         });
 
@@ -161,6 +178,7 @@ public class NovoEquipamento
     public string Nome { get; set; } = "";
     public string Tipo { get; set; } = "";
     public int Quantidade { get; set; }
+    public string Estado { get; set; } = "Disponivel";   // NOVO
 }
 
 public class EditarEquipamentoPedido
@@ -168,4 +186,5 @@ public class EditarEquipamentoPedido
     public string Nome { get; set; } = "";
     public string Tipo { get; set; } = "";
     public int? Quantidade { get; set; }   // se não vier, mantém a quantidade
+    public string Estado { get; set; } = "";   // NOVO: se não vier, mantém o estado
 }
