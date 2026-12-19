@@ -2,6 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 
+
+
+
 public class Sistema
 {
  //Atributos
@@ -13,6 +16,15 @@ public class Sistema
     public Utilizador UtilizadorAutenticado { get; set; } = null;
 
    
+
+   // Persistência
+   /* public RepositorioJson Repositorio { get; set; } = null;
+    private readonly object _lockGuardar = new object();*/
+
+    
+
+
+
    // Construtor: colocar dados temporários de teste
     public Sistema()
     {
@@ -838,7 +850,7 @@ public class Sistema
 
         // 5. Remover da lista e guardar
         Utilizadores.Remove(alvo);
-        GuardarDados();
+        //GuardarDados();AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA(Apenas para eu achar mais rapido agora, depois tiro isto)
     }
 
     /*Atenção: as reservas concluídas continuam a apontar para um cliente que já não está em Utilizadores. Se o GuardarDados() / CarregarDados() ligarem a reserva ao cliente pelo Id, ao reabrir a app o cliente não é encontrado e pode dar erro ou null. Confirma como o carregamento resolve essa ligação. Se der problema, uma solução é, no carregamento, ignorar a ligação em falta e guardar o nome do cliente na própria reserva, para o relatório continuar a funcionar.*/
@@ -1119,16 +1131,316 @@ public class Sistema
 
 
 
-
-
-
-
-
-
+//Socorro ;w;
+/*
 
 
     // ------------------------- Persistência -------------------------
-    private const string FicheiroDados = "dados.json";
+
+    // Grava os 4 ficheiros. O lock evita dois pedidos a escrever ao mesmo tempo.
+    public void GuardarDados()
+    {
+        if (Repositorio == null)
+            return;
+
+        lock (_lockGuardar)
+        {
+            List<UtilizadorDto> utilizadoresDto = new List<UtilizadorDto>();
+            foreach (Utilizador u in Utilizadores)
+                utilizadoresDto.Add(Conversor.ParaDto(u));
+
+            List<EquipamentoDto> equipamentosDto = new List<EquipamentoDto>();
+            foreach (Equipamento e in Equipamentos)
+                equipamentosDto.Add(Conversor.ParaDto(e));
+
+            List<EspacoDto> espacosDto = new List<EspacoDto>();
+            foreach (EspacoDesportivo e in Espacos)
+                espacosDto.Add(Conversor.ParaDto(e));
+
+            List<ReservaDto> reservasDto = new List<ReservaDto>();
+            foreach (Reserva r in Reservas)
+                reservasDto.Add(Conversor.ParaDto(r));
+
+            Repositorio.Guardar("utilizadores.json", utilizadoresDto);
+            Repositorio.Guardar("equipamentos.json", equipamentosDto);
+            Repositorio.Guardar("espacos.json", espacosDto);
+            Repositorio.Guardar("reservas.json", reservasDto);
+        }
+    }
+
+    private static bool EstadoAtivo(string estado)
+    {
+        string e = estado.ToLower();
+        return e == "pendente" || e == "confirmada";
+    }
+
+    // Lê os 4 ficheiros, valida, liga as reservas pelos ids e devolve a lista de avisos
+    public List<string> CarregarDados()
+    {
+        List<string> avisos = new List<string>();
+
+        if (Repositorio == null)
+        {
+            avisos.Add("Repositório não configurado: a arrancar sem dados.");
+            return avisos;
+        }
+
+        Utilizadores.Clear();
+        Equipamentos.Clear();
+        Espacos.Clear();
+        Reservas.Clear();
+        UtilizadorAutenticado = null;
+
+        List<UtilizadorDto> utilizadoresDto = Repositorio.Carregar<UtilizadorDto>("utilizadores.json", avisos);
+        List<EquipamentoDto> equipamentosDto = Repositorio.Carregar<EquipamentoDto>("equipamentos.json", avisos);
+        List<EspacoDto> espacosDto = Repositorio.Carregar<EspacoDto>("espacos.json", avisos);
+        List<ReservaDto> reservasDto = Repositorio.Carregar<ReservaDto>("reservas.json", avisos);
+
+        // ---- 1. Utilizadores ----
+        HashSet<int> idsUtilizadores = new HashSet<int>();
+        foreach (UtilizadorDto d in utilizadoresDto)
+        {
+            if (string.IsNullOrWhiteSpace(d.NomeUtilizador) || string.IsNullOrWhiteSpace(d.Email))
+            {
+                avisos.Add("Utilizador " + d.Id + " ignorado: nome ou email vazio.");
+                continue;
+            }
+            if (!idsUtilizadores.Add(d.Id))
+            {
+                avisos.Add("Utilizador ignorado: Id " + d.Id + " duplicado.");
+                continue;
+            }
+            if (Utilizador.EmailJaExiste(Utilizadores, d.Email))
+            {
+                avisos.Add("Utilizador " + d.Id + " ignorado: email " + d.Email + " duplicado.");
+                continue;
+            }
+
+            Utilizador u = Conversor.ParaObjeto(d);
+            if (u == null)
+            {
+                avisos.Add("Utilizador " + d.Id + " ignorado: tipo '" + d.Tipo + "' desconhecido.");
+                continue;
+            }
+
+            Utilizadores.Add(u);
+        }
+
+        // ---- 2. Equipamentos ----
+        HashSet<int> idsEquipamentos = new HashSet<int>();
+        foreach (EquipamentoDto d in equipamentosDto)
+        {
+            if (!idsEquipamentos.Add(d.IdEquipamento))
+            {
+                avisos.Add("Equipamento ignorado: Id " + d.IdEquipamento + " duplicado.");
+                continue;
+            }
+            Equipamentos.Add(Conversor.ParaObjeto(d));
+        }
+
+        // ---- 3. Espaços (liga os equipamentos pelo id) ----
+        HashSet<int> idsEspacos = new HashSet<int>();
+        foreach (EspacoDto d in espacosDto)
+        {
+            if (!idsEspacos.Add(d.IdEspaco))
+            {
+                avisos.Add("Espaço ignorado: Id " + d.IdEspaco + " duplicado.");
+                continue;
+            }
+
+            EspacoDesportivo espaco = Conversor.ParaObjeto(d);
+
+            foreach (int idEq in d.IdsEquipamentos)
+            {
+                Equipamento encontrado = null;
+                foreach (Equipamento e in Equipamentos)
+                {
+                    if (e.IdEquipamento == idEq)
+                    {
+                        encontrado = e;
+                        break;
+                    }
+                }
+
+                if (encontrado == null)
+                    avisos.Add("Espaço " + d.IdEspaco + ": equipamento " + idEq + " não existe, ignorado.");
+                else
+                    espaco.Equipamentos.Add(encontrado);
+            }
+
+            Espacos.Add(espaco);
+        }
+
+        // ---- 4. Reservas (liga utilizador e espaço pelo id) ----
+        HashSet<int> idsReservas = new HashSet<int>();
+        foreach (ReservaDto d in reservasDto)
+        {
+            DateTime dia = DateTime.MinValue;
+            TimeSpan inicio = TimeSpan.Zero;
+            TimeSpan fim = TimeSpan.Zero;
+            string estado = d.Estado ?? "";
+
+            if (!Conversor.TentarLerData(d.Dia, out dia) ||
+                !Conversor.TentarLerHora(d.HoraInicio, out inicio) ||
+                !Conversor.TentarLerHora(d.HoraFim, out fim))
+            {
+                avisos.Add("Reserva " + d.Id + " ignorada: data ou hora inválida.");
+                continue;
+            }
+            if (fim <= inicio)
+            {
+                avisos.Add("Reserva " + d.Id + " ignorada: hora de fim não é depois da de início.");
+                continue;
+            }
+            if (estado == "")
+            {
+                avisos.Add("Reserva " + d.Id + " ignorada: sem estado.");
+                continue;
+            }
+            if (!idsReservas.Add(d.Id))
+            {
+                avisos.Add("Reserva ignorada: Id " + d.Id + " duplicado.");
+                continue;
+            }
+
+            // Cliente
+            Cliente cliente = null;
+            foreach (Utilizador u in Utilizadores)
+            {
+                if (u.Id == d.IdUtilizador && u is Cliente c)
+                {
+                    cliente = c;
+                    break;
+                }
+            }
+
+            if (cliente == null)
+            {
+                // Cliente removido: só mantém reservas que já não estão ativas (concluídas/canceladas),
+                // como decidido no passo 3.3. As ativas sem cliente são descartadas.
+                if (!EstadoAtivo(estado) && !string.IsNullOrWhiteSpace(d.NomeCliente))
+                {
+                    cliente = new Cliente(d.IdUtilizador, d.NomeCliente, d.EmailCliente, "", "cliente");
+                }
+                else
+                {
+                    avisos.Add("Reserva " + d.Id + " ignorada: o utilizador " + d.IdUtilizador + " não existe.");
+                    continue;
+                }
+            }
+
+            // Espaço
+            EspacoDesportivo espaco = null;
+            foreach (EspacoDesportivo e in Espacos)
+            {
+                if (e.IdEspaco == d.IdEspaco)
+                {
+                    espaco = e;
+                    break;
+                }
+            }
+
+            if (espaco == null)
+            {
+                avisos.Add("Reserva " + d.Id + " ignorada: o espaço " + d.IdEspaco + " não existe.");
+                continue;
+            }
+
+            // Sobreposição (só entre reservas não canceladas, no mesmo espaço e dia)
+            if (estado.ToLower() != "cancelada")
+            {
+                bool sobreposta = false;
+                foreach (Reserva outra in Reservas)
+                {
+                    if (outra.Espaco.IdEspaco == espaco.IdEspaco &&
+                        outra.Dia.Date == dia.Date &&
+                        outra.Estado.ToLower() != "cancelada" &&
+                        inicio < outra.HoraFim && outra.HoraInicio < fim)
+                    {
+                        sobreposta = true;
+                        break;
+                    }
+                }
+
+                if (sobreposta)
+                {
+                    avisos.Add("Reserva " + d.Id + " ignorada: sobrepõe-se a outra reserva.");
+                    continue;
+                }
+            }
+
+            Reservas.Add(new Reserva(d.Id, cliente, espaco, dia, inicio, fim, estado));
+        }
+
+        // Próximo id livre: o Utilizador.CriarNovoId já calcula "maior id + 1" a cada chamada,
+        // por isso fica sempre certo depois de carregar. Se algum dos teus métodos usar um
+        // contador (ex.: proximoIdReserva), atualiza-o aqui com o maior id carregado + 1.
+
+        return avisos;
+    }
+
+    // 1.11: garante um admin e, se estiver tudo vazio, cria dados de demonstração
+    public void GarantirDadosIniciais()
+    {
+        bool temAdmin = false;
+        foreach (Utilizador u in Utilizadores)
+        {
+            if (u.TipoDeUtilizador == "admin")
+            {
+                temAdmin = true;
+                break;
+            }
+        }
+
+        bool tudoVazio = Utilizadores.Count == 0 && Espacos.Count == 0 &&
+                        Equipamentos.Count == 0 && Reservas.Count == 0;
+
+        if (!temAdmin)
+        {
+            Utilizador.RegistarAdministrador(this, "Admin", "admin@teste.pt", "1234");
+        }
+
+        if (!tudoVazio)
+            return;
+
+        // ---- Dados de demonstração (só na primeira execução) ----
+        Cliente ana = Utilizador.RegistarCliente(this, "Ana", "ana@teste.pt", "abc");
+
+        IniciarSessao("admin@teste.pt", "1234");   // só para poder criar os dados
+        AdicionarEspaco("Campo de Padel 1", "Padel", "Lisboa", 4, "Disponivel");
+        AdicionarEquipamento("Raquete", "Padel", 10);
+        AdicionarEquipamento("Bola", "Padel", 20);
+        TerminarSessao();
+
+        if (ana != null && Espacos.Count > 0)
+        {
+            // Uma concluída (para os relatórios) e uma confirmada futura
+            Reservas.Add(new Reserva(1, ana, Espacos[0], DateTime.Today.AddDays(-7),
+                new TimeSpan(10, 0, 0), new TimeSpan(11, 0, 0), "concluída"));
+            Reservas.Add(new Reserva(2, ana, Espacos[0], DateTime.Today.AddDays(2),
+                new TimeSpan(18, 0, 0), new TimeSpan(19, 0, 0), "confirmada"));
+        }
+
+        GuardarDados();
+    }
+*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+//Ignorar 
+    // ------------------------- Persistência -------------------------
+    /*private const string FicheiroDados = "dados.json";
 
     public void GuardarDados()
     {
@@ -1278,7 +1590,7 @@ public class Sistema
         }
 
         return true;
-    }
+    }*/
 
 
 
