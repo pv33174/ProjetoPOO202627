@@ -27,6 +27,34 @@ public static class ReservasRotas
         return resultado;
     }
 
+    // Lê o dia e as horas enviados pela página sem rebentar (devolve false se algo vier inválido)
+    private static bool TentarLerPedido(NovaReserva d, out DateTime dia, out TimeSpan inicio, out TimeSpan fim)
+    {
+        dia = DateTime.MinValue;
+        inicio = TimeSpan.Zero;
+        fim = TimeSpan.Zero;
+
+        if (d == null)
+            return false;
+
+        if (!DateTime.TryParse(d.Dia, out dia))
+            return false;
+
+        if (!TimeSpan.TryParse(d.HoraInicio, out inicio))
+            return false;
+
+        if (!TimeSpan.TryParse(d.HoraFim, out fim))
+            return false;
+
+        // As horas têm de estar dentro de um dia (00:00 a 23:59)
+        if (inicio < TimeSpan.Zero || inicio >= TimeSpan.FromHours(24))
+            return false;
+        if (fim < TimeSpan.Zero || fim >= TimeSpan.FromHours(24))
+            return false;
+
+        return true;
+    }
+
     public static void MapReservas(this WebApplication app, Sistema sistema)
     {
         // VER TODAS AS RESERVAS (só admin), com filtro opcional por período
@@ -89,6 +117,9 @@ public static class ReservasRotas
             if (cliente == null)
                 return Results.Json(new { erro = "Só clientes com sessão iniciada podem reservar." }, statusCode: 403);
 
+            if (!TentarLerPedido(d, out DateTime dia, out TimeSpan horaInicio, out TimeSpan horaFim))
+                return Results.Json(new { erro = "Dia ou hora inválidos." }, statusCode: 400);
+
             EspacoDesportivo espaco = null;
             foreach (EspacoDesportivo e in sistema.Espacos)
             {
@@ -102,8 +133,7 @@ public static class ReservasRotas
             if (espaco == null)
                 return Results.Json(new { erro = "Espaço não encontrado." }, statusCode: 404);
 
-            Reserva criada = sistema.CriarReserva(cliente, espaco,
-                DateTime.Parse(d.Dia), TimeSpan.Parse(d.HoraInicio), TimeSpan.Parse(d.HoraFim));
+            Reserva criada = sistema.CriarReserva(cliente, espaco, dia, horaInicio, horaFim);
 
             if (criada == null)
                 return Results.Json(new { erro = "Não foi possível criar a reserva (horário ocupado, no passado ou espaço indisponível)." }, statusCode: 400);
@@ -147,14 +177,17 @@ public static class ReservasRotas
         });
 
         // ALTERAR RESERVA (dono ou admin)
+        // O Sistema.AlterarReserva já chama GuardarDados() quando corre bem.
         app.MapPut("/reservas/{id:int}", (int id, NovaReserva d) =>
         {
             Utilizador u = sistema.UtilizadorAutenticado;
             if (u == null)
                 return Results.Json(new { erro = "Tem de iniciar sessão." }, statusCode: 401);
 
-            string erro = sistema.AlterarReserva(id, u,
-                DateTime.Parse(d.Dia), TimeSpan.Parse(d.HoraInicio), TimeSpan.Parse(d.HoraFim));
+            if (!TentarLerPedido(d, out DateTime dia, out TimeSpan horaInicio, out TimeSpan horaFim))
+                return Results.Json(new { erro = "Dia ou hora inválidos." }, statusCode: 400);
+
+            string erro = sistema.AlterarReserva(id, u, dia, horaInicio, horaFim);
 
             if (erro != null)
                 return Results.Json(new { erro }, statusCode: 400);
