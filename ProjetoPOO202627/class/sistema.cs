@@ -180,6 +180,7 @@ public class Sistema
             if (r.Espaco.IdEspaco == espaco.IdEspaco &&
                 r.Dia.Date == dia.Date &&
                 r.Estado != "Cancelada" &&
+                r.Estado != "Expirada" &&
                 horaInicio < r.HoraFim &&
                 horaFim > r.HoraInicio)
             {
@@ -238,6 +239,11 @@ public class Sistema
         if (reserva.Estado == "Cancelada")
         {
             Console.WriteLine("Essa reserva já está cancelada.");
+            return false;
+        }
+        else if (reserva.Estado != "Pendente" && reserva.Estado != "Confirmada")
+        {
+            Console.WriteLine("Esta reserva já não pode ser cancelada (estado: " + reserva.Estado + ").");
             return false;
         }
         else
@@ -332,6 +338,12 @@ public class Sistema
             return false;
         }
 
+        if (reserva.Estado == "Concluída" || reserva.Estado == "Expirada")
+        {
+            Console.WriteLine("Não é possível alterar uma reserva " + reserva.Estado + ".");
+            return false;
+        }
+
         if (reserva.Estado == novoEstado)
         {
             Console.WriteLine("A reserva já está no estado " + novoEstado + ".");
@@ -346,6 +358,7 @@ public class Sistema
                 if (r.Id != reserva.Id
                     && r.Espaco == reserva.Espaco
                     && r.Estado != "Cancelada"
+                    && r.Estado != "Expirada"
                     && r.Dia.Date == reserva.Dia.Date
                     && reserva.HoraInicio < r.HoraFim
                     && reserva.HoraFim > r.HoraInicio)
@@ -849,11 +862,11 @@ public class Sistema
                 continue;
 
             bool futura = r.Dia.Date + r.HoraInicio > agora;
-            bool ativa = r.Estado == "pendente" || r.Estado == "confirmada";
+            bool ativa = r.Estado == "Pendente" || r.Estado == "Confirmada";
 
             if (ativa && futura)
             {
-                r.Estado = "cancelada";
+                r.Estado = "Cancelada";
             }
         }
 
@@ -999,6 +1012,7 @@ public class Sistema
         if (estado != "Disponivel" && estado != "Indisponivel")
         {
             Console.WriteLine("Erro: O estado tem de ser \"Disponivel\" ou \"Indisponivel\".");
+            return null;
             
         }
 
