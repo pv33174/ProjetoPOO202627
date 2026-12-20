@@ -108,6 +108,7 @@ public static class ReservasRotas
             if (criada == null)
                 return Results.Json(new { erro = "Não foi possível criar a reserva (horário ocupado, no passado ou espaço indisponível)." }, statusCode: 400);
 
+            sistema.GuardarDados();
             return Results.Json(ParaDto(criada));
         });
 
@@ -120,6 +121,7 @@ public static class ReservasRotas
             if (!sistema.AtualizarEstadoReserva(id, "Confirmada"))
                 return Results.Json(new { erro = "Não foi possível confirmar a reserva." }, statusCode: 400);
 
+            sistema.GuardarDados();
             return Results.Json(new { sucesso = true });
         });
 
@@ -139,6 +141,23 @@ public static class ReservasRotas
 
             if (!ok)
                 return Results.Json(new { erro = "Não foi possível cancelar a reserva." }, statusCode: 400);
+
+            sistema.GuardarDados();
+            return Results.Json(new { sucesso = true });
+        });
+
+        // ALTERAR RESERVA (dono ou admin)
+        app.MapPut("/reservas/{id:int}", (int id, NovaReserva d) =>
+        {
+            Utilizador u = sistema.UtilizadorAutenticado;
+            if (u == null)
+                return Results.Json(new { erro = "Tem de iniciar sessão." }, statusCode: 401);
+
+            string erro = sistema.AlterarReserva(id, u,
+                DateTime.Parse(d.Dia), TimeSpan.Parse(d.HoraInicio), TimeSpan.Parse(d.HoraFim));
+
+            if (erro != null)
+                return Results.Json(new { erro }, statusCode: 400);
 
             return Results.Json(new { sucesso = true });
         });
