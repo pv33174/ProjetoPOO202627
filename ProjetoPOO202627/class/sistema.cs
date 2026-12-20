@@ -249,55 +249,64 @@ public class Sistema
         return true;
     }
 
-    public bool AlterarReserva(Cliente cliente, int idReserva, DateTime novoDia,
-                            TimeSpan novaHoraInicio, TimeSpan novaHoraFim)
+    // Devolve null se correu bem, ou a mensagem de erro
+    public string AlterarReserva(int idReserva, Utilizador utilizador, DateTime novoDia,
+                                 TimeSpan novaHoraInicio, TimeSpan novaHoraFim)
     {
-        Reserva reserva = ProcurarReservaDoCliente(cliente, idReserva);
+        // 4.2: utilizador autenticado
+        if (utilizador == null)
+            return "Tem de iniciar sessão.";
 
-        if (reserva == null)
-        {
-            Console.WriteLine("Reserva não encontrada.");
-            return false;
-        }
-
-        if (reserva.Estado == "Cancelada")
-        {
-            Console.WriteLine("Não é possível alterar uma reserva cancelada.");
-            return false;
-        }
-
-        if (novaHoraInicio >= novaHoraFim)
-        {
-            Console.WriteLine("A hora de início tem de ser anterior à hora de fim.");
-            return false;
-        }
-
-        if (novoDia.Date < DateTime.Today)
-        {
-            Console.WriteLine("Não é possível reservar para uma data passada.");
-            return false;
-        }
-
-        // Verifica se o novo horário colide com outra reserva no mesmo espaço
+        // 4.2: a reserva existe
+        Reserva reserva = null;
         foreach (Reserva r in Reservas)
         {
-            if (r.Id != reserva.Id
-                && r.Espaco == reserva.Espaco
-                && r.Estado != "Cancelada"
-                && r.Dia.Date == novoDia.Date
-                && novaHoraInicio < r.HoraFim
-                && novaHoraFim > r.HoraInicio)
+            if (r.Id == idReserva)
             {
-                Console.WriteLine("O espaço já está reservado nesse horário.");
-                return false;
+                reserva = r;
+                break;
             }
+        }
+        if (reserva == null)
+            return "Reserva não encontrada.";
+
+        // 4.2: pertence ao utilizador (ou é admin)
+        if (utilizador is Cliente && reserva.Cliente.Id != utilizador.Id)
+            return "Só pode alterar as suas reservas.";
+
+        // 4.2: só Pendente ou Confirmada
+        if (reserva.Estado != "Pendente" && reserva.Estado != "Confirmada")
+            return "Esta reserva já não pode ser alterada (estado: " + reserva.Estado + ").";
+
+        // 4.3: fim depois do início e não no passado
+        if (novaHoraFim <= novaHoraInicio)
+            return "A hora de fim tem de ser posterior à hora de início.";
+
+        if (novoDia.Date.Add(novaHoraInicio) < DateTime.Now)
+            return "Não é possível reservar no passado.";
+
+        // 4.4: sobreposição, ignorando a própria reserva, as canceladas e as expiradas
+        foreach (Reserva outra in Reservas)
+        {
+            if (outra.Id == reserva.Id) continue;
+            if (outra.Espaco.IdEspaco != reserva.Espaco.IdEspaco) continue;
+            if (outra.Estado == "Cancelada" || outra.Estado == "Expirada") continue;
+            if (outra.Dia.Date != novoDia.Date) continue;
+
+            if (novaHoraInicio < outra.HoraFim && novaHoraFim > outra.HoraInicio)
+                return "O espaço já está reservado nesse horário.";
         }
 
         reserva.Dia = novoDia.Date;
         reserva.HoraInicio = novaHoraInicio;
         reserva.HoraFim = novaHoraFim;
-        Console.WriteLine("Reserva nº " + reserva.Id + " alterada com sucesso.");
-        return true;
+
+        // 4.5: uma reserva Confirmada que foi alterada volta a Pendente (sugestão)
+        if (reserva.Estado == "Confirmada")
+            reserva.Estado = "Pendente";
+
+        GuardarDados();   // 4.6
+        return null;
     }
 
     // Atualizar Estado Reserva
