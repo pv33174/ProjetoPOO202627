@@ -2,19 +2,86 @@
 <html lang="pt">
 <head>
     <meta charset="utf-8" />
-    <title>TÍTULO</title>
+    <title>Gestão de Reservas</title>
     <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
     <div id="menu"></div>
-    <h1>TÍTULO</h1>
+    <h1>Gestão de Reservas</h1>
 
-    <!-- conteúdo aqui -->
+    <p id="mensagem"></p>
+
+    <table id="tabela">
+        <thead>
+            <tr>
+                <th>ID</th><th>Cliente</th><th>Espaço</th>
+                <th>Dia</th><th>Hora início</th><th>Hora fim</th>
+                <th>Estado</th><th></th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
 
     <script src="js/api.js"></script>
     <script src="js/menu.js"></script>
     <script>
-   
+        function mostrar(texto, erro = false) {
+            const p = document.getElementById("mensagem");
+            p.innerText = texto;
+            p.style.color = erro ? "red" : "green";
+        }
+
+        // ---------- LISTAR ----------
+        async function carregar() {
+            try {
+                const reservas = await api("/reservas");
+
+                const tbody = document.querySelector("#tabela tbody");
+                tbody.innerHTML = reservas.map(r => `
+                    <tr>
+                        <td>${r.id}</td>
+                        <td>${r.nomeUtilizador}</td>
+                        <td>${r.nomeEspaco}</td>
+                        <td>${r.dia}</td>
+                        <td>${r.horaInicio}</td>
+                        <td>${r.horaFim}</td>
+                        <td>${r.estado}</td>
+                        <td>
+                            <button onclick="confirmar(${r.id})">Confirmar</button>
+                            <button onclick="cancelar(${r.id})">Cancelar</button>
+                        </td>
+                    </tr>`).join("");
+
+                if (reservas.length === 0) mostrar("Não existem reservas.");
+            } catch (e) {
+                mostrar(e.message, true);
+            }
+        }
+
+        // ---------- CONFIRMAR ----------
+        async function confirmar(id) {
+            try {
+                await api("/reservas/" + id + "/confirmar", "PUT");
+                mostrar("Reserva " + id + " confirmada.");
+                carregar();
+            } catch (e) {
+                mostrar(e.message, true);
+            }
+        }
+
+        // ---------- CANCELAR ----------
+        async function cancelar(id) {
+            if (!confirm("Cancelar a reserva " + id + "?")) return;
+            try {
+                await api("/reservas/" + id + "/cancelar", "PUT");
+                mostrar("Reserva " + id + " cancelada.");
+                carregar();
+            } catch (e) {
+                mostrar(e.message, true);
+            }
+        }
+
+        carregar();
     </script>
 </body>
 </html>
