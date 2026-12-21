@@ -72,7 +72,7 @@ public class Utilizador
         Cliente novoCliente = new Cliente(CriarNovoId(sistema.Utilizadores), nomeUtilizador, email, palavraPasse, "cliente");
         sistema.Utilizadores.Add(novoCliente);
         Console.WriteLine("Registo feito com sucesso!");
-       sistema.GuardarDados();
+        sistema.GuardarDados();
         return novoCliente;
     }
 

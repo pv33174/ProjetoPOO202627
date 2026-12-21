@@ -113,23 +113,21 @@
                     return resposta.json();
                 })
 
-                .then(function (existe) 
+                .then(function (dados) 
                 {
-                    if (existe === true) 
+                    if (dados.existe === true) 
                     {
                         throw new Error("Esse email já está registado.");
                     }
 
-                    // 4. Email livre: criar a conta
                     return fetch(rota, 
                     {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify(corpo)
                     });
-
                 })
-                
+                                
                 .then(function (resposta) 
                 {
                     if (!resposta.ok) 
