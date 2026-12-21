@@ -10,8 +10,7 @@ public static class AuthRotas
             if (string.IsNullOrWhiteSpace(d.Email) || string.IsNullOrWhiteSpace(d.PalavraPasse))
                 return Results.Json(new { erro = "Email e palavra-passe são obrigatórios." }, statusCode: 400);
 
-            if (!sistema.IniciarSessao(d.Email, d.PalavraPasse))
-                return Results.Json(new { erro = "Email ou palavra-passe incorretos." }, statusCode: 401);
+            sistema.IniciarSessao(d.Email, d.PalavraPasse);
 
             Utilizador u = sistema.UtilizadorAutenticado;
             return Results.Json(new { sucesso = true, id = u.Id, nomeUtilizador = u.NomeUtilizador, tipoDeUtilizador = u.TipoDeUtilizador });

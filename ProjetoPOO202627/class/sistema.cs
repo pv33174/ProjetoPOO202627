@@ -54,38 +54,35 @@ public class Sistema
         UtilizadorAutenticado = null;
     }
  
-    // Inicia sessão com email e palavra-passe. Devolve true se correu bem.
-    public bool IniciarSessao(string email, string palavraPasse)
+    // Inicia sessão com email e palavra-passe. Lança LoginInvalidoException se falhar.
+    public void IniciarSessao(string email, string palavraPasse)
     {
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(palavraPasse))
+            throw new LoginInvalidoException("Email e palavra-passe são obrigatórios.");
+
         foreach (Utilizador u in Utilizadores)
         {
             if (u.Email.ToLower() == email.ToLower() && u.PalavraPasse == palavraPasse)
             {
                 UtilizadorAutenticado = u;
-                Console.WriteLine("Sessão iniciada com sucesso!");
-                return true;
+                return;
             }
         }
-        Console.WriteLine("Email ou palavra-passe incorretos.");
-        return false;
+
+        throw new LoginInvalidoException("Email ou palavra-passe incorretos.");
     }
  
+    // Lança NaoAutenticadoException se não houver sessão e AcessoNegadoException se não for administrador.
     public bool ValidarAdministrador()
     {
         Utilizador autenticado = UtilizadorAutenticado;
- 
+
         if (autenticado == null)
-        {
-            Console.WriteLine("Nenhum utilizador autenticado.");
-            return false;
-        }
- 
+            throw new NaoAutenticadoException("Tem de iniciar sessão.");
+
         if (autenticado is Cliente)
-        {
-            Console.WriteLine("Apenas o administrador pode fazer esta operação.");
-            return false;
-        }
- 
+            throw new AcessoNegadoException("Apenas o administrador pode fazer esta operação.");
+
         return true;
     }
  
@@ -106,6 +103,10 @@ public class Sistema
     public Reserva CriarReserva(Cliente cliente, EspacoDesportivo espaco, DateTime dia,
                                 TimeSpan horaInicio, TimeSpan horaFim)
     {
+        if (cliente == null){
+            throw new NaoAutenticadoException("Tem de iniciar sessão para reservar.");
+        }
+
         if (cliente == null)
         {
             throw new ReservaException("O cliente é obrigatório.");
@@ -129,7 +130,7 @@ public class Sistema
  
         if (!espacoExiste)
         {
-            throw new EspacoDesportivoException("O espaço não existe no sistema.");
+            throw new EspacoInexistenteException("O espaço não existe no sistema.");
         }
  
         if (espaco.EstadoEspaco != "Disponivel")
@@ -144,7 +145,7 @@ public class Sistema
  
         if (dia.Date.Add(horaInicio) < DateTime.Now)
         {
-            throw new ReservaException("Erro: Não é possível reservar no passado.");
+            throw new ReservaException("Não é possível reservar no passado.");
         }
  
         // Verificar conflitos e calcular o próximo Id
@@ -163,7 +164,7 @@ public class Sistema
                 horaInicio < r.HoraFim &&
                 horaFim > r.HoraInicio)
             {
-                throw new ReservaException("Erro: Já existe uma reserva para esse espaço nesse horário.");
+                throw new ConflitoHorarioException("Já existe uma reserva para esse espaço nesse horário.");
             }
         }
  
@@ -211,7 +212,7 @@ public class Sistema
  
         if (reserva == null)
         {
-            throw new ReservaException("Reserva não encontrada.");
+            throw new ReservaNaoEncontradaException("Reserva não encontrada.");
         }
  
         if (reserva.Estado == "Cancelada")
@@ -237,7 +238,7 @@ public class Sistema
     {
         // 4.2: utilizador autenticado
         if (utilizador == null)
-            throw new ReservaException("Tem de iniciar sessão.");
+            throw new NaoAutenticadoException("Tem de iniciar sessão.");
  
         // 4.2: a reserva existe
         Reserva reserva = null;
@@ -250,7 +251,7 @@ public class Sistema
             }
         }
         if (reserva == null)
-            throw new ReservaException("Reserva não encontrada.");
+            throw new ReservaNaoEncontradaException("Reserva não encontrada.");
  
         // 4.2: pertence ao utilizador (ou é admin)
         if (utilizador is Cliente && reserva.Cliente.Id != utilizador.Id)
@@ -276,7 +277,7 @@ public class Sistema
             if (outra.Dia.Date != novoDia.Date) continue;
  
             if (novaHoraInicio < outra.HoraFim && novaHoraFim > outra.HoraInicio)
-                throw new ReservaException("O espaço já está reservado nesse horário.");
+                throw new ConflitoHorarioException("O espaço já está reservado nesse horário.");
         }
  
         reserva.Dia = novoDia.Date;
@@ -309,7 +310,7 @@ public class Sistema
  
         if (reserva == null)
         {
-            throw new ReservaException("Reserva não encontrada.");
+            throw new ReservaNaoEncontradaException("Reserva não encontrada.");
         }
  
         if (reserva.Estado == "Concluída" || reserva.Estado == "Expirada")
@@ -335,7 +336,7 @@ public class Sistema
                     && reserva.HoraInicio < r.HoraFim
                     && reserva.HoraFim > r.HoraInicio)
                 {
-                    throw new ReservaException("Não é possível confirmar: o espaço já está reservado nesse horário.");
+                    throw new ConflitoHorarioException("Não é possível confirmar: o espaço já está reservado nesse horário.");
                 }
             }
         }
@@ -519,7 +520,7 @@ public class Sistema
  
         if (encontrado == null)
         {
-            throw new EquipamentoException("Não existe nenhum equipamento com o Id " + idEquipamento + ".");
+            throw new EquipamentoInexistenteException("Não existe nenhum equipamento com o Id " + idEquipamento + ".");
         }
  
         // Remover da lista geral
@@ -558,7 +559,7 @@ public class Sistema
  
         if (encontrado == null)
         {
-            throw new EquipamentoException("Não existe nenhum equipamento com o Id " + idEquipamento + ".");
+            throw new EquipamentoInexistenteException("Não existe nenhum equipamento com o Id " + idEquipamento + ".");
         }
  
         // Se o campo vier vazio, mantém o valor anterior
@@ -616,7 +617,7 @@ public class Sistema
         EspacoDesportivo espaco = ObterEspacoPorId(idEspaco);
         if (espaco == null)
         {
-            throw new EspacoDesportivoException("Espaço não encontrado.");
+            throw new EspacoInexistenteException("Espaço não encontrado.");
         }
  
         Equipamento equipamento = null;
@@ -631,7 +632,7 @@ public class Sistema
  
         if (equipamento == null)
         {
-            throw new EquipamentoException("Equipamento não encontrado.");
+            throw new EquipamentoInexistenteException("Equipamento não encontrado.");
         }
  
         // Evitar associar duas vezes o mesmo equipamento
@@ -657,7 +658,7 @@ public class Sistema
         EspacoDesportivo espaco = ObterEspacoPorId(idEspaco);
         if (espaco == null)
         {
-            throw new EspacoDesportivoException("Espaço não encontrado.");
+            throw new EspacoInexistenteException("Espaço não encontrado.");
         }
  
         Equipamento equipamento = null;
@@ -672,7 +673,7 @@ public class Sistema
  
         if (equipamento == null)
         {
-            throw new EquipamentoException("Esse equipamento não está associado a este espaço.");
+            throw new EquipamentoInexistenteException("Esse equipamento não está associado a este espaço.");
         }
  
         espaco.Equipamentos.Remove(equipamento);
@@ -1007,8 +1008,8 @@ public class Sistema
  
         if (espaco == null)
         {
-            Console.WriteLine("Erro: Espaço não encontrado.");
-            return false;
+            throw new EspacoInexistenteException("Espaço não encontrado.");
+
         }
  
         // Não remover se tiver reservas ativas
@@ -1042,8 +1043,7 @@ public class Sistema
  
         if (espaco == null)
         {
-            Console.WriteLine("Erro: Espaço não encontrado.");
-            return;
+            throw new EspacoInexistenteException("Espaço não encontrado.");
         }
  
         if (novoEstado != null && novoEstado != "" &&
@@ -1126,11 +1126,11 @@ public class Sistema
         }
         catch (IOException ex)
         {
-            Console.WriteLine("[Dados] Erro ao guardar os dados: " + ex.Message);
+            throw new FicheiroDadosException("Erro ao guardar os dados: " + ex.Message, ex);
         }
         catch (UnauthorizedAccessException ex)
         {
-            Console.WriteLine("[Dados] Sem permissão para guardar os dados: " + ex.Message);
+            throw new FicheiroDadosException("Sem permissão para guardar os dados: " + ex.Message, ex);
         }
     }
  
@@ -1150,11 +1150,11 @@ public class Sistema
     /// </summary>
     public void CarregarDados()
     {
-        List<Cliente> clientes = CarregarLista<Cliente>("clientes.json");
-        List<Utilizador> administradores = CarregarLista<Utilizador>("administradores.json");
-        List<Equipamento> equipamentos = CarregarLista<Equipamento>("equipamentos.json");
-        List<EspacoDesportivo> espacos = CarregarLista<EspacoDesportivo>("espacos.json");
-        List<Reserva> reservas = CarregarLista<Reserva>("reservas.json");
+        List<Cliente> clientes = CarregarListaOuVazia<Cliente>("clientes.json");
+        List<Utilizador> administradores = CarregarListaOuVazia<Utilizador>("administradores.json");
+        List<Equipamento> equipamentos = CarregarListaOuVazia<Equipamento>("equipamentos.json");
+        List<EspacoDesportivo> espacos = CarregarListaOuVazia<EspacoDesportivo>("espacos.json");
+        List<Reserva> reservas = CarregarListaOuVazia<Reserva>("reservas.json");
  
         Utilizadores.Clear();
         Equipamentos.Clear();
@@ -1229,31 +1229,54 @@ public class Sistema
         }
     }
  
-    // Lê uma lista do ficheiro. Se o ficheiro não existir ou estiver corrompido, avisa e devolve uma lista vazia.
+    // Lê uma lista do ficheiro. Lança FicheiroDadosException se o ficheiro não existir,
+    // estiver vazio, corrompido ou não puder ser lido.
     private List<T> CarregarLista<T>(string nomeFicheiro)
     {
         string caminho = Path.Combine(_pastaDados, nomeFicheiro);
- 
-        // Ficheiro inexistente (1.ª vez que a aplicação corre): lista vazia
+
         if (!File.Exists(caminho))
-            return new List<T>();
- 
+            throw new FicheiroDadosException("O ficheiro " + nomeFicheiro + " não existe.");
+
         try
         {
             List<T>? lista = JsonSerializer.Deserialize<List<T>>(File.ReadAllText(caminho));
-            if (lista != null)
-                return lista;
- 
-            Console.WriteLine("[Dados] O ficheiro " + nomeFicheiro + " está vazio. Esta lista arranca vazia.");
+            if (lista == null)
+                throw new FicheiroDadosException("O ficheiro " + nomeFicheiro + " está vazio.");
+
+            return lista;
         }
-        catch (JsonException)
+        catch (JsonException ex)
         {
-            // Guardar uma cópia para não se perder nada e avisar
-            File.Copy(caminho, caminho + ".corrompido", true);
-            Console.WriteLine("[Dados] O ficheiro " + nomeFicheiro + " está corrompido (cópia em " + nomeFicheiro + ".corrompido). Esta lista arranca vazia.");
+            // Guardar uma cópia para não se perder nada
+            try { File.Copy(caminho, caminho + ".corrompido", true); }
+            catch (IOException) { }
+
+            throw new FicheiroDadosException(
+                "O ficheiro " + nomeFicheiro + " está corrompido (cópia em " + nomeFicheiro + ".corrompido).", ex);
         }
- 
-        return new List<T>();
+        catch (IOException ex)
+        {
+            throw new FicheiroDadosException("Não foi possível ler o ficheiro " + nomeFicheiro + ".", ex);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            throw new FicheiroDadosException("Sem permissão para ler o ficheiro " + nomeFicheiro + ".", ex);
+        }
+    }
+
+    // Tenta carregar a lista; se falhar, avisa e arranca com a lista vazia (a aplicação não pára).
+    private List<T> CarregarListaOuVazia<T>(string nomeFicheiro)
+    {
+        try
+        {
+            return CarregarLista<T>(nomeFicheiro);
+        }
+        catch (FicheiroDadosException ex)
+        {
+            Console.WriteLine("[Dados] " + ex.Message + " Esta lista arranca vazia.");
+            return new List<T>();
+        }
     }
  
     // ------------------------------------------------------------------ DADOS INICIAIS
