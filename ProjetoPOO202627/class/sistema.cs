@@ -374,9 +374,44 @@ public class Sistema
         return true;
     }
 
+    // Estados automáticos das reservas. Devolve true se algum estado mudou.
+    //  Regra 1: Confirmada cuja data+hora de FIM já passou  -> Concluída
+    //  Regra 2: Pendente cuja data+hora de INÍCIO já passou -> Expirada (nunca Cancelada)
+    //  (decisão: na Pendente conta a hora de início, porque depois de a reserva começar já não faz sentido confirmá-la;
+    //   se o grupo preferir contar o dia inteiro, trocar r.HoraInicio por r.HoraFim na Regra 2)
+    public bool AtualizarEstadosReservas()
+    {
+        DateTime agora = DateTime.Now;
+        bool mudou = false;
+
+        foreach (Reserva r in Reservas)
+        {
+            if (r.Estado == "Confirmada" && r.Dia.Date + r.HoraFim < agora)
+            {
+                r.Estado = "Concluída";
+                mudou = true;
+            }
+            else if (r.Estado == "Pendente" && r.Dia.Date + r.HoraInicio < agora)
+            {
+                r.Estado = "Expirada";
+                mudou = true;
+            }
+        }
+
+        // Só guarda se alguma reserva mudou
+        if (mudou)
+        {
+            GuardarDados();
+        }
+
+        return mudou;
+    }
+
     // Listar Reservas
     public void ListarReservas()
     {
+        AtualizarEstadosReservas();
+
         // Só o administrador pode listar todas as reservas
         if (!ValidarAdministrador())
         {
