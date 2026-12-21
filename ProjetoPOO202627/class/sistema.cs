@@ -106,11 +106,6 @@ public class Sistema
         if (cliente == null){
             throw new NaoAutenticadoException("Tem de iniciar sessão para reservar.");
         }
-
-        if (cliente == null)
-        {
-            throw new ReservaException("O cliente é obrigatório.");
-        }
  
         if (espaco == null)
         {
@@ -232,7 +227,7 @@ public class Sistema
         return true;
     }
  
-    // Devolve null se correu bem, ou a mensagem de erro
+    // Altera a reserva. Lança uma exceção se não for possível (devolve sempre null).
     public string AlterarReserva(int idReserva, Utilizador utilizador, DateTime novoDia,
                                  TimeSpan novaHoraInicio, TimeSpan novaHoraFim)
     {
@@ -258,8 +253,8 @@ public class Sistema
             throw new ReservaException("Só pode alterar as suas reservas.");
  
         // 4.2: só Pendente ou Confirmada
-        if (reserva.Estado != "Pendente" && reserva.Estado != "Confirmada")
-            throw new ReservaException("Esta reserva já não pode ser alterada (estado: " + reserva.Estado + ").");
+        if (utilizador is Cliente && reserva.Cliente.Id != utilizador.Id)
+            throw new AcessoNegadoException("Só pode alterar as suas reservas.");
  
         // 4.3: fim depois do início e não no passado
         if (novaHoraFim <= novaHoraInicio)
@@ -296,10 +291,7 @@ public class Sistema
     public bool AtualizarEstadoReserva(int idReserva, string novoEstado)
     {
         // Só o administrador pode atualizar o estado da reserva
-        if (!ValidarAdministrador())
-        {
-            return false;
-        }
+        ValidarAdministrador();
  
         if (novoEstado != "Confirmada" && novoEstado != "Cancelada")
         {
@@ -366,15 +358,7 @@ public class Sistema
         AtualizarEstadosReservas();
 
         // Só o administrador pode listar todas as reservas
-        if (!ValidarAdministrador())
-        {
-            return;
-        }
- 
-        if (Reservas.Count == 0)
-        {
-            throw new ReservaException("Não existem reservas.");
-        }
+        ValidarAdministrador();
  
         foreach (Reserva r in Reservas)
         {
@@ -399,10 +383,7 @@ public class Sistema
     public Reserva ObterReservaPorId(int idReserva)
     {
         //só o administrador pode obter reservas de um espaço
-        if (!ValidarAdministrador())
-        {
-            return null;
-        }
+        ValidarAdministrador();
         
         foreach (Reserva r in Reservas)
         {
@@ -418,10 +399,7 @@ public class Sistema
     public List<Reserva> ObterReservasEspaco(EspacoDesportivo espaco)
     {
         // Só o administrador pode obter reservas de um espaço
-        if (!ValidarAdministrador())
-        {
-            return null;
-        }
+        ValidarAdministrador();
  
         List<Reserva> listaReservasEspacos = new List<Reserva>();
  
@@ -448,10 +426,7 @@ public class Sistema
     public void AdicionarEquipamento(string nome, string tipo, int quantidade)
     {
         // Só o administrador pode adicionar
-        if (!ValidarAdministrador())
-        {
-            return;
-        }
+        ValidarAdministrador();
  
         //Validar os dados
         if (nome == null || nome.Trim() == "")
@@ -501,10 +476,7 @@ public class Sistema
     public void RemoverEquipamento(int idEquipamento)
     {
         // Só o administrador pode remover
-        if (!ValidarAdministrador())
-        {
-            return;
-        }
+        ValidarAdministrador();
  
         // Procurar o equipamento pelo Id
         Equipamento encontrado = null;
@@ -540,10 +512,7 @@ public class Sistema
     public void EditarEquipamento(int idEquipamento, string novoNome, string novoTipo, int novaQuantidade)
     {
         // Só o administrador pode editar
-        if (!ValidarAdministrador())
-        {
-            return;
-        }
+        ValidarAdministrador();
  
         // Procurar o equipamento pelo Id
         Equipamento encontrado = null;
@@ -609,10 +578,7 @@ public class Sistema
     public bool AssociarEquipamentoAEspaco(int idEspaco, int idEquipamento)
     {
         // Só o administrador pode associar
-        if (!ValidarAdministrador())
-        {
-            return false;
-        }
+        ValidarAdministrador();
  
         EspacoDesportivo espaco = ObterEspacoPorId(idEspaco);
         if (espaco == null)
@@ -650,10 +616,7 @@ public class Sistema
     public bool DesassociarEquipamentoDeEspaco(int idEspaco, int idEquipamento)
     {
         // Só o administrador pode desassociar
-        if (!ValidarAdministrador())
-        {
-            return false;
-        }
+        ValidarAdministrador();
  
         EspacoDesportivo espaco = ObterEspacoPorId(idEspaco);
         if (espaco == null)
@@ -701,10 +664,7 @@ public class Sistema
     public void ListarUtilizadores()
     {
         // Só o administrador pode listar
-        if (!ValidarAdministrador())
-        {
-            return;
-        }
+        ValidarAdministrador();
  
         // Verificar se existem utilizadores
         if (Utilizadores.Count == 0)
@@ -729,10 +689,7 @@ public class Sistema
     public Utilizador ObterUtilizadorPorId(int id)
     {
         // Só o administrador pode pesquisar
-        if (!ValidarAdministrador())
-        {
-            return null;
-        }
+        ValidarAdministrador();
  
         // Procurar pelo Id
         foreach (Utilizador u in Utilizadores)
@@ -742,18 +699,13 @@ public class Sistema
                 return u;
             }
         }
- 
-        Console.WriteLine("Erro: Não existe nenhum utilizador com o Id " + id + ".");
         return null;
     }
  
     public Utilizador ObterUtilizadorPorEmail(string email)
     {
         // Só o administrador pode pesquisar
-        if (!ValidarAdministrador())
-        {
-            return null;
-        }
+        ValidarAdministrador();
  
         // Procurar pelo Email
         foreach (Utilizador u in Utilizadores)
@@ -763,8 +715,6 @@ public class Sistema
                 return u;
             }
         }
- 
-        Console.WriteLine("Erro: Não existe nenhum utilizador com o Email " + email + ".");
         return null;
     }
  
@@ -785,11 +735,11 @@ public class Sistema
         }
 
         if (alvo == null)
-            return "Utilizador não encontrado.";
+            throw new UtilizadorException("Utilizador não encontrado.");
 
-        // 2. Não remover o utilizador com sessão ativa
+        // Remove um utilizador. Lança UtilizadorException se não for possível.
         if (UtilizadorAutenticado != null && UtilizadorAutenticado.Id == id)
-            return "Não pode remover o utilizador com sessão ativa.";
+            throw new UtilizadorException("Não pode remover o utilizador com sessão ativa.");
 
         // 3. Não remover o último administrador
         if (alvo.TipoDeUtilizador == "admin")
@@ -802,7 +752,7 @@ public class Sistema
             }
 
             if (totalAdmins <= 1)
-                return "Não pode remover o último administrador.";
+                throw new UtilizadorException("Não pode remover o último administrador.");
         }
 
         // 4. Reservas: cancelar as pendentes e confirmadas futuras.
@@ -838,10 +788,7 @@ public class Sistema
     public EspacoDesportivo ObterEspacoPorId(int idEspaco)
     {
         // Só o administrador pode obter espaços
-        if (!ValidarAdministrador())
-        {
-            return null;
-        }
+        ValidarAdministrador();
  
         foreach (EspacoDesportivo e in Espacos)
         {
@@ -945,36 +892,17 @@ public class Sistema
                                             int capacidadeMax, string estado)
     {
         // Só o administrador pode criar espaços
-        if (!ValidarAdministrador())
-        {
-            return null;
-        }
+        ValidarAdministrador();
  
-        if (string.IsNullOrEmpty(nome) || string.IsNullOrEmpty(tipo) ||
-            string.IsNullOrEmpty(localizacao))
-        {
-            Console.WriteLine("Erro: Nome, tipo e localização são obrigatórios.");
-            return null;
-        }
- 
+        if (string.IsNullOrWhiteSpace(nome) || string.IsNullOrWhiteSpace(tipo) ||
+            string.IsNullOrWhiteSpace(localizacao))
+            throw new DadosInvalidosException("Nome, tipo e localização são obrigatórios.");
+
         if (capacidadeMax <= 0)
-        {
-            Console.WriteLine("Erro: A capacidade máxima tem de ser maior que zero.");
-            return null;
-        }
- 
+            throw new DadosInvalidosException("A capacidade máxima tem de ser maior que zero.");
+
         if (estado != "Disponivel" && estado != "Indisponivel")
-        {
-            Console.WriteLine("Erro: O estado tem de ser \"Disponivel\" ou \"Indisponivel\".");
-            return null;
-            
-        }
- 
-        if (UtilizadorAutenticado.TipoDeUtilizador.ToLower() != "admin")
-        {
-            Console.WriteLine("Erro: Apenas o administrador pode adicionar espaços.");
-            return null;
-        }
+            throw new DadosInvalidosException("O estado tem de ser \"Disponivel\" ou \"Indisponivel\".");
  
         // Calcular o próximo Id
         int maiorId = 0;
@@ -999,10 +927,7 @@ public class Sistema
     public bool RemoverEspaco(int idEspaco)
     {
         // Só o administrador pode remover espaços
-        if (!ValidarAdministrador())
-        {
-            return false;
-        }
+        ValidarAdministrador();
  
         EspacoDesportivo espaco = ObterEspacoPorId(idEspaco);
  
@@ -1017,8 +942,7 @@ public class Sistema
         {
             if (r.Espaco.IdEspaco == idEspaco && r.Estado != "Cancelada")
             {
-                Console.WriteLine("Erro: Não é possível remover um espaço com reservas ativas.");
-                return false;
+                throw new EspacoDesportivoException("Não é possível remover um espaço com reservas ativas.");
             }
         }
  
@@ -1034,10 +958,7 @@ public class Sistema
                             string novaLocalizacao, int novaCapacidade, string novoEstado)
     {
         // Só o administrador pode editar espaços
-        if (!ValidarAdministrador())
-        {
-            return;
-        }
+        ValidarAdministrador();
  
         EspacoDesportivo espaco = ObterEspacoPorId(idEspaco);
  
@@ -1046,18 +967,12 @@ public class Sistema
             throw new EspacoInexistenteException("Espaço não encontrado.");
         }
  
-        if (novoEstado != null && novoEstado != "" &&
+        if (!string.IsNullOrEmpty(novoEstado) &&
             novoEstado != "Disponivel" && novoEstado != "Indisponivel")
-        {
-            Console.WriteLine("Erro: O estado tem de ser \"Disponivel\" ou \"Indisponivel\".");
-            return;
-        }
- 
+            throw new DadosInvalidosException("O estado tem de ser \"Disponivel\" ou \"Indisponivel\".");
+
         if (novaCapacidade < 0)
-        {
-            Console.WriteLine("Erro: A capacidade não pode ser negativa.");
-            return;
-        }
+            throw new DadosInvalidosException("A capacidade não pode ser negativa.");
  
         if (!string.IsNullOrEmpty(novoNome))
         {
@@ -1126,7 +1041,7 @@ public class Sistema
         }
         catch (IOException ex)
         {
-            throw new FicheiroDadosException("Erro ao guardar os dados: " + ex.Message, ex);
+            throw new FicheiroDadosException("Não foi possível guardar os dados: " + ex.Message, ex);
         }
         catch (UnauthorizedAccessException ex)
         {

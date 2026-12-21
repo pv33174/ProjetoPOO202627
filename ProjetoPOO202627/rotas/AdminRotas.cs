@@ -127,7 +127,7 @@ public static class AdminRotas
             }
 
             if (espaco == null)
-                return Results.Json(new { erro = "Espaço não encontrado." }, statusCode: 404);
+                throw new EspacoInexistenteException("Espaço não encontrado.");
 
             RelatorioEstatisticas relatorio = new RelatorioEstatisticas(sistema.Reservas, sistema.Espacos);
             return Results.Json(new
@@ -177,7 +177,14 @@ public static class AdminRotas
                 return Results.Json(new { erro = "Só administradores podem ver estatísticas." }, statusCode: 403);
 
             RelatorioEstatisticas relatorio = new RelatorioEstatisticas(sistema.Reservas, sistema.Espacos);
-            return Results.Json(relatorio.ObterTaxaOcupacaoTodos(inicio, fim, sistema.Espacos, sistema.Reservas));
+            try
+            {
+                return Results.Json(relatorio.ObterTaxaOcupacaoTodos(inicio, fim, sistema.Espacos, sistema.Reservas));
+            }
+            catch (DadosInvalidosException ex)
+            {
+                return Results.Json(new { erro = ex.Message }, statusCode: 400);
+            }
         });
 
         // ESPAÇOS MAIS UTILIZADOS (ranking)
@@ -190,23 +197,4 @@ public static class AdminRotas
             return Results.Json(relatorio.ObterEspacosMaisUtilizados());
         });
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    
 }
