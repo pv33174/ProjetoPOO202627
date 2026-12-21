@@ -361,7 +361,20 @@ public class Sistema
         GuardarDados();
         return true;
     }
- 
+
+    public void AtualizarEstadosReservas()
+    {
+        bool mudou = false;
+        foreach (Reserva r in Reservas)
+        {
+            if (r.Dia.Date + r.HoraFim > DateTime.Now) continue;
+            if (r.Estado == "Confirmada") { r.Estado = "Concluída"; mudou = true; }
+            else if (r.Estado == "Pendente") { r.Estado = "Expirada"; mudou = true; }
+        }
+        if (mudou) GuardarDados();
+    }
+
+
     // Listar Reservas
     public void ListarReservas()
     {
