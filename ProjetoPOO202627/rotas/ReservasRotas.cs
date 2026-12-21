@@ -135,9 +135,12 @@ public static class ReservasRotas
         // CRIAR RESERVA (só cliente)
         app.MapPost("/reservas", (NovaReserva d) =>
         {
+            if (!sistema.EstaAutenticado())
+                throw new NaoAutenticadoException("Tem de iniciar sessão para reservar.");
+
             Cliente cliente = sistema.UtilizadorAutenticado as Cliente;
             if (cliente == null)
-                return Results.Json(new { erro = "Só clientes com sessão iniciada podem reservar." }, statusCode: 403);
+                return Results.Json(new { erro = "Só clientes podem reservar." }, statusCode: 403);
 
             if (!TentarLerPedido(d, out DateTime dia, out TimeSpan horaInicio, out TimeSpan horaFim))
                 return Results.Json(new { erro = "Dia ou hora inválidos." }, statusCode: 400);
@@ -155,15 +158,8 @@ public static class ReservasRotas
             if (espaco == null)
                 return Results.Json(new { erro = "Espaço não encontrado." }, statusCode: 404);
 
-            try
-            {
-                Reserva criada = sistema.CriarReserva(cliente, espaco, dia, horaInicio, horaFim);
-                return Results.Json(ReservaParaJson(criada));
-            }
-            catch (ReservaException ex)
-            {
-                return Results.Json(new { erro = ex.Message }, statusCode: 400);
-            }
+            Reserva criada = sistema.CriarReserva(cliente, espaco, dia, horaInicio, horaFim);
+            return Results.Json(ReservaParaJson(criada));
         });
 
         // CONFIRMAR RESERVA (só admin)

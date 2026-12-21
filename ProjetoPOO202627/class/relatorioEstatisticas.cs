@@ -115,6 +115,11 @@ public class RelatorioEstatisticas
 
     public List<Reserva> ObterReservasPorPeriodoData(DateTime dataInicial, DateTime dataFinal)
     {
+        if (dataFinal.Date < dataInicial.Date)
+        {
+            throw new DadosInvalidosException("A data de fim não pode ser anterior à data de início.");
+        }
+        
         List<Reserva> resultado = new List<Reserva>();
 
         foreach (Reserva r in ListaReservas)
@@ -378,17 +383,6 @@ public class RelatorioEstatisticas
 
 
 
-
-
-
-
-
-
-
-
-
-
-
  // Guarda o resultado de cada espaço
 public class OcupacaoEspaco
 {
@@ -403,16 +397,3 @@ public class OcupacaoEspaco
         Taxa = taxa;
     }
 }
-
-// Exceção (se ainda não existir noutro ficheiro)
-public class DadosInvalidosException : Exception
-{
-    public DadosInvalidosException(string mensagem) : base(mensagem)
-    {
-    }
-}
-
-   
-
-
-

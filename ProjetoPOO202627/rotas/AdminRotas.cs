@@ -177,14 +177,7 @@ public static class AdminRotas
                 return Results.Json(new { erro = "Só administradores podem ver estatísticas." }, statusCode: 403);
 
             RelatorioEstatisticas relatorio = new RelatorioEstatisticas(sistema.Reservas, sistema.Espacos);
-            try
-            {
-                return Results.Json(relatorio.ObterTaxaOcupacaoTodos(inicio, fim, sistema.Espacos, sistema.Reservas));
-            }
-            catch (DadosInvalidosException ex)
-            {
-                return Results.Json(new { erro = ex.Message }, statusCode: 400);
-            }
+            return Results.Json(relatorio.ObterTaxaOcupacaoTodos(inicio, fim, sistema.Espacos, sistema.Reservas));
         });
 
         // ESPAÇOS MAIS UTILIZADOS (ranking)
