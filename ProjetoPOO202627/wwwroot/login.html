@@ -64,26 +64,23 @@
 
         .then(function (resposta) 
         {
-            if (!resposta.ok) 
+            return resposta.json().then(function (dados) 
             {
-                
-                return resposta.text().then(function (texto) 
+                if (!resposta.ok) 
                 {
-                    throw new Error(texto || "Erro no servidor.");
-                });
-            
-            }
-                return resposta.json();
+                    throw new Error(dados.erro || "Erro no servidor.");
+                }
+
+                return dados;
+            });
         })
 
         .then(function (dados) 
         {
-            if (dados === false) 
+            if (dados.sucesso === true) 
             {
-                mensagem.textContent = "Email ou palavra-passe incorretos.";
-                return;
+                window.location.href = "index.html";
             }
-            window.location.href = "index.html";
         })
 
         .catch(function (e) 
