@@ -63,6 +63,8 @@ public static class ReservasRotas
             if (!sistema.ValidarAdministrador())
                 return Results.Json(new { erro = "Só administradores podem ver todas as reservas." }, statusCode: 403);
 
+            sistema.AtualizarEstadosReservas();
+
             // Sem parâmetros: devolve todas
             if (inicio == null && fim == null)
                 return Results.Json(ListaParaDto(sistema.Reservas));
@@ -107,6 +109,7 @@ public static class ReservasRotas
             if (cliente == null)
                 return Results.Json(new { erro = "Cliente não encontrado." }, statusCode: 404);
 
+            sistema.AtualizarEstadosReservas();
             return Results.Json(ListaParaDto(sistema.ObterReservasDoUtilizador(cliente)));
         });
 
