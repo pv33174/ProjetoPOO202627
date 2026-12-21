@@ -155,11 +155,15 @@ public static class ReservasRotas
             if (espaco == null)
                 return Results.Json(new { erro = "Espaço não encontrado." }, statusCode: 404);
 
-            Reserva criada = sistema.CriarReserva(cliente, espaco, dia, horaInicio, horaFim);
-
-            if (criada == null)
-                return Results.Json(new { erro = "Não foi possível criar a reserva (horário ocupado, no passado ou espaço indisponível)." }, statusCode: 400);
-            return Results.Json(ReservaParaJson(criada));
+            try
+            {
+                Reserva criada = sistema.CriarReserva(cliente, espaco, dia, horaInicio, horaFim);
+                return Results.Json(ReservaParaJson(criada));
+            }
+            catch (ReservaException ex)
+            {
+                return Results.Json(new { erro = ex.Message }, statusCode: 400);
+            }
         });
 
         // CONFIRMAR RESERVA (só admin)

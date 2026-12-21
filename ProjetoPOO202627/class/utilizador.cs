@@ -53,20 +53,16 @@ public class Utilizador
     public static Cliente RegistarCliente(Sistema sistema, string nomeUtilizador, string email, string palavraPasse)
     {
         if (string.IsNullOrWhiteSpace(nomeUtilizador)) {
-            Console.WriteLine("O nome não pode estar vazio.");
-            return null;
+            throw new UtilizadorException("O nome não pode estar vazio.");
         }
         if (string.IsNullOrWhiteSpace(email)) {
-            Console.WriteLine("O email não pode estar vazio.");
-            return null;
+            throw new UtilizadorException("O email não pode estar vazio.");
         }
         if (string.IsNullOrWhiteSpace(palavraPasse)) {
-            Console.WriteLine("A palavra-passe não pode estar vazia.");
-            return null;
+            throw new UtilizadorException("A palavra-passe não pode estar vazia.");
         }
         if (EmailJaExiste(sistema.Utilizadores, email)) {
-            Console.WriteLine("Este email já existe.");
-            return null;
+            throw new UtilizadorException("Este email já existe.");
         }
         
         Cliente novoCliente = new Cliente(CriarNovoId(sistema.Utilizadores), nomeUtilizador, email, palavraPasse, "cliente");
@@ -81,20 +77,16 @@ public class Utilizador
     public static Utilizador RegistarAdministrador(Sistema sistema,string nomeUtilizador, string email, string palavraPasse)
     {
         if (string.IsNullOrWhiteSpace(nomeUtilizador)) {
-            Console.WriteLine("O nome não pode estar vazio.");
-            return null;
+            throw new UtilizadorException("O nome não pode estar vazio.");
         }
         if (string.IsNullOrWhiteSpace(email)) {
-            Console.WriteLine("O email não pode estar vazio.");
-            return null;
+            throw new UtilizadorException("O email não pode estar vazio.");
         }
         if (string.IsNullOrWhiteSpace(palavraPasse)) {
-            Console.WriteLine("A palavra-passe não pode estar vazia.");
-            return null;
+            throw new UtilizadorException("A palavra-passe não pode estar vazia.");
         }
         if (EmailJaExiste(sistema.Utilizadores, email)) {
-            Console.WriteLine("Este email já existe.");
-            return null;
+            throw new UtilizadorException("Este email já existe.");
         }
         
         Utilizador novoAdmin = new Utilizador(CriarNovoId(sistema.Utilizadores), nomeUtilizador, email, palavraPasse, "admin");
@@ -127,7 +119,7 @@ public class Utilizador
             novoEmail.ToLower() != nomeutilizador.Email.ToLower() &&
             EmailJaExiste(sistema.Utilizadores,novoEmail))
         {
-            Console.WriteLine("Este email já existe.");
+            throw new UtilizadorException("Este email já existe.");
         }
         else
         {

@@ -108,14 +108,12 @@ public class Sistema
     {
         if (cliente == null)
         {
-            Console.WriteLine("Erro: O cliente é obrigatório.");
-            return null;
+            throw new ReservaException("O cliente é obrigatório.");
         }
  
         if (espaco == null)
         {
-            Console.WriteLine("Erro: O espaço desportivo é obrigatório.");
-            return null;
+            throw new EspacoDesportivoException("O espaço desportivo é obrigatório.");
         }
  
         // Verificar se o espaço existe no sistema
@@ -131,26 +129,22 @@ public class Sistema
  
         if (!espacoExiste)
         {
-            Console.WriteLine("Erro: O espaço não existe no sistema.");
-            return null;
+            throw new EspacoDesportivoException("O espaço não existe no sistema.");
         }
  
         if (espaco.EstadoEspaco != "Disponivel")
         {
-            Console.WriteLine("Erro: O espaço não está disponível para reservas.");
-            return null;
+            throw new EspacoDesportivoException("O espaço não está disponível para reservas.");
         }
  
         if (horaFim <= horaInicio)
         {
-            Console.WriteLine("Erro: A hora de fim tem de ser posterior à hora de início.");
-            return null;
+            throw new ReservaException("A hora de fim tem de ser posterior à hora de início.");
         }
  
         if (dia.Date.Add(horaInicio) < DateTime.Now)
         {
-            Console.WriteLine("Erro: Não é possível reservar no passado.");
-            return null;
+            throw new ReservaException("Erro: Não é possível reservar no passado.");
         }
  
         // Verificar conflitos e calcular o próximo Id
@@ -169,8 +163,7 @@ public class Sistema
                 horaInicio < r.HoraFim &&
                 horaFim > r.HoraInicio)
             {
-                Console.WriteLine("Erro: Já existe uma reserva para esse espaço nesse horário.");
-                return null;
+                throw new ReservaException("Erro: Já existe uma reserva para esse espaço nesse horário.");
             }
         }
  
@@ -218,26 +211,22 @@ public class Sistema
  
         if (reserva == null)
         {
-            Console.WriteLine("Reserva não encontrada.");
-            return false;
+            throw new ReservaException("Reserva não encontrada.");
         }
  
         if (reserva.Estado == "Cancelada")
         {
-            Console.WriteLine("Essa reserva já está cancelada.");
-            return false;
+            throw new ReservaException("Essa reserva já está cancelada.");
         }
         else if (reserva.Estado != "Pendente" && reserva.Estado != "Confirmada")
         {
-            Console.WriteLine("Esta reserva já não pode ser cancelada (estado: " + reserva.Estado + ").");
-            return false;
+            throw new ReservaException("Esta reserva já não pode ser cancelada (estado: " + reserva.Estado + ").");
         }
         else
         {
             reserva.Estado = "Cancelada";
         }
  
-        Console.WriteLine("Reserva nº " + reserva.Id + " cancelada com sucesso.");
         GuardarDados();
         return true;
     }
@@ -248,7 +237,7 @@ public class Sistema
     {
         // 4.2: utilizador autenticado
         if (utilizador == null)
-            return "Tem de iniciar sessão.";
+            throw new ReservaException("Tem de iniciar sessão.");
  
         // 4.2: a reserva existe
         Reserva reserva = null;
@@ -261,22 +250,22 @@ public class Sistema
             }
         }
         if (reserva == null)
-            return "Reserva não encontrada.";
+            throw new ReservaException("Reserva não encontrada.");
  
         // 4.2: pertence ao utilizador (ou é admin)
         if (utilizador is Cliente && reserva.Cliente.Id != utilizador.Id)
-            return "Só pode alterar as suas reservas.";
+            throw new ReservaException("Só pode alterar as suas reservas.");
  
         // 4.2: só Pendente ou Confirmada
         if (reserva.Estado != "Pendente" && reserva.Estado != "Confirmada")
-            return "Esta reserva já não pode ser alterada (estado: " + reserva.Estado + ").";
+            throw new ReservaException("Esta reserva já não pode ser alterada (estado: " + reserva.Estado + ").");
  
         // 4.3: fim depois do início e não no passado
         if (novaHoraFim <= novaHoraInicio)
-            return "A hora de fim tem de ser posterior à hora de início.";
+            throw new ReservaException("A hora de fim tem de ser posterior à hora de início.");
  
         if (novoDia.Date.Add(novaHoraInicio) < DateTime.Now)
-            return "Não é possível reservar no passado.";
+            throw new ReservaException("Não é possível reservar no passado.");
  
         // 4.4: sobreposição, ignorando a própria reserva, as canceladas e as expiradas
         foreach (Reserva outra in Reservas)
@@ -287,7 +276,7 @@ public class Sistema
             if (outra.Dia.Date != novoDia.Date) continue;
  
             if (novaHoraInicio < outra.HoraFim && novaHoraFim > outra.HoraInicio)
-                return "O espaço já está reservado nesse horário.";
+                throw new ReservaException("O espaço já está reservado nesse horário.");
         }
  
         reserva.Dia = novoDia.Date;
@@ -313,28 +302,24 @@ public class Sistema
  
         if (novoEstado != "Confirmada" && novoEstado != "Cancelada")
         {
-            Console.WriteLine("Estado inválido. Use \"Confirmada\" ou \"Cancelada\".");
-            return false;
+            throw new ReservaException("Estado inválido. Use \"Confirmada\" ou \"Cancelada\".");
         }
  
         Reserva reserva = ObterReservaPorId(idReserva);
  
         if (reserva == null)
         {
-            Console.WriteLine("Reserva não encontrada.");
-            return false;
+            throw new ReservaException("Reserva não encontrada.");
         }
  
         if (reserva.Estado == "Concluída" || reserva.Estado == "Expirada")
         {
-            Console.WriteLine("Não é possível alterar uma reserva " + reserva.Estado + ".");
-            return false;
+            throw new ReservaException("Não é possível alterar uma reserva " + reserva.Estado + ".");
         }
  
         if (reserva.Estado == novoEstado)
         {
-            Console.WriteLine("A reserva já está no estado " + novoEstado + ".");
-            return false;
+            throw new ReservaException("A reserva já está no estado " + novoEstado + ".");
         }
  
         // Ao voltar a confirmar uma reserva cancelada, o horário pode já estar ocupado
@@ -350,8 +335,7 @@ public class Sistema
                     && reserva.HoraInicio < r.HoraFim
                     && reserva.HoraFim > r.HoraInicio)
                 {
-                    Console.WriteLine("Não é possível confirmar: o espaço já está reservado nesse horário.");
-                    return false;
+                    throw new ReservaException("Não é possível confirmar: o espaço já está reservado nesse horário.");
                 }
             }
         }
@@ -388,8 +372,7 @@ public class Sistema
  
         if (Reservas.Count == 0)
         {
-            Console.WriteLine("Não existem reservas.");
-            return;
+            throw new ReservaException("Não existem reservas.");
         }
  
         foreach (Reserva r in Reservas)
@@ -454,16 +437,7 @@ public class Sistema
  
  
  
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
+
  
  
  
@@ -481,20 +455,17 @@ public class Sistema
         //Validar os dados
         if (nome == null || nome.Trim() == "")
         {
-            Console.WriteLine("Erro: O nome do equipamento é obrigatório.");
-            return;
+            throw new EquipamentoException("O nome do equipamento é obrigatório.");
         }
  
         if (tipo == null || tipo.Trim() == "")
         {
-            Console.WriteLine("Erro: O tipo do equipamento é obrigatório.");
-            return;
+            throw new EquipamentoException("O tipo do equipamento é obrigatório.");
         }
  
         if (quantidade <= 0)
         {
-            Console.WriteLine("Erro: A quantidade tem de ser superior a zero.");
-            return;
+            throw new EquipamentoException("A quantidade do equipamento tem de ser superior a zero.");
         }
  
         //Evitar duplicados (mesmo nome e tipo)
@@ -503,8 +474,7 @@ public class Sistema
             if (e.NomeEquipamento.ToLower() == nome.ToLower() &&
                 e.TipoEquipamento.ToLower() == tipo.ToLower())
             {
-                Console.WriteLine("Erro: Já existe um equipamento com esse nome e tipo.");
-                return;
+                throw new EquipamentoException("Já existe um equipamento com esse nome e tipo.");
             }
         }
  
@@ -549,8 +519,7 @@ public class Sistema
  
         if (encontrado == null)
         {
-            Console.WriteLine("Erro: Não existe nenhum equipamento com o Id " + idEquipamento + ".");
-            return;
+            throw new EquipamentoException("Não existe nenhum equipamento com o Id " + idEquipamento + ".");
         }
  
         // Remover da lista geral
@@ -589,8 +558,7 @@ public class Sistema
  
         if (encontrado == null)
         {
-            Console.WriteLine("Erro: Não existe nenhum equipamento com o Id " + idEquipamento + ".");
-            return;
+            throw new EquipamentoException("Não existe nenhum equipamento com o Id " + idEquipamento + ".");
         }
  
         // Se o campo vier vazio, mantém o valor anterior
@@ -612,8 +580,7 @@ public class Sistema
         {
             if (novaQuantidade < 0)
             {
-                Console.WriteLine("Erro: A quantidade não pode ser negativa.");
-                return;
+                throw new EquipamentoException("A quantidade não pode ser negativa.");
             }
             quantidadeFinal = novaQuantidade;
         }
@@ -625,8 +592,7 @@ public class Sistema
                 e.NomeEquipamento.ToLower() == nomeFinal.ToLower() &&
                 e.TipoEquipamento.ToLower() == tipoFinal.ToLower())
             {
-                Console.WriteLine("Erro: Já existe outro equipamento com esse nome e tipo.");
-                return;
+                throw new EquipamentoException("Já existe outro equipamento com esse nome e tipo.");
             }
         }
  
@@ -650,8 +616,7 @@ public class Sistema
         EspacoDesportivo espaco = ObterEspacoPorId(idEspaco);
         if (espaco == null)
         {
-            Console.WriteLine("Erro: Espaço não encontrado.");
-            return false;
+            throw new EspacoDesportivoException("Espaço não encontrado.");
         }
  
         Equipamento equipamento = null;
@@ -666,15 +631,13 @@ public class Sistema
  
         if (equipamento == null)
         {
-            Console.WriteLine("Erro: Equipamento não encontrado.");
-            return false;
+            throw new EquipamentoException("Equipamento não encontrado.");
         }
  
         // Evitar associar duas vezes o mesmo equipamento
         if (espaco.Equipamentos.Contains(equipamento))
         {
-            Console.WriteLine("Erro: Esse equipamento já está associado a este espaço.");
-            return false;
+            throw new EspacoDesportivoException("Esse equipamento já está associado a este espaço.");
         }
  
         espaco.Equipamentos.Add(equipamento);
@@ -694,8 +657,7 @@ public class Sistema
         EspacoDesportivo espaco = ObterEspacoPorId(idEspaco);
         if (espaco == null)
         {
-            Console.WriteLine("Erro: Espaço não encontrado.");
-            return false;
+            throw new EspacoDesportivoException("Espaço não encontrado.");
         }
  
         Equipamento equipamento = null;
@@ -710,8 +672,7 @@ public class Sistema
  
         if (equipamento == null)
         {
-            Console.WriteLine("Erro: Esse equipamento não está associado a este espaço.");
-            return false;
+            throw new EquipamentoException("Esse equipamento não está associado a este espaço.");
         }
  
         espaco.Equipamentos.Remove(equipamento);
