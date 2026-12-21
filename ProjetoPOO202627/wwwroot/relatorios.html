@@ -51,6 +51,17 @@
         <tbody></tbody>
     </table>
 
+    <h2>Taxa de ocupação</h2>
+    <form id="form-taxa">
+        <label>Início <input id="taxa-inicio" type="date" required /></label>
+        <label>Fim <input id="taxa-fim" type="date" required /></label>
+        <button type="submit">Calcular</button>
+    </form>
+    <table>
+        <thead><tr><th>Espaço</th><th>Ocupação</th></tr></thead>
+        <tbody id="corpo-taxa"></tbody>
+    </table>
+
     <script src="js/api.js"></script>
     <script src="js/menu.js"></script>
     <script>
@@ -86,6 +97,7 @@
             horaFim: "Fim",
             estado: "Estado"
         };
+
 
         // ---------- TOTAL DE RESERVAS ----------
         async function carregarTotal() {
@@ -197,6 +209,27 @@
                 mostrar(e.message, true);
             }
         }
+
+        // ---------- TAXA DE OCUPAÇÃO ----------
+        document.getElementById("form-taxa").addEventListener("submit", async (ev) => {
+            ev.preventDefault();
+            mostrar("");
+            const tbody = document.getElementById("corpo-taxa");
+            tbody.innerHTML = "";
+            const inicio = document.getElementById("taxa-inicio").value;
+            const fim = document.getElementById("taxa-fim").value;
+
+            try {
+                const lista = await api("/estatisticas/taxa-ocupacao?inicio=" + inicio + "&fim=" + fim);
+                lista.forEach(o => {
+                    const linha = tbody.insertRow();
+                    linha.insertCell().innerText = o.nomeEspaco;
+                    linha.insertCell().innerText = o.taxa.toFixed(1) + " %";
+                });
+            } catch (e) {
+                mostrar(e.message, true);
+            }
+        });
 
         carregarTotal();
         carregarRanking();
