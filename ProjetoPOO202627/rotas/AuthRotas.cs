@@ -104,7 +104,7 @@ public static class AuthRotas
         {
             Utilizador u = sistema.UtilizadorAutenticado;
             if (u == null)
-                return Results.Json(new { erro = "Tem de iniciar sessão." }, statusCode: 401);
+                throw new NaoAutenticadoException("Tem de iniciar sessão.");
 
             return Results.Json(new { id = u.Id, nomeUtilizador = u.NomeUtilizador, email = u.Email, tipoDeUtilizador = u.TipoDeUtilizador });
         });
@@ -114,7 +114,7 @@ public static class AuthRotas
         {
             Utilizador u = sistema.UtilizadorAutenticado;
             if (u == null)
-                return Results.Json(new { erro = "Tem de iniciar sessão." }, statusCode: 401);
+                throw new NaoAutenticadoException("Tem de iniciar sessão.");
 
             if (!string.IsNullOrWhiteSpace(d.NovoEmail) &&
                 d.NovoEmail.ToLower() != u.Email.ToLower() &&

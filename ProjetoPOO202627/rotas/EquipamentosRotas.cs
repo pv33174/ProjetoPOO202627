@@ -39,7 +39,7 @@ public static class EquipamentosRotas
             Equipamento encontrado = ProcurarPorId(sistema, id);
 
             if (encontrado == null)
-                return Results.Json(new { erro = "Equipamento não encontrado." }, statusCode: 404);
+                throw new EquipamentoInexistenteException("Equipamento não encontrado.");
 
             return Results.Json(encontrado);
         });
@@ -68,7 +68,7 @@ public static class EquipamentosRotas
                 return Results.Json(new { erro = "O espaço indicado é inválido." }, statusCode: 400);
 
             if (d.IdEspaco > 0 && ProcurarEspaco(sistema, d.IdEspaco) == null)
-                return Results.Json(new { erro = "Espaço não encontrado." }, statusCode: 404);
+                throw new EspacoInexistenteException("Espaço não encontrado.");
 
             // Evitar duplicados (mesmo nome e tipo)
             foreach (Equipamento e in sistema.Equipamentos)
@@ -101,7 +101,7 @@ public static class EquipamentosRotas
 
             Equipamento encontrado = ProcurarPorId(sistema, id);
             if (encontrado == null)
-                return Results.Json(new { erro = "Equipamento não encontrado." }, statusCode: 404);
+                throw new EquipamentoInexistenteException("Equipamento não encontrado.");
 
             // -1 = manter a quantidade atual
             int quantidade = -1;
@@ -124,7 +124,7 @@ public static class EquipamentosRotas
 
             if (d.IdEspaco.HasValue && d.IdEspaco.Value > 0 &&
                 ProcurarEspaco(sistema, d.IdEspaco.Value) == null)
-                return Results.Json(new { erro = "Espaço não encontrado." }, statusCode: 404);
+                throw new EspacoInexistenteException("Espaço não encontrado.");
 
             string nomeFinal = encontrado.NomeEquipamento;
             if (!string.IsNullOrWhiteSpace(d.Nome))
@@ -173,7 +173,7 @@ public static class EquipamentosRotas
                 return Results.Json(new { erro = "Só administradores podem remover equipamentos." }, statusCode: 403);
 
             if (ProcurarPorId(sistema, id) == null)
-                return Results.Json(new { erro = "Equipamento não encontrado." }, statusCode: 404);
+                throw new EquipamentoInexistenteException("Equipamento não encontrado.");
 
             // NOVO: tirar o equipamento de todos os espaços antes de o remover
             foreach (EspacoDesportivo es in sistema.Espacos)

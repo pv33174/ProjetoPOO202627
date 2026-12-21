@@ -51,7 +51,7 @@ public static class EspacosRotas
             EspacoDesportivo espaco = ProcurarPorId(sistema, id);
 
             if (espaco == null)
-                return Results.Json(new { erro = "Espaço não encontrado." }, statusCode: 404);
+                throw new EspacoInexistenteException("Espaço não encontrado.");
 
             return Results.Json(espaco);
         });
@@ -86,7 +86,7 @@ public static class EspacosRotas
 
             EspacoDesportivo espaco = ProcurarPorId(sistema, id);
             if (espaco == null)
-                return Results.Json(new { erro = "Espaço não encontrado." }, statusCode: 404);
+                throw new EspacoInexistenteException("Espaço não encontrado.");
 
             if (!string.IsNullOrEmpty(d.Estado) && d.Estado != "Disponivel" && d.Estado != "Indisponivel")
                 return Results.Json(new { erro = "O estado tem de ser Disponivel ou Indisponivel." }, statusCode: 400);
@@ -105,7 +105,7 @@ public static class EspacosRotas
                 return Results.Json(new { erro = "Só administradores podem remover espaços." }, statusCode: 403);
 
             if (ProcurarPorId(sistema, id) == null)
-                return Results.Json(new { erro = "Espaço não encontrado." }, statusCode: 404);
+                throw new EspacoInexistenteException("Espaço não encontrado.");
 
             if (!sistema.RemoverEspaco(id))
                 return Results.Json(new { erro = "Não é possível remover um espaço com reservas ativas." }, statusCode: 409);
@@ -119,7 +119,7 @@ public static class EspacosRotas
             EspacoDesportivo espaco = ProcurarPorId(sistema, id);
 
             if (espaco == null)
-                return Results.Json(new { erro = "Espaço não encontrado." }, statusCode: 404);
+                throw new EspacoInexistenteException("Espaço não encontrado.");
 
             return Results.Json(espaco.Equipamentos);
         });
@@ -131,7 +131,7 @@ public static class EspacosRotas
                 return Results.Json(new { erro = "Só administradores podem associar equipamentos." }, statusCode: 403);
 
             if (ProcurarPorId(sistema, id) == null)
-                return Results.Json(new { erro = "Espaço não encontrado." }, statusCode: 404);
+                throw new EspacoInexistenteException("Espaço não encontrado.");
 
             bool equipamentoExiste = false;
             foreach (Equipamento e in sistema.Equipamentos)
@@ -144,7 +144,7 @@ public static class EspacosRotas
             }
 
             if (!equipamentoExiste)
-                return Results.Json(new { erro = "Equipamento não encontrado." }, statusCode: 404);
+                throw new EquipamentoInexistenteException("Equipamento não encontrado.");
 
             if (!sistema.AssociarEquipamentoAEspaco(id, idEquip))
                 return Results.Json(new { erro = "Esse equipamento já está associado a este espaço." }, statusCode: 409);
@@ -159,7 +159,7 @@ public static class EspacosRotas
                 return Results.Json(new { erro = "Só administradores podem desassociar equipamentos." }, statusCode: 403);
 
             if (ProcurarPorId(sistema, id) == null)
-                return Results.Json(new { erro = "Espaço não encontrado." }, statusCode: 404);
+                throw new EspacoInexistenteException("Espaço não encontrado.");
 
             if (!sistema.DesassociarEquipamentoDeEspaco(id, idEquip))
                 return Results.Json(new { erro = "Esse equipamento não está associado a este espaço." }, statusCode: 404);

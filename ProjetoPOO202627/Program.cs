@@ -7,11 +7,7 @@ app.Use(async (context, next) =>
     {
         await next();
     }
-    catch (Exception ex) when (ex is ReservaException || ex is EquipamentoException
-        || ex is EspacoDesportivoException || ex is UtilizadorException
-        || ex is DadosInvalidosException || ex is LoginInvalidoException
-        || ex is NaoAutenticadoException || ex is AcessoNegadoException
-        || ex is FicheiroDadosException)
+    catch (SistemaException ex)
     {
         // Cada tipo de exceção corresponde a um código HTTP
         context.Response.StatusCode = ex switch

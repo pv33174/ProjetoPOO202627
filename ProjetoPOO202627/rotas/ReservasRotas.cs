@@ -108,7 +108,7 @@ public static class ReservasRotas
         {
             Utilizador u = sistema.UtilizadorAutenticado;
             if (u == null)
-                return Results.Json(new { erro = "Tem de iniciar sessão." }, statusCode: 401);
+                throw new NaoAutenticadoException("Tem de iniciar sessão.");
 
             if (u is Cliente && u.Id != id)
                 return Results.Json(new { erro = "Só pode ver as suas reservas." }, statusCode: 403);
@@ -156,7 +156,7 @@ public static class ReservasRotas
             }
 
             if (espaco == null)
-                return Results.Json(new { erro = "Espaço não encontrado." }, statusCode: 404);
+                throw new EspacoInexistenteException("Espaço não encontrado.");
 
             Reserva criada = sistema.CriarReserva(cliente, espaco, dia, horaInicio, horaFim);
             return Results.Json(ReservaParaJson(criada));
@@ -178,7 +178,7 @@ public static class ReservasRotas
         {
             Utilizador u = sistema.UtilizadorAutenticado;
             if (u == null)
-                return Results.Json(new { erro = "Tem de iniciar sessão." }, statusCode: 401);
+                throw new NaoAutenticadoException("Tem de iniciar sessão.");
 
             bool ok;
             Cliente cliente = u as Cliente;
@@ -198,7 +198,7 @@ public static class ReservasRotas
         {
             Utilizador u = sistema.UtilizadorAutenticado;
             if (u == null)
-                return Results.Json(new { erro = "Tem de iniciar sessão." }, statusCode: 401);
+                throw new NaoAutenticadoException("Tem de iniciar sessão.");
 
             if (!TentarLerPedido(d, out DateTime dia, out TimeSpan horaInicio, out TimeSpan horaFim))
                 return Results.Json(new { erro = "Dia ou hora inválidos." }, statusCode: 400);
