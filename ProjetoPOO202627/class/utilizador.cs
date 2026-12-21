@@ -72,7 +72,7 @@ public class Utilizador
         Cliente novoCliente = new Cliente(CriarNovoId(sistema.Utilizadores), nomeUtilizador, email, palavraPasse, "cliente");
         sistema.Utilizadores.Add(novoCliente);
         Console.WriteLine("Registo feito com sucesso!");
-       // sistema.GuardarDados();                                     Persistencia Socorro
+       sistema.GuardarDados();
         return novoCliente;
     }
 
@@ -100,7 +100,7 @@ public class Utilizador
         Utilizador novoAdmin = new Utilizador(CriarNovoId(sistema.Utilizadores), nomeUtilizador, email, palavraPasse, "admin");
         sistema.Utilizadores.Add(novoAdmin);
         Console.WriteLine("Administrador registado com sucesso!");
-      //  sistema.GuardarDados();                                     Persistencia Socorro
+      sistema.GuardarDados();
         return novoAdmin;
     }
 
@@ -141,7 +141,7 @@ public class Utilizador
                 nomeutilizador.PalavraPasse = novaPalavraPasse;
             }
             Console.WriteLine("Perfil atualizado com sucesso!");
-            //sistema.GuardarDados();                                   Persistencia Socorro
+            sistema.GuardarDados();
         }
     }
 
@@ -296,29 +296,4 @@ public class Utilizador
             Console.WriteLine("Nenhum espaço encontrado com esses filtros.");
         }
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }

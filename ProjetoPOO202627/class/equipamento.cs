@@ -7,12 +7,13 @@ public class Equipamento
     public string EstadoEquipamento {get; set; } = "Disponivel";
 
     // ------ Construtor ------
-    public Equipamento (int Id, string Nome, string Tipo, int Quantidade, string Estado = "Disponivel")
+    // Os parâmetros têm o mesmo nome das propriedades para o JsonSerializer.Deserialize conseguir criar o objeto
+    public Equipamento (int idEquipamento, string nomeEquipamento, string tipoEquipamento, int quantidadeDisponivel, string estadoEquipamento = "Disponivel")
     {
-        IdEquipamento = Id;
-        NomeEquipamento = Nome;
-        TipoEquipamento = Tipo;
-        QuantidadeDisponivel = Quantidade;
-        EstadoEquipamento = Estado;
+        IdEquipamento = idEquipamento;
+        NomeEquipamento = nomeEquipamento;
+        TipoEquipamento = tipoEquipamento;
+        QuantidadeDisponivel = quantidadeDisponivel;
+        EstadoEquipamento = estadoEquipamento;
     }
 }

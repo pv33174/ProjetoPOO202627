@@ -9,52 +9,15 @@ public class EspacoDesportivo
     public List<Equipamento> Equipamentos {get; set; } 
     
 
-    public EspacoDesportivo (int Id, string Nome, string Tipo, string Localizacao, int CapacidadeMaxima, string Estado)
+    // Os parâmetros têm o mesmo nome das propriedades para o JsonSerializer.Deserialize conseguir criar o objeto
+    public EspacoDesportivo (int idEspaco, string nomeEspaco, string tipoEspaco, string localizacaoEspaco, int capacidadeMax, string estadoEspaco)
     {
-        IdEspaco = Id;
-        NomeEspaco = Nome;
-        TipoEspaco = Tipo;
-        LocalizacaoEspaco = Localizacao;
-        CapacidadeMax = CapacidadeMaxima;
-        EstadoEspaco = Estado;
+        IdEspaco = idEspaco;
+        NomeEspaco = nomeEspaco;
+        TipoEspaco = tipoEspaco;
+        LocalizacaoEspaco = localizacaoEspaco;
+        CapacidadeMax = capacidadeMax;
+        EstadoEspaco = estadoEspaco;
         Equipamentos = new List<Equipamento>();
     }
-
-
-
-
-    
-
 }
-
-
-    /*
-    public bool VerificarDisponibilidade()
-    {
-        if (EstadoEspaco=="Disponível")
-        {
-            return true;
-        }
-        if(EstadoEspaco=="Ocupado")
-        {
-            return false;
-        }
-    }
-
-    
-
-    
-
-
-/*
-    Id: int
-    Nome: string
-    Tipo: string
-    Localizacao: string  <----------------- sugiro adicionar, é requisito do projeto
-    CapacidadeMaxima: int <---------------- sugiro adicionar, é requisito do projeto
-    Estado: string (disponivel ou indisponivel)
-    Equipamentos: List<Equipamento>
-
-    Métodos:
-    verificarDisponibilidade
-*/

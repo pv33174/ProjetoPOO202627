@@ -216,6 +216,9 @@ public static class EquipamentosRotas
                 destino.Equipamentos.Add(equipamento);
             }
         }
+
+        // A ligação é feita depois de o Sistema guardar, por isso guarda-se outra vez
+        sistema.GuardarDados();
     }
 
     // Procura um equipamento pelo id (devolve null se não existir)

@@ -3,7 +3,7 @@ using System.Globalization;
 public static class AdminRotas
 {
     // Utilizador sem a palavra-passe
-    private static object ParaDto(Utilizador u)
+    private static object UtilizadorParaJson(Utilizador u)
     {
         return new
         {
@@ -14,21 +14,6 @@ public static class AdminRotas
         };
     }
 
-    // Reserva sem a palavra-passe do cliente
-    private static object ReservaParaDto(Reserva r)
-    {
-        return new
-        {
-            id = r.Id,
-            nomeCliente = r.Cliente.NomeUtilizador,
-            idEspaco = r.Espaco.IdEspaco,
-            nomeEspaco = r.Espaco.NomeEspaco,
-            dia = r.Dia.ToString("yyyy-MM-dd"),
-            horaInicio = r.HoraInicio.ToString(@"hh\:mm"),
-            horaFim = r.HoraFim.ToString(@"hh\:mm"),
-            estado = r.Estado
-        };
-    }
 
     public static void MapAdmin(this WebApplication app, Sistema sistema)
     {
@@ -55,7 +40,7 @@ public static class AdminRotas
 
                 if (corresponde)
                 {
-                    resultado.Add(ParaDto(u));
+                    resultado.Add(UtilizadorParaJson(u));
                 }
             }
 
@@ -82,7 +67,7 @@ public static class AdminRotas
             if (encontrado == null)
                 return Results.Json(new { erro = "Utilizador não encontrado." }, statusCode: 404);
 
-            return Results.Json(ParaDto(encontrado));
+            return Results.Json(UtilizadorParaJson(encontrado));
         });
 
 
@@ -99,19 +84,12 @@ public static class AdminRotas
             if (!sistema.ValidarAdministrador())
                 return Results.Json(new { erro = "Só administradores podem remover utilizadores." }, statusCode: 403);
 
-            try
-            {
-                sistema.RemoverUtilizador(id);
-                return Results.Json(new { mensagem = "Utilizador removido com sucesso.", id = id });
-            }
-            catch (UtilizadorInexistenteException)
-            {
-                return Results.Json(new { erro = "Utilizador não encontrado." }, statusCode: 404);
-            }
-            catch (InvalidOperationException ex)
-            {
-                return Results.Json(new { erro = ex.Message }, statusCode: 409);
-            }
+            string erro = sistema.RemoverUtilizador(id);
+
+            if (erro != null)
+                return Results.Json(new { erro = erro }, statusCode: 400);
+
+            return Results.Json(new { mensagem = "Utilizador removido com sucesso.", id = id });
         });
 
 
@@ -170,13 +148,15 @@ public static class AdminRotas
             DateTime dataInicio;
             DateTime dataFim;
 
-            bool inicioValido = DateTime.TryParseExact(inicio, "yyyy-MM-dd",
-                CultureInfo.InvariantCulture, DateTimeStyles.None, out dataInicio);
-            bool fimValido = DateTime.TryParseExact(fim, "yyyy-MM-dd",
-                CultureInfo.InvariantCulture, DateTimeStyles.None, out dataFim);
-
-            if (!inicioValido || !fimValido)
+            try
+            {
+                dataInicio = Convert.ToDateTime(inicio);
+                dataFim = Convert.ToDateTime(fim);
+            }
+            catch (FormatException)
+            {
                 return Results.Json(new { erro = "Indique inicio e fim no formato aaaa-mm-dd." }, statusCode: 400);
+            }
 
             RelatorioEstatisticas relatorio = new RelatorioEstatisticas(sistema.Reservas, sistema.Espacos);
             List<Reserva> reservas = relatorio.ObterReservasPorPeriodoData(dataInicio, dataFim);
@@ -184,7 +164,7 @@ public static class AdminRotas
             List<object> resultado = new List<object>();
             foreach (Reserva r in reservas)
             {
-                resultado.Add(ReservaParaDto(r));
+                resultado.Add(ReservasRotas.ReservaParaJson(r));
             }
 
             return Results.Json(resultado);

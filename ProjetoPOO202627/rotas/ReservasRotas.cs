@@ -1,7 +1,7 @@
 public static class ReservasRotas
 {
     // Converte a reserva para um objeto simples (sem palavra-passe)
-    private static object ParaDto(Reserva r)
+    public static object ReservaParaJson(Reserva r)
     {
         return new
         {
@@ -17,42 +17,59 @@ public static class ReservasRotas
     }
 
     // Converte uma lista de reservas numa lista de objetos simples
-    private static List<object> ListaParaDto(List<Reserva> reservas)
+    private static List<object> ListaReservasParaJson(List<Reserva> reservas)
     {
         List<object> resultado = new List<object>();
         foreach (Reserva r in reservas)
         {
-            resultado.Add(ParaDto(r));
+            resultado.Add(ReservaParaJson(r));
         }
         return resultado;
     }
 
-    // Lê o dia e as horas enviados pela página sem rebentar (devolve false se algo vier inválido)
+    // Lê o dia e as horas enviados pela página (devolve false se algo vier inválido)
     private static bool TentarLerPedido(NovaReserva d, out DateTime dia, out TimeSpan inicio, out TimeSpan fim)
     {
         dia = DateTime.MinValue;
         inicio = TimeSpan.Zero;
         fim = TimeSpan.Zero;
 
-        if (d == null)
+        if (d == null || string.IsNullOrEmpty(d.Dia) || string.IsNullOrEmpty(d.HoraInicio) || string.IsNullOrEmpty(d.HoraFim))
             return false;
 
-        if (!DateTime.TryParse(d.Dia, out dia))
+        try
+        {
+            dia = Convert.ToDateTime(d.Dia);
+            inicio = ConverterHora(d.HoraInicio);
+            fim = ConverterHora(d.HoraFim);
+        }
+        catch (FormatException)
+        {
             return false;
-
-        if (!TimeSpan.TryParse(d.HoraInicio, out inicio))
+        }
+        catch (OverflowException)
+        {
             return false;
-
-        if (!TimeSpan.TryParse(d.HoraFim, out fim))
-            return false;
-
-        // As horas têm de estar dentro de um dia (00:00 a 23:59)
-        if (inicio < TimeSpan.Zero || inicio >= TimeSpan.FromHours(24))
-            return false;
-        if (fim < TimeSpan.Zero || fim >= TimeSpan.FromHours(24))
-            return false;
+        }
 
         return true;
+    }
+
+    // Converte um texto "HH:mm" (ou "HH:mm:ss") numa hora
+    private static TimeSpan ConverterHora(string hora)
+    {
+        string[] partes = hora.Split(':');
+
+        if (partes.Length < 2 || partes.Length > 3)
+            throw new FormatException("A hora tem de ter o formato HH:mm.");
+
+        int horas = Convert.ToInt32(partes[0]);
+        int minutos = Convert.ToInt32(partes[1]);
+
+        if (horas < 0 || horas > 23 || minutos < 0 || minutos > 59)
+            throw new FormatException("Hora fora do intervalo.");
+
+        return new TimeSpan(horas, minutos, 0);
     }
 
     public static void MapReservas(this WebApplication app, Sistema sistema)
@@ -67,7 +84,7 @@ public static class ReservasRotas
 
             // Sem parâmetros: devolve todas
             if (inicio == null && fim == null)
-                return Results.Json(ListaParaDto(sistema.Reservas));
+                return Results.Json(ListaReservasParaJson(sistema.Reservas));
 
             List<Reserva> filtradas = new List<Reserva>();
             foreach (Reserva r in sistema.Reservas)
@@ -83,7 +100,7 @@ public static class ReservasRotas
                 filtradas.Add(r);
             }
 
-            return Results.Json(ListaParaDto(filtradas));
+            return Results.Json(ListaReservasParaJson(filtradas));
         });
 
         // VER AS RESERVAS DE UM CLIENTE
@@ -109,8 +126,7 @@ public static class ReservasRotas
             if (cliente == null)
                 return Results.Json(new { erro = "Cliente não encontrado." }, statusCode: 404);
 
-            sistema.AtualizarEstadosReservas();
-            return Results.Json(ListaParaDto(sistema.ObterReservasDoUtilizador(cliente)));
+            return Results.Json(ListaReservasParaJson(sistema.ObterReservasDoUtilizador(cliente)));
         });
 
         // CRIAR RESERVA (só cliente)
@@ -140,9 +156,7 @@ public static class ReservasRotas
 
             if (criada == null)
                 return Results.Json(new { erro = "Não foi possível criar a reserva (horário ocupado, no passado ou espaço indisponível)." }, statusCode: 400);
-
-            sistema.GuardarDados();
-            return Results.Json(ParaDto(criada));
+            return Results.Json(ReservaParaJson(criada));
         });
 
         // CONFIRMAR RESERVA (só admin)
@@ -153,8 +167,6 @@ public static class ReservasRotas
 
             if (!sistema.AtualizarEstadoReserva(id, "Confirmada"))
                 return Results.Json(new { erro = "Não foi possível confirmar a reserva." }, statusCode: 400);
-
-            sistema.GuardarDados();
             return Results.Json(new { sucesso = true });
         });
 
@@ -174,8 +186,6 @@ public static class ReservasRotas
 
             if (!ok)
                 return Results.Json(new { erro = "Não foi possível cancelar a reserva." }, statusCode: 400);
-
-            sistema.GuardarDados();
             return Results.Json(new { sucesso = true });
         });
 

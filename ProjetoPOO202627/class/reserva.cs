@@ -8,34 +8,16 @@ public class Reserva
     public TimeSpan HoraFim { get; set; }
     public string Estado { get; set; }
 
-
     //Construtor
-    public Reserva(int id, Cliente nomeCliente, EspacoDesportivo nomeEspaco, DateTime dia, TimeSpan horaInicio, TimeSpan horaFim, string estado)
+    // Os parâmetros têm o mesmo nome das propriedades para o JsonSerializer.Deserialize conseguir criar o objeto
+    public Reserva(int id, Cliente cliente, EspacoDesportivo espaco, DateTime dia, TimeSpan horaInicio, TimeSpan horaFim, string estado)
     {
         Id = id;
-        Cliente = nomeCliente;
-        Espaco = nomeEspaco;
+        Cliente = cliente;
+        Espaco = espaco;
         Dia = dia;
         HoraInicio = horaInicio;
         HoraFim = horaFim;
         Estado = estado;
     }
-
-
-
-
-
-
-
-
-
-
-
-
-  
-
-  
-
-
-
 }
