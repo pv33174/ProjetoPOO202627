@@ -33,14 +33,6 @@
             <input type="password" id="confirmarPalavraPasse">
         </div>
 
-        <div class="campoRegisto">
-            <label for="tipo">Tipo de conta</label>
-            <select id="tipo">
-                <option value="cliente">Cliente</option>
-                <option value="administrador">Administrador</option>
-            </select>
-        </div>
-
         <button id="buttonPagRegisto">Registar</button>
 
         <p id="mensagem"></p>
@@ -58,7 +50,6 @@
         const campoEmail = document.getElementById("email");
         const campoPalavraPasse = document.getElementById("palavraPasse");
         const campoConfirmar = document.getElementById("confirmarPalavraPasse");
-        const campoTipo = document.getElementById("tipo");
         const buttonPagRegisto = document.getElementById("buttonPagRegisto");
         const mensagem = document.getElementById("mensagem");
 
@@ -71,7 +62,6 @@
             const email = campoEmail.value.trim();
             const palavraPasse = campoPalavraPasse.value;
             const confirmar = campoConfirmar.value;
-            const tipo = campoTipo.value;
 
             // 1. Validações simples (no próprio browser)
             if (nomeUtilizador === "" || email === "" || palavraPasse === "") 
@@ -85,12 +75,8 @@
                 return;
             }
 
-            // 2. Escolher a rota conforme o tipo de conta
+            // 2. Escolher a rota 
             let rota = "/clientes";
-            if (tipo === "administrador") 
-            {
-                rota = "/administradores";
-            }
 
             const corpo = 
             {

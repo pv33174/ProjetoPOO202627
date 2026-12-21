@@ -19,6 +19,7 @@
         <input id="hora-inicio" type="time" required />
         <input id="hora-fim" type="time" required />
         <button type="submit" id="btn-reservar">Reservar</button>
+        <button type="button" id="btn-desistir" hidden>Desistir da alteração</button>
     </form>
 
     <p id="mensagem"></p>
@@ -95,7 +96,12 @@
                 botao.innerText = "Cancelar";
                 botao.disabled = jaCancelada;
                 botao.addEventListener("click", () => cancelar(id));
-                linha.insertCell().appendChild(botao);
+                const alterar = document.createElement("button");
+                alterar.innerText = "Alterar";
+                alterar.disabled = /cancelad|conclu|expirad/i.test(r.estado);
+                alterar.addEventListener("click", () => comecarAlteracao(r));
+                const celula = linha.insertCell();
+                celula.append(alterar, " ", botao);
             });
         }
 
@@ -125,6 +131,34 @@
             }
         }
 
+        // ---------- ALTERAR ----------
+        let idEmAlteracao = null; // null = estamos a criar uma reserva nova
+
+        function comecarAlteracao(r) {
+            idEmAlteracao = r.id;
+            document.getElementById("id-espaco").value = r.idEspaco;
+            document.getElementById("id-espaco").disabled = true; // o espaço não se altera
+            document.getElementById("dia").value = r.dia;
+            document.getElementById("hora-inicio").value = r.horaInicio;
+            document.getElementById("hora-fim").value = r.horaFim;
+            document.getElementById("btn-reservar").innerText = "Guardar alteração";
+            document.getElementById("btn-desistir").hidden = false;
+            mostrar("A alterar a reserva " + r.id + ".");
+        }
+
+        function terminarAlteracao() {
+            idEmAlteracao = null;
+            document.getElementById("form-reserva").reset();
+            document.getElementById("id-espaco").disabled = false;
+            document.getElementById("btn-reservar").innerText = "Reservar";
+            document.getElementById("btn-desistir").hidden = true;
+        }
+
+        document.getElementById("btn-desistir").addEventListener("click", () => {
+            terminarAlteracao();
+            mostrar("");
+        });
+
         // ---------- CRIAR RESERVA ----------
         document.getElementById("form-reserva").addEventListener("submit", async (ev) => {
             ev.preventDefault();
@@ -144,9 +178,14 @@
             const botao = document.getElementById("btn-reservar");
             botao.disabled = true; // evita reservar duas vezes
             try {
-                await api("/reservas", "POST", dados);
-                mostrar("Reserva criada.");
-                document.getElementById("form-reserva").reset();
+                if (idEmAlteracao === null) {
+                    await api("/reservas", "POST", dados);
+                    mostrar("Reserva criada.");
+                } else {
+                    await api("/reservas/" + idEmAlteracao, "PUT", dados);
+                    mostrar("Reserva alterada.");
+                }
+                terminarAlteracao();
                 carregar();
             } catch (e) {
                 mostrar(e.message, true);

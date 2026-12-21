@@ -113,6 +113,9 @@ public static class ReservasRotas
             if (u is Cliente && u.Id != id)
                 return Results.Json(new { erro = "Só pode ver as suas reservas." }, statusCode: 403);
 
+
+            sistema.AtualizarEstadosReservas();
+
             Cliente cliente = null;
             foreach (Utilizador x in sistema.Utilizadores)
             {
