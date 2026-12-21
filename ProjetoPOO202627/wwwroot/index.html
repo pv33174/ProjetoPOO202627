@@ -6,15 +6,63 @@
     <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-    <div id="menu"></div>
-    <h1>TÍTULO</h1>
+     <div id="menu"></div>
+    <h1>Reservas de Espaços Desportivos</h1>
 
-    <!-- conteúdo aqui -->
+    <div class="caixa">
+        <p class="link">Consulte os espaços e acompanhe as suas reservas.</p>
+        <div class="links">
+            <a href="minhas-reservas.html">Ver as minhas reservas</a>
+        </div>
+    </div>
+
+    <div class="caixa">
+        <h2>Os nossos espaços</h2>
+        <div id="mensagem">A carregar espaços...</div>
+        <div id="lista-espacos" class="links"></div>
+    </div>
 
     <script src="js/api.js"></script>
     <script src="js/menu.js"></script>
     <script>
-        // código da página aqui
+        async function mostrarEspacos() {
+            const mensagem = document.getElementById("mensagem");
+            const lista = document.getElementById("lista-espacos");
+
+            try {
+                const resposta = await fetch("/espacos");
+                if (!resposta.ok) throw new Error("Erro " + resposta.status);
+                const espacos = await resposta.json();
+
+                mensagem.textContent = espacos.length === 0 ? "Ainda não há espaços registados." : "";
+
+                for (const e of espacos) {
+                    const item = document.createElement("div");
+                    item.className = "dados";
+
+                    const nome = document.createElement("strong");
+                    nome.textContent = e.nomeEspaco;
+
+                    const detalhes = document.createElement("span");
+                    detalhes.textContent = e.tipoEspaco + ", " + e.localizacaoEspaco
+                        + ". Capacidade: " + e.capacidadeMax;
+
+                    const estado = document.createElement("div");
+                    const etiqueta = document.createElement("span");
+                    etiqueta.className = "etiqueta";
+                    etiqueta.textContent = e.estadoEspaco;
+                    estado.appendChild(etiqueta);
+
+                    item.append(nome, detalhes, estado);
+                    lista.appendChild(item);
+                }
+            } catch (erro) {
+                mensagem.textContent = "Não foi possível carregar os espaços.";
+                console.error(erro);
+            }
+        }
+
+        mostrarEspacos();
     </script>
 </body>
 </html>

@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Persistência: os dados locais são criados pela própria aplicação (Dados/dados.json)
+Dados/
