@@ -22,6 +22,16 @@
         <button type="button" id="btn-desistir" hidden>Desistir da alteração</button>
     </form>
 
+    <!-- ALTERAR RESERVA (aparece ao clicar em Alterar) -->
+    <form id="form-alterar" style="display:none">
+        <h2>Alterar reserva <span id="alterar-id"></span></h2>
+        <input id="alterar-dia" type="date" required />
+        <input id="alterar-hora-inicio" type="time" required />
+        <input id="alterar-hora-fim" type="time" required />
+        <button type="submit" id="btn-alterar">Guardar alterações</button>
+        <button type="button" id="btn-alterar-cancelar">Fechar</button>
+    </form>
+
     <p id="mensagem"></p>
 
     <h2>As minhas reservas</h2>
