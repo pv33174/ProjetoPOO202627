@@ -365,6 +365,8 @@ public class Sistema
     // Listar Reservas
     public void ListarReservas()
     {
+        AtualizarEstadosReservas();
+
         // Só o administrador pode listar todas as reservas
         if (!ValidarAdministrador())
         {

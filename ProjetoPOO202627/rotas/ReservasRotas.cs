@@ -80,6 +80,8 @@ public static class ReservasRotas
             if (!sistema.ValidarAdministrador())
                 return Results.Json(new { erro = "Só administradores podem ver todas as reservas." }, statusCode: 403);
 
+            sistema.AtualizarEstadosReservas();
+
             // Sem parâmetros: devolve todas
             if (inicio == null && fim == null)
                 return Results.Json(ListaReservasParaJson(sistema.Reservas));
