@@ -253,8 +253,8 @@ public class Sistema
             throw new ReservaException("Só pode alterar as suas reservas.");
  
         // 4.2: só Pendente ou Confirmada
-        if (utilizador is Cliente && reserva.Cliente.Id != utilizador.Id)
-            throw new AcessoNegadoException("Só pode alterar as suas reservas.");
+        if (reserva.Estado != "Pendente" && reserva.Estado != "Confirmada")
+            throw new ReservaException("Esta reserva já não pode ser alterada (estado: " + reserva.Estado + ").");
  
         // 4.3: fim depois do início e não no passado
         if (novaHoraFim <= novaHoraInicio)
