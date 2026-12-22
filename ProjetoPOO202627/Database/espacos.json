@@ -1,0 +1,121 @@
+[
+  {
+    "IdEspaco": 1,
+    "NomeEspaco": "Campo Municipal de S\u00E3o Miguel",
+    "TipoEspaco": "Campo de Futebol",
+    "LocalizacaoEspaco": "Tondela",
+    "CapacidadeMax": 500,
+    "EstadoEspaco": "Disponivel",
+    "Equipamentos": [
+      {
+        "IdEquipamento": 1,
+        "NomeEquipamento": "Bolas de Futebol",
+        "TipoEquipamento": "Bola",
+        "QuantidadeDisponivel": 15,
+        "EstadoEquipamento": "Disponivel"
+      }
+    ]
+  },
+  {
+    "IdEspaco": 2,
+    "NomeEspaco": "Pavilh\u00E3o Desportivo do Vale",
+    "TipoEspaco": "Pavilh\u00E3o Multidesportivo",
+    "LocalizacaoEspaco": "Viseu",
+    "CapacidadeMax": 300,
+    "EstadoEspaco": "Disponivel",
+    "Equipamentos": [
+      {
+        "IdEquipamento": 2,
+        "NomeEquipamento": "Redes de Voleibol",
+        "TipoEquipamento": "Rede",
+        "QuantidadeDisponivel": 2,
+        "EstadoEquipamento": "Disponivel"
+      }
+    ]
+  },
+  {
+    "IdEspaco": 3,
+    "NomeEspaco": "Campo de T\u00E9nis da Mata",
+    "TipoEspaco": "Campo de T\u00E9nis",
+    "LocalizacaoEspaco": "Coimbra",
+    "CapacidadeMax": 40,
+    "EstadoEspaco": "Disponivel",
+    "Equipamentos": [
+      {
+        "IdEquipamento": 3,
+        "NomeEquipamento": "Raquetes de T\u00E9nis",
+        "TipoEquipamento": "Raquete",
+        "QuantidadeDisponivel": 12,
+        "EstadoEquipamento": "Disponivel"
+      }
+    ]
+  },
+  {
+    "IdEspaco": 4,
+    "NomeEspaco": "Piscina Municipal das Fontes",
+    "TipoEspaco": "Piscina",
+    "LocalizacaoEspaco": "Tondela",
+    "CapacidadeMax": 120,
+    "EstadoEspaco": "Disponivel",
+    "Equipamentos": [
+      {
+        "IdEquipamento": 4,
+        "NomeEquipamento": "Pranchas de Nata\u00E7\u00E3o",
+        "TipoEquipamento": "Acess\u00F3rio de Nata\u00E7\u00E3o",
+        "QuantidadeDisponivel": 20,
+        "EstadoEquipamento": "Disponivel"
+      }
+    ]
+  },
+  {
+    "IdEspaco": 5,
+    "NomeEspaco": "Polidesportivo da Liberdade",
+    "TipoEspaco": "Polidesportivo",
+    "LocalizacaoEspaco": "Santa Comba D\u00E3o",
+    "CapacidadeMax": 80,
+    "EstadoEspaco": "Indisponivel",
+    "Equipamentos": [
+      {
+        "IdEquipamento": 5,
+        "NomeEquipamento": "Bolas de Basquetebol",
+        "TipoEquipamento": "Bola",
+        "QuantidadeDisponivel": 10,
+        "EstadoEquipamento": "Disponivel"
+      }
+    ]
+  },
+  {
+    "IdEspaco": 6,
+    "NomeEspaco": "Pavilh\u00E3o Gimnodesportivo Central",
+    "TipoEspaco": "Pavilh\u00E3o Desportivo",
+    "LocalizacaoEspaco": "Mangualde",
+    "CapacidadeMax": 250,
+    "EstadoEspaco": "Disponivel",
+    "Equipamentos": [
+      {
+        "IdEquipamento": 6,
+        "NomeEquipamento": "Colch\u00F5es de Gin\u00E1stica",
+        "TipoEquipamento": "Material de Gin\u00E1stica",
+        "QuantidadeDisponivel": 15,
+        "EstadoEquipamento": "Disponivel"
+      }
+    ]
+  },
+  {
+    "IdEspaco": 7,
+    "NomeEspaco": "Campo de Padel da Quinta",
+    "TipoEspaco": "Campo de Padel",
+    "LocalizacaoEspaco": "Viseu",
+    "CapacidadeMax": 24,
+    "EstadoEspaco": "Disponivel",
+    "Equipamentos": [
+      {
+        "IdEquipamento": 7,
+        "NomeEquipamento": "Raquetes de Padel",
+        "TipoEquipamento": "Raquete",
+        "QuantidadeDisponivel": 8,
+        "EstadoEquipamento": "Disponivel"
+      }
+    ]
+  }
+]

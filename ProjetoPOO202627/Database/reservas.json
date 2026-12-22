@@ -1,0 +1,281 @@
+[
+  {
+    "Id": 1,
+    "Cliente": {
+      "Id": 2,
+      "NomeUtilizador": "Diana",
+      "Email": "diana@gmail.com",
+      "PalavraPasse": "123abc",
+      "TipoDeUtilizador": "cliente"
+    },
+    "Espaco": {
+      "IdEspaco": 4,
+      "NomeEspaco": "Piscina Municipal das Fontes",
+      "TipoEspaco": "Piscina",
+      "LocalizacaoEspaco": "Tondela",
+      "CapacidadeMax": 120,
+      "EstadoEspaco": "Disponivel",
+      "Equipamentos": [
+        {
+          "IdEquipamento": 4,
+          "NomeEquipamento": "Pranchas de Nata\u00E7\u00E3o",
+          "TipoEquipamento": "Acess\u00F3rio de Nata\u00E7\u00E3o",
+          "QuantidadeDisponivel": 20,
+          "EstadoEquipamento": "Disponivel"
+        }
+      ]
+    },
+    "Dia": "2027-01-15T00:00:00",
+    "HoraInicio": "16:25:00",
+    "HoraFim": "17:45:00",
+    "Estado": "Confirmada"
+  },
+  {
+    "Id": 2,
+    "Cliente": {
+      "Id": 2,
+      "NomeUtilizador": "Diana",
+      "Email": "diana@gmail.com",
+      "PalavraPasse": "123abc",
+      "TipoDeUtilizador": "cliente"
+    },
+    "Espaco": {
+      "IdEspaco": 6,
+      "NomeEspaco": "Pavilh\u00E3o Gimnodesportivo Central",
+      "TipoEspaco": "Pavilh\u00E3o Desportivo",
+      "LocalizacaoEspaco": "Mangualde",
+      "CapacidadeMax": 250,
+      "EstadoEspaco": "Disponivel",
+      "Equipamentos": [
+        {
+          "IdEquipamento": 6,
+          "NomeEquipamento": "Colch\u00F5es de Gin\u00E1stica",
+          "TipoEquipamento": "Material de Gin\u00E1stica",
+          "QuantidadeDisponivel": 15,
+          "EstadoEquipamento": "Disponivel"
+        }
+      ]
+    },
+    "Dia": "2027-01-28T00:00:00",
+    "HoraInicio": "14:30:00",
+    "HoraFim": "16:30:00",
+    "Estado": "Pendente"
+  },
+  {
+    "Id": 3,
+    "Cliente": {
+      "Id": 3,
+      "NomeUtilizador": "Ant\u00F3nio",
+      "Email": "antonio@gmail.pt",
+      "PalavraPasse": "123abc",
+      "TipoDeUtilizador": "cliente"
+    },
+    "Espaco": {
+      "IdEspaco": 7,
+      "NomeEspaco": "Campo de Padel da Quinta",
+      "TipoEspaco": "Campo de Padel",
+      "LocalizacaoEspaco": "Viseu",
+      "CapacidadeMax": 24,
+      "EstadoEspaco": "Disponivel",
+      "Equipamentos": [
+        {
+          "IdEquipamento": 7,
+          "NomeEquipamento": "Raquetes de Padel",
+          "TipoEquipamento": "Raquete",
+          "QuantidadeDisponivel": 8,
+          "EstadoEquipamento": "Disponivel"
+        }
+      ]
+    },
+    "Dia": "2027-01-07T00:00:00",
+    "HoraInicio": "18:00:00",
+    "HoraFim": "19:30:00",
+    "Estado": "Pendente"
+  },
+  {
+    "Id": 4,
+    "Cliente": {
+      "Id": 3,
+      "NomeUtilizador": "Ant\u00F3nio",
+      "Email": "antonio@gmail.pt",
+      "PalavraPasse": "123abc",
+      "TipoDeUtilizador": "cliente"
+    },
+    "Espaco": {
+      "IdEspaco": 1,
+      "NomeEspaco": "Campo Municipal de S\u00E3o Miguel",
+      "TipoEspaco": "Campo de Futebol",
+      "LocalizacaoEspaco": "Tondela",
+      "CapacidadeMax": 500,
+      "EstadoEspaco": "Disponivel",
+      "Equipamentos": [
+        {
+          "IdEquipamento": 1,
+          "NomeEquipamento": "Bolas de Futebol",
+          "TipoEquipamento": "Bola",
+          "QuantidadeDisponivel": 15,
+          "EstadoEquipamento": "Disponivel"
+        }
+      ]
+    },
+    "Dia": "2027-02-19T00:00:00",
+    "HoraInicio": "11:15:00",
+    "HoraFim": "12:00:00",
+    "Estado": "Confirmada"
+  },
+  {
+    "Id": 5,
+    "Cliente": {
+      "Id": 4,
+      "NomeUtilizador": "Miguel",
+      "Email": "miguel@gmail.com",
+      "PalavraPasse": "123abc",
+      "TipoDeUtilizador": "cliente"
+    },
+    "Espaco": {
+      "IdEspaco": 3,
+      "NomeEspaco": "Campo de T\u00E9nis da Mata",
+      "TipoEspaco": "Campo de T\u00E9nis",
+      "LocalizacaoEspaco": "Coimbra",
+      "CapacidadeMax": 40,
+      "EstadoEspaco": "Disponivel",
+      "Equipamentos": [
+        {
+          "IdEquipamento": 3,
+          "NomeEquipamento": "Raquetes de T\u00E9nis",
+          "TipoEquipamento": "Raquete",
+          "QuantidadeDisponivel": 12,
+          "EstadoEquipamento": "Disponivel"
+        }
+      ]
+    },
+    "Dia": "2027-02-09T00:00:00",
+    "HoraInicio": "08:30:00",
+    "HoraFim": "11:15:00",
+    "Estado": "Pendente"
+  },
+  {
+    "Id": 6,
+    "Cliente": {
+      "Id": 4,
+      "NomeUtilizador": "Miguel",
+      "Email": "miguel@gmail.com",
+      "PalavraPasse": "123abc",
+      "TipoDeUtilizador": "cliente"
+    },
+    "Espaco": {
+      "IdEspaco": 2,
+      "NomeEspaco": "Pavilh\u00E3o Desportivo do Vale",
+      "TipoEspaco": "Pavilh\u00E3o Multidesportivo",
+      "LocalizacaoEspaco": "Viseu",
+      "CapacidadeMax": 300,
+      "EstadoEspaco": "Disponivel",
+      "Equipamentos": [
+        {
+          "IdEquipamento": 2,
+          "NomeEquipamento": "Redes de Voleibol",
+          "TipoEquipamento": "Rede",
+          "QuantidadeDisponivel": 2,
+          "EstadoEquipamento": "Disponivel"
+        }
+      ]
+    },
+    "Dia": "2027-03-13T00:00:00",
+    "HoraInicio": "15:35:00",
+    "HoraFim": "17:15:00",
+    "Estado": "Confirmada"
+  },
+  {
+    "Id": 7,
+    "Cliente": {
+      "Id": 5,
+      "NomeUtilizador": "D\u00E2nia",
+      "Email": "dania@gmail.com",
+      "PalavraPasse": "123abc",
+      "TipoDeUtilizador": "cliente"
+    },
+    "Espaco": {
+      "IdEspaco": 4,
+      "NomeEspaco": "Piscina Municipal das Fontes",
+      "TipoEspaco": "Piscina",
+      "LocalizacaoEspaco": "Tondela",
+      "CapacidadeMax": 120,
+      "EstadoEspaco": "Disponivel",
+      "Equipamentos": [
+        {
+          "IdEquipamento": 4,
+          "NomeEquipamento": "Pranchas de Nata\u00E7\u00E3o",
+          "TipoEquipamento": "Acess\u00F3rio de Nata\u00E7\u00E3o",
+          "QuantidadeDisponivel": 20,
+          "EstadoEquipamento": "Disponivel"
+        }
+      ]
+    },
+    "Dia": "2027-01-02T00:00:00",
+    "HoraInicio": "21:00:00",
+    "HoraFim": "23:25:00",
+    "Estado": "Pendente"
+  },
+  {
+    "Id": 8,
+    "Cliente": {
+      "Id": 5,
+      "NomeUtilizador": "D\u00E2nia",
+      "Email": "dania@gmail.com",
+      "PalavraPasse": "123abc",
+      "TipoDeUtilizador": "cliente"
+    },
+    "Espaco": {
+      "IdEspaco": 7,
+      "NomeEspaco": "Campo de Padel da Quinta",
+      "TipoEspaco": "Campo de Padel",
+      "LocalizacaoEspaco": "Viseu",
+      "CapacidadeMax": 24,
+      "EstadoEspaco": "Disponivel",
+      "Equipamentos": [
+        {
+          "IdEquipamento": 7,
+          "NomeEquipamento": "Raquetes de Padel",
+          "TipoEquipamento": "Raquete",
+          "QuantidadeDisponivel": 8,
+          "EstadoEquipamento": "Disponivel"
+        }
+      ]
+    },
+    "Dia": "2027-01-18T00:00:00",
+    "HoraInicio": "12:00:00",
+    "HoraFim": "13:00:00",
+    "Estado": "Pendente"
+  },
+  {
+    "Id": 9,
+    "Cliente": {
+      "Id": 5,
+      "NomeUtilizador": "D\u00E2nia",
+      "Email": "dania@gmail.com",
+      "PalavraPasse": "123abc",
+      "TipoDeUtilizador": "cliente"
+    },
+    "Espaco": {
+      "IdEspaco": 1,
+      "NomeEspaco": "Campo Municipal de S\u00E3o Miguel",
+      "TipoEspaco": "Campo de Futebol",
+      "LocalizacaoEspaco": "Tondela",
+      "CapacidadeMax": 500,
+      "EstadoEspaco": "Disponivel",
+      "Equipamentos": [
+        {
+          "IdEquipamento": 1,
+          "NomeEquipamento": "Bolas de Futebol",
+          "TipoEquipamento": "Bola",
+          "QuantidadeDisponivel": 15,
+          "EstadoEquipamento": "Disponivel"
+        }
+      ]
+    },
+    "Dia": "2027-12-25T00:00:00",
+    "HoraInicio": "16:00:00",
+    "HoraFim": "17:15:00",
+    "Estado": "Cancelada"
+  }
+]

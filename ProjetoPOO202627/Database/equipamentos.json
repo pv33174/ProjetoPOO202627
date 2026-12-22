@@ -1,0 +1,51 @@
+[
+  {
+    "IdEquipamento": 1,
+    "NomeEquipamento": "Bolas de Futebol",
+    "TipoEquipamento": "Bola",
+    "QuantidadeDisponivel": 15,
+    "EstadoEquipamento": "Disponivel"
+  },
+  {
+    "IdEquipamento": 2,
+    "NomeEquipamento": "Redes de Voleibol",
+    "TipoEquipamento": "Rede",
+    "QuantidadeDisponivel": 2,
+    "EstadoEquipamento": "Disponivel"
+  },
+  {
+    "IdEquipamento": 3,
+    "NomeEquipamento": "Raquetes de T\u00E9nis",
+    "TipoEquipamento": "Raquete",
+    "QuantidadeDisponivel": 12,
+    "EstadoEquipamento": "Disponivel"
+  },
+  {
+    "IdEquipamento": 4,
+    "NomeEquipamento": "Pranchas de Nata\u00E7\u00E3o",
+    "TipoEquipamento": "Acess\u00F3rio de Nata\u00E7\u00E3o",
+    "QuantidadeDisponivel": 20,
+    "EstadoEquipamento": "Disponivel"
+  },
+  {
+    "IdEquipamento": 5,
+    "NomeEquipamento": "Bolas de Basquetebol",
+    "TipoEquipamento": "Bola",
+    "QuantidadeDisponivel": 10,
+    "EstadoEquipamento": "Disponivel"
+  },
+  {
+    "IdEquipamento": 6,
+    "NomeEquipamento": "Colch\u00F5es de Gin\u00E1stica",
+    "TipoEquipamento": "Material de Gin\u00E1stica",
+    "QuantidadeDisponivel": 15,
+    "EstadoEquipamento": "Disponivel"
+  },
+  {
+    "IdEquipamento": 7,
+    "NomeEquipamento": "Raquetes de Padel",
+    "TipoEquipamento": "Raquete",
+    "QuantidadeDisponivel": 8,
+    "EstadoEquipamento": "Disponivel"
+  }
+]

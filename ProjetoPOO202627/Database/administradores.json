@@ -1,0 +1,9 @@
+[
+  {
+    "Id": 1,
+    "NomeUtilizador": "Admin",
+    "Email": "admin@gmail.com",
+    "PalavraPasse": "admin123",
+    "TipoDeUtilizador": "admin"
+  }
+]

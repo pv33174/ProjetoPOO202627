@@ -30,7 +30,7 @@ app.Use(async (context, next) =>
 app.UseStaticFiles();
 
 // Os ficheiros de dados ficam na pasta Dados/ ao lado do .csproj
-Sistema nossoSistema = new Sistema("Dados");
+Sistema nossoSistema = new Sistema("Database");
 
 try
 {

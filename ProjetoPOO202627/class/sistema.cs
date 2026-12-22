@@ -26,7 +26,7 @@ public class Sistema
  
  
     // Construtor: recebe a pasta onde ficam os ficheiros de dados (pasta Dados/)
-    public Sistema(string pastaDados = "Dados")
+    public Sistema(string pastaDados = "Database")
     {
         _pastaDados = pastaDados;
     }
