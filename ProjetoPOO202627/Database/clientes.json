@@ -1,0 +1,37 @@
+[
+  {
+    "Id": 2,
+    "NomeUtilizador": "Diana",
+    "Email": "diana@gmail.com",
+    "PalavraPasse": "123abc",
+    "TipoDeUtilizador": "cliente"
+  },
+  {
+    "Id": 3,
+    "NomeUtilizador": "Ant\u00F3nio",
+    "Email": "antonio@gmail.pt",
+    "PalavraPasse": "123abc",
+    "TipoDeUtilizador": "cliente"
+  },
+  {
+    "Id": 4,
+    "NomeUtilizador": "Miguel",
+    "Email": "miguel@gmail.com",
+    "PalavraPasse": "123abc",
+    "TipoDeUtilizador": "cliente"
+  },
+  {
+    "Id": 5,
+    "NomeUtilizador": "D\u00E2nia",
+    "Email": "dania@gmail.com",
+    "PalavraPasse": "123abc",
+    "TipoDeUtilizador": "cliente"
+  },
+  {
+    "Id": 6,
+    "NomeUtilizador": "Ivo",
+    "Email": "ivo@gmail.com",
+    "PalavraPasse": "123abc",
+    "TipoDeUtilizador": "cliente"
+  }
+]
