@@ -1,4 +1,8 @@
 <!DOCTYPE html>
+<!--
+    Página de perfil.
+    Mostra os dados do utilizador autenticado, permite alterá-los e terminar a sessão.
+-->
 <html lang="pt">
 <head>
     <meta charset="utf-8" />
@@ -6,10 +10,12 @@
     <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
+    <!-- Menu de navegação (preenchido por js/menu.js) -->
     <div id="menu"></div>
     <h1>Perfil</h1>
 
     <!-- conteúdo aqui -->
+     <!-- Formulário para criar uma conta -->
     <div class="caixa">
     <h1>Criar conta</h1>
 
@@ -42,11 +48,12 @@
     <p class="rodape">Já tem conta? <a href="login.html">Iniciar sessão</a></p>
   </div>
 
-
+    <!-- Scripts partilhados: funções da API e menu -->
     <script src="js/api.js"></script>
     <script src="js/menu.js"></script>
     <script>
         // código da página aqui
+        // Referências aos elementos da página
         const textoNome = document.getElementById("textoNome");
         const textoEmail = document.getElementById("textoEmail");
         const textoTipo = document.getElementById("textoTipo");
@@ -60,6 +67,10 @@
         const mensagem = document.getElementById("mensagem");
 
         // Mostra no <p id="mensagem"> o texto de erro que o servidor enviou
+            // Mostra no <p id="mensagem"> o texto de erro que o servidor enviou
+        /**
+         * @param {Response} resposta - Resposta HTTP com erro.
+         */
         function mostrarErro(resposta) 
         {
             resposta.text().then(function (texto) 
@@ -70,12 +81,19 @@
         }
 
         // AJUSTAR: como saber se o utilizador é administrador
+        /**
+         * @param {Object} utilizador - Dados do perfil.
+         * @returns {boolean} true se for administrador.
+         */
         function ehAdministrador(utilizador) 
         {
             return utilizador.tipo === "administrador";
         }
 
         // 1. Carregar o perfil quando a página abre (GET /perfil)
+        /**
+         * Obtém o perfil, preenche a página e mostra a secção certa.
+         */
         function CarregarPerfil() 
         {
             fetch("/perfil")
@@ -116,6 +134,9 @@
         }
 
         // 3. Guardar alterações (PUT /perfil)
+        /**
+         * Valida os campos e envia as alterações do perfil.
+         */
         function GuardarAlteracoesPerfil() 
         {
             mensagem.style.color = "red";
@@ -163,6 +184,9 @@
         }
 
         // 4. Terminar sessão (DELETE /sessao)
+        /**
+         * Termina a sessão e abre a página de início de sessão.
+         */
         function TerminarSessao() 
         {
             fetch("/sessao", { method: "DELETE" })
@@ -182,9 +206,11 @@
                 });
         }
 
+        // Liga os botões às respetivas ações
         botaoGuardar.addEventListener("click", guardar);
         botaoSair.addEventListener("click", sair);
 
+        // Carrega o perfil quando a página abre
         carregarPerfil();
 
     </script>

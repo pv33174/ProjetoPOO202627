@@ -1,4 +1,8 @@
 <!DOCTYPE html>
+<!--
+    Página "Minhas Reservas".
+    Permite criar, alterar, cancelar e consultar as reservas do utilizador autenticado.
+-->
 <html lang="pt">
 <head>
     <meta charset="utf-8" />
@@ -6,6 +10,7 @@
     <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
+    <!-- Menu de navegação (preenchido por js/menu.js) -->
     <div id="menu"></div>
     <h1>Minhas Reservas</h1>
 
@@ -23,6 +28,7 @@
     </form>
 
     <!-- ALTERAR RESERVA (aparece ao clicar em Alterar) -->
+    <!-- Formulário não utilizado: a alteração é feita em #form-reserva -->
     <form id="form-alterar" style="display:none">
         <h2>Alterar reserva <span id="alterar-id"></span></h2>
         <input id="alterar-dia" type="date" required />
@@ -32,28 +38,46 @@
         <button type="button" id="btn-alterar-cancelar">Fechar</button>
     </form>
 
+    <!-- Mensagens de sucesso (verde) e de erro (vermelho) -->
     <p id="mensagem"></p>
 
     <h2>As minhas reservas</h2>
+    <!-- Cabeçalho e corpo são gerados pela função desenharTabela() -->
     <table id="tabela">
         <thead></thead>
         <tbody></tbody>
     </table>
 
+    <!-- api.js fornece a função api(); menu.js constrói o menu -->
     <script src="js/api.js"></script>
     <script src="js/menu.js"></script>
     <script>
+        /**
+         * Mostra uma mensagem na página.
+         * @param {string} texto - Mensagem a apresentar.
+         * @param {boolean} [erro=false] - Se for true, aparece a vermelho.
+         */
         function mostrar(texto, erro = false) {
             const p = document.getElementById("mensagem");
             p.innerText = texto;
             p.style.color = erro ? "red" : "green";
         }
 
+        /**
+         * Devolve os nomes dos campos de um objeto, excluindo os de palavra-passe.
+         * @param {Object} objeto - Objeto a analisar.
+         * @returns {string[]} Nomes dos campos a mostrar.
+         */
         // Nunca mostrar palavras-passe
         function campos(objeto) {
             return Object.keys(objeto).filter(c => !/passe|password/i.test(c));
         }
 
+        /**
+         * Converte um valor do servidor (simples, lista ou objeto) em texto.
+         * @param {*} valor - Valor a converter.
+         * @returns {string} Texto a mostrar ("-" se não houver valor).
+         */
         // Transforma o que o servidor devolve em texto
         function formatar(valor) {
             if (valor === null || valor === undefined) return "-";
@@ -65,6 +89,9 @@
         }
 
         // ---------- LISTA DE ESPAÇOS (para escolher) ----------
+        /**
+         * Preenche a lista de escolha com os espaços devolvidos por /espacos.
+         */
         async function carregarEspacos() {
             try {
                 const espacos = await api("/espacos");
@@ -78,6 +105,10 @@
         // ---------- LISTAR AS MINHAS RESERVAS ----------
         let ultimoPedido = 0; // número da listagem mais recente
 
+        /**
+         * Desenha a tabela de reservas, com os botões "Alterar" e "Cancelar".
+         * @param {Array<Object>} reservas - Reservas do utilizador.
+         */
         function desenharTabela(reservas) {
             const thead = document.querySelector("#tabela thead");
             const tbody = document.querySelector("#tabela tbody");
@@ -115,6 +146,11 @@
             });
         }
 
+
+        /**
+         * Obtém o utilizador autenticado e as suas reservas e atualiza a tabela.
+         * Ignora respostas antigas que cheguem atrasadas.
+         */
         async function carregar() {
             const pedido = ++ultimoPedido;
             try {
@@ -130,6 +166,10 @@
         }
 
         // ---------- CANCELAR ----------
+        /**
+         * Cancela uma reserva, depois de o utilizador confirmar.
+         * @param {number} id - Id da reserva.
+         */
         async function cancelar(id) {
             if (!confirm("Cancelar a reserva " + id + "?")) return;
             try {
@@ -144,6 +184,10 @@
         // ---------- ALTERAR ----------
         let idEmAlteracao = null; // null = estamos a criar uma reserva nova
 
+        /**
+         * Passa o formulário para o modo de alteração. O espaço fica bloqueado.
+         * @param {Object} r - Reserva a alterar.
+         */
         function comecarAlteracao(r) {
             idEmAlteracao = r.id;
             document.getElementById("id-espaco").value = r.idEspaco;
@@ -156,6 +200,9 @@
             mostrar("A alterar a reserva " + r.id + ".");
         }
 
+        /**
+         * Limpa o formulário e volta ao modo de nova reserva.
+         */
         function terminarAlteracao() {
             idEmAlteracao = null;
             document.getElementById("form-reserva").reset();
@@ -164,12 +211,14 @@
             document.getElementById("btn-desistir").hidden = true;
         }
 
+        // Botão "Desistir da alteração"
         document.getElementById("btn-desistir").addEventListener("click", () => {
             terminarAlteracao();
             mostrar("");
         });
 
         // ---------- CRIAR RESERVA ----------
+        // Valida as horas e envia POST (nova) ou PUT (alteração)
         document.getElementById("form-reserva").addEventListener("submit", async (ev) => {
             ev.preventDefault();
             mostrar("");
@@ -203,7 +252,8 @@
                 botao.disabled = false;
             }
         });
-
+        
+        // Carregamento inicial da página
         carregarEspacos();
         carregar();
     </script>
