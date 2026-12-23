@@ -1,12 +1,37 @@
 using System;
 
+/// <summary>
+/// Representa um utilizador do sistema (administrador ou cliente).
+/// </summary>
+
 public class Utilizador
 {
+
+    /// <summary> Id do utilizador./// </summary>
     public int Id { get; set; }
+
+    /// <summary> Nome do utilizador./// </summary>
     public string NomeUtilizador { get; set; }
+
+    /// <summary> Email do utilizador./// </summary>
     public string Email { get; set; }
+
+    /// <summary> Palavra-passe do utilizador./// </summary>
     public string PalavraPasse { get; set; }
+
+    /// <summary> Tipo de utilizador: "admin" ou "cliente"./// </summary>
     public string TipoDeUtilizador { get; set; } = "";//admin ou cliente
+
+
+    /// <summary>
+    /// Cria um novo utilizador.
+    /// </summary>
+    /// 
+    /// <param name="id">Id do utilizador.</param>
+    /// <param name="nomeUtilizador">Nome do utilizador.</param>
+    /// <param name="email">Email do utilizador.</param>
+    /// <param name="palavraPasse">Palavra-passe do utilizador.</param>
+    /// <param name="tipoDeUtilizador">"admin" ou "cliente".</param>
 
     // Construtor 
     public Utilizador(int id, string nomeUtilizador, string email, string palavraPasse, string tipoDeUtilizador)
@@ -19,7 +44,17 @@ public class Utilizador
     }
 
     // --------------------------------------------------- Metodos Auxiliares --------------------------------------------------
-    // Verifica se ja existe um utilizador com este email
+
+
+    /// <summary>
+    /// Verifica se já existe um utilizador com o email indicado, sem distinguir maiúsculas de minúsculas.
+    /// </summary>
+    /// 
+    /// <param name="utilizadores">Lista de utilizadores onde procurar.</param>
+    /// <param name="email">Email a verificar.</param>
+    /// 
+    /// <returns>True se o email já existir; caso contrário, false.</returns>
+    /// 
     public static bool EmailJaExiste(List<Utilizador> utilizadores, string email)
     {
         foreach (Utilizador u in utilizadores)
@@ -31,6 +66,15 @@ public class Utilizador
         }
         return false;
     }
+
+
+
+     /// <summary>
+    /// Calcula o próximo Id (maior Id existente + 1).
+    /// </summary>
+    /// 
+    /// <param name="utilizadores">Lista de utilizadores existentes.</param>
+    /// <returns>O novo Id.</returns>
 
     // Cria o proximo Id disponivel
     public static int CriarNovoId(List<Utilizador> utilizadores)
@@ -49,6 +93,23 @@ public class Utilizador
     }
 
     // --------------------- Registo --------------------------------------------------
+
+    /// <summary>
+    /// Regista um novo cliente e guarda os dados.
+    /// </summary>
+    /// 
+    /// <param name="sistema">Sistema onde o cliente é registado.</param>
+    /// <param name="nomeUtilizador">Nome do cliente.</param>
+    /// <param name="email">Email do cliente.</param>
+    /// <param name="palavraPasse">Palavra-passe do cliente.</param>
+    /// 
+    /// <returns>O cliente criado.</returns>
+    /// 
+    /// <exception cref="UtilizadorException">
+    /// Lançada se algum campo estiver vazio ou se o email já existir.
+    /// </exception>
+
+
     // Cria um Cliente e guarda-o na lista. Mostra mensagem se o email ja existir.
     public static Cliente RegistarCliente(Sistema sistema, string nomeUtilizador, string email, string palavraPasse)
     {
@@ -71,6 +132,22 @@ public class Utilizador
         sistema.GuardarDados();
         return novoCliente;
     }
+
+
+    /// <summary>
+    /// Regista um novo administrador e guarda os dados.
+    /// </summary>
+    /// 
+    /// <param name="sistema">Sistema onde o administrador é registado.</param>
+    /// <param name="nomeUtilizador">Nome do administrador.</param>
+    /// <param name="email">Email do administrador.</param>
+    /// <param name="palavraPasse">Palavra-passe do administrador.</param>
+    /// 
+    /// <returns>O administrador criado.</returns>
+    /// 
+    /// <exception cref="UtilizadorException">
+    /// Lançada se algum campo estiver vazio ou se o email já existir.
+    /// </exception>
 
 
     // Cria um Utilizador (administrador) e guarda-o na lista. Mostra mensagem se o email ja existir.
@@ -98,7 +175,14 @@ public class Utilizador
 
     
     // -------------------- Login --------------------------------------------------
-    // Mostra os dados do utilizador (sem a palavra-passe)
+
+
+    /// <summary>
+    /// Mostra o nome e o email deste utilizador, sem a palavra-passe.
+    /// </summary>
+    /// 
+    /// <param name="utilizador">Não é utilizado pelo método.</param>
+
     public void MostrarPerfil(Utilizador utilizador)
     {
         Console.WriteLine("----------- O meu perfil -----------");
@@ -108,6 +192,21 @@ public class Utilizador
     }
 
     // ----------------- Alterar Dados ------------------------------------------------
+
+    /// <summary>
+    /// Atualiza os dados de um utilizador e guarda-os. Os campos vazios mantêm o valor anterior.
+    /// </summary>
+    /// 
+    /// <param name="sistema">Sistema onde o utilizador está registado.</param>
+    /// <param name="nomeutilizador">Utilizador a atualizar.</param>
+    /// <param name="novoNome">Novo nome.</param>
+    /// <param name="novoEmail">Novo email.</param>
+    /// <param name="novaPalavraPasse">Nova palavra-passe.</param>
+    /// 
+    /// <exception cref="UtilizadorException">
+    /// Lançada se o novo email já pertencer a outro utilizador.
+    /// </exception>
+
     // Atualiza os dados do utilizador. Lanca excecao se o novo email ja pertencer a outro utilizador
     public void AtualizarPerfil(Sistema sistema, Utilizador nomeutilizador, string novoNome, string novoEmail, string novaPalavraPasse)
     {
@@ -138,6 +237,13 @@ public class Utilizador
     }
 
     // ----------------- Equipamentos ------------------------------------------------
+
+    /// <summary>
+    /// Mostra na consola todos os equipamentos registados.
+    /// </summary>
+    /// 
+    /// <param name="sistema">Sistema que contém os equipamentos.</param>
+    /// 
     public void MostrarEquipamentos(Sistema sistema)
     {
         if (sistema == null)
@@ -163,6 +269,13 @@ public class Utilizador
             Console.WriteLine("---------------------------------");
         }
     }
+
+     /// <summary>
+    /// Pesquisa equipamentos por tipo, sem distinguir maiúsculas de minúsculas, e mostra os resultados.
+    /// </summary>
+    /// 
+    /// <param name="sistema">Sistema que contém os equipamentos.</param>
+    /// <param name="tipo">Tipo de equipamento a pesquisar (obrigatório).</param>
 
     public void PesquisarEquipamentos(Sistema sistema, string tipo)
     {
@@ -208,7 +321,13 @@ public class Utilizador
 
 
 
+// ----------------- Espaços ------------------------------------------------
 
+    /// <summary>
+    /// Mostra na consola todos os espaços desportivos registados.
+    /// </summary>
+    /// 
+    /// <param name="nossoSistema">Sistema que contém os espaços.</param>
 
 
     public void MostrarEspacos(Sistema nossoSistema)
@@ -232,6 +351,19 @@ public class Utilizador
             Console.WriteLine("---------------------------------");
         }
     }
+
+
+    /// <summary>
+    /// Pesquisa espaços com filtros e mostra os resultados.
+    /// Os filtros de texto vazios ou null são ignorados e não distinguem maiúsculas de minúsculas.
+    /// Disponível para administradores e clientes.
+    /// </summary>
+    /// 
+    /// <param name="nossoSistema">Sistema que contém os espaços.</param>
+    /// <param name="tipo">Tipo de espaço (correspondência exata).</param>
+    /// <param name="localizacao">Localização, ou parte dela.</param>
+    /// <param name="estado">Estado do espaço (correspondência exata).</param>
+    /// <param name="capacidadeMinima">Capacidade mínima pretendida; 0 ignora o filtro.</param>
 
     // admin, cliente: pesquisar com filtros
     // Qualquer filtro pode ficar vazio ("") ou null para ser ignorado.
