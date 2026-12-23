@@ -30,11 +30,24 @@
     <script src="js/menu.js"></script>
     <script>
         // código da página aqui
+
+
+        /**
+         * Apresenta uma mensagem de feedback ao utilizador.
+         * @param {string} texto Texto da mensagem a apresentar.
+         * @param {boolean} erro Indica se a mensagem representa um erro (vermelho) ou sucesso (verde).
+         */
+
+
         function mostrarMensagem(texto, erro) {
             const p = document.getElementById("mensagem");
             p.textContent = texto;
             p.style.color = erro ? "red" : "green";
         }
+
+        /**
+         * Obtém a lista de utilizadores da API e preenche a tabela na página.
+         */
 
         async function carregarUtilizadores() {
             const corpo = document.getElementById("corpoTabela");
@@ -65,6 +78,12 @@
                 mostrarMensagem(e.message, true);
             }
         }
+
+        /**
+         * Remove um utilizador através da API após confirmação e atualiza a tabela.
+         * @param {number} id Identificador do utilizador a remover.
+         * @param {string} nome Nome do utilizador a apresentar na mensagem de confirmação.
+         */
 
         async function removerUtilizador(id, nome) {
             if (!confirm("Remover o utilizador '" + nome + "'?\nAs reservas pendentes e confirmadas futuras serão canceladas.")) {
