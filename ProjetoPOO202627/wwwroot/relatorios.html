@@ -65,16 +65,35 @@
     <script src="js/api.js"></script>
     <script src="js/menu.js"></script>
     <script>
+
+        /**
+         * Apresenta uma mensagem de feedback ao utilizador.
+         * @param {string} texto Texto da mensagem a apresentar.
+         * @param {boolean} [erro=false] Indica se a mensagem representa um erro (vermelho) ou sucesso (verde).
+         */
+
         function mostrar(texto, erro = false) {
             const p = document.getElementById("mensagem");
             p.innerText = texto;
             p.style.color = erro ? "red" : "green";
         }
 
+        /**
+         * Devolve os nomes das propriedades de um objeto, excluindo campos relacionados com palavras-passe.
+         * @param {Object} objeto Objeto cujas chaves serão filtradas.
+         * @returns {string[]} Lista de nomes de campos seguros para apresentação.
+         */
+
         // Nunca mostrar palavras-passe
         function campos(objeto) {
             return Object.keys(objeto).filter(c => !/passe|password/i.test(c));
         }
+
+        /**
+         * Converte qualquer valor devolvido pela API numa representação textual legível.
+         * @param {*} valor Valor a formatar (primitivo, array, objeto ou nulo).
+         * @returns {string} Texto formatado pronto para exibição na interface.
+         */
 
         // Transforma o que o servidor devolve em texto
         function formatar(valor) {
@@ -85,6 +104,10 @@
             }
             return String(valor);
         }
+
+        /**
+         * Mapeamento entre os nomes das propriedades da reserva e os títulos legíveis das colunas da tabela.
+         */
 
         // Nomes legíveis para os cabeçalhos da tabela de reservas
         const NOMES_COLUNAS = {
@@ -98,6 +121,9 @@
             estado: "Estado"
         };
 
+        /**
+         * Obtém o número total de reservas através da API e atualiza o respetivo elemento na página.
+         */
 
         // ---------- TOTAL DE RESERVAS ----------
         async function carregarTotal() {
@@ -109,6 +135,10 @@
             }
         }
 
+        /**
+         * Carrega a lista de espaços disponíveis da API e preenche a lista suspensa de seleção.
+         */
+
         // ---------- LISTA DE ESPAÇOS (para escolher) ----------
         async function carregarEspacos() {
             try {
@@ -119,6 +149,14 @@
                 mostrar(e.message, true);
             }
         }
+
+
+
+
+
+        /**
+         * Consulta o número de reservas do espaço selecionado ao submeter o formulário.
+         */
 
         // ---------- RESERVAS POR ESPAÇO ----------
         document.getElementById("form-espaco").addEventListener("submit", async (ev) => {
@@ -135,6 +173,15 @@
             }
         });
 
+
+
+
+        /**
+         * Constrói dinamicamente o cabeçalho e as linhas da tabela de reservas por período.
+         * @param {Object[]} reservas Lista de reservas devolvida pela API.
+         */
+
+        
         // ---------- RESERVAS POR PERÍODO ----------
         function desenharTabela(reservas) {
             const thead = document.querySelector("#tabela thead");
@@ -159,6 +206,12 @@
             });
         }
 
+
+
+        
+        /**
+         * Valida o intervalo de datas e pesquisa na API as reservas compreendidas nesse período.
+         */
         document.getElementById("form-periodo").addEventListener("submit", async (ev) => {
             ev.preventDefault();
             mostrar("");
@@ -180,6 +233,18 @@
                 mostrar(e.message, true);
             }
         });
+
+
+
+
+
+
+
+        
+
+         /**
+         * Obtém da API o ranking dos espaços mais utilizados e preenche a respetiva tabela.
+         */
 
         // ---------- RANKING DOS ESPAÇOS MAIS UTILIZADOS ----------
         async function carregarRanking() {
@@ -209,6 +274,18 @@
                 mostrar(e.message, true);
             }
         }
+
+
+
+
+
+
+
+        
+
+         /**
+         * Calcula e apresenta a taxa de ocupação de cada espaço para o período selecionado.
+         */
 
         // ---------- TAXA DE OCUPAÇÃO ----------
         document.getElementById("form-taxa").addEventListener("submit", async (ev) => {
