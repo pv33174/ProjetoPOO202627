@@ -1,9 +1,19 @@
+/// <summary>
+/// Define as rotas HTTP para consultar e gerir equipamentos.
+/// </summary>
 public static class EquipamentosRotas
 {
+    /// <summary>
+    /// Regista na aplicação as rotas de equipamentos.
+    /// </summary>
+    /// <param name="app">Aplicação web onde as rotas são registadas.</param>
+    /// <param name="sistema">Sistema que guarda os equipamentos e os espaços.</param>
     public static void MapEquipamentos(this WebApplication app, Sistema sistema)
     {
         // LISTAR + PESQUISAR (filtros opcionais, "contém", sem maiúsculas)
         // Exemplos: /equipamentos   /equipamentos?tipo=bol   /equipamentos?nome=raq
+        // GET /equipamentos?tipo=...&nome=...
+        // Devolve a lista de equipamentos que correspondem aos filtros.
         app.MapGet("/equipamentos", (string? tipo, string? nome) =>
         {
             List<Equipamento> resultado = new List<Equipamento>();
@@ -34,6 +44,8 @@ public static class EquipamentosRotas
         });
 
         // OBTER POR ID
+        // GET /equipamentos/{id}
+        // Devolve o equipamento. Lança EquipamentoInexistenteException se não existir.
         app.MapGet("/equipamentos/{id:int}", (int id) =>
         {
             Equipamento encontrado = ProcurarPorId(sistema, id);
@@ -45,6 +57,11 @@ public static class EquipamentosRotas
         });
 
         // ADICIONAR
+        // POST /equipamentos (só administradores)
+        // Recebe: Nome, Tipo, Quantidade, Estado, IdEspaco.
+        // Devolve: o equipamento criado.
+        // Erros: 400 (dados inválidos), 403 (sem permissão), 409 (nome e tipo repetidos).
+        // Lança EspacoInexistenteException se o espaço indicado não existir.
         app.MapPost("/equipamentos", (NovoEquipamento d) =>
         {
             if (!sistema.ValidarAdministrador())
@@ -94,6 +111,11 @@ public static class EquipamentosRotas
         });
 
         // EDITAR (campos em falta = mantém o valor antigo)
+        // PUT /equipamentos/{id} (só administradores)
+        // Recebe: Nome, Tipo, Quantidade, Estado, IdEspaco (todos opcionais).
+        // Devolve: o equipamento atualizado.
+        // Erros: 400 (dados inválidos), 403 (sem permissão), 409 (nome e tipo repetidos).
+        // Lança EquipamentoInexistenteException ou EspacoInexistenteException.
         app.MapPut("/equipamentos/{id:int}", (int id, EditarEquipamentoPedido d) =>
         {
             if (!sistema.ValidarAdministrador())
@@ -167,6 +189,10 @@ public static class EquipamentosRotas
         });
 
         // REMOVER
+        // DELETE /equipamentos/{id} (só administradores)
+        // Remove o equipamento e retira-o de todos os espaços.
+        // Devolve sucesso = true. 403 se não for administrador.
+        // Lança EquipamentoInexistenteException se não existir.
         app.MapDelete("/equipamentos/{id:int}", (int id) =>
         {
             if (!sistema.ValidarAdministrador())
@@ -187,6 +213,12 @@ public static class EquipamentosRotas
     }
 
     // NOVO: procura um espaço pelo id (devolve null se não existir)
+    /// <summary>
+    /// Procura um espaço desportivo pelo Id.
+    /// </summary>
+    /// <param name="sistema">Sistema que guarda os equipamentos e os espaços.</param>
+    /// <param name="idEspaco">Id do espaço a procurar.</param>
+    /// <returns>O espaço encontrado, ou null se não existir.</returns>
     private static EspacoDesportivo ProcurarEspaco(Sistema sistema, int idEspaco)
     {
         foreach (EspacoDesportivo es in sistema.Espacos)
@@ -201,6 +233,13 @@ public static class EquipamentosRotas
 
     // NOVO: põe o equipamento num espaço. idEspaco = 0 tira-o de todos os espaços.
     // Um equipamento fica no máximo num espaço.
+    /// <summary>
+    /// Coloca um equipamento num espaço e guarda os dados.
+    /// Um equipamento fica, no máximo, num espaço.
+    /// </summary>
+    /// <param name="sistema">Sistema que guarda os equipamentos e os espaços.</param>
+    /// <param name="equipamento">Equipamento a mover.</param>
+    /// <param name="idEspaco">Id do espaço de destino (0 retira-o de todos os espaços).</param>
     private static void LigarAoEspaco(Sistema sistema, Equipamento equipamento, int idEspaco)
     {
         foreach (EspacoDesportivo es in sistema.Espacos)
@@ -222,6 +261,12 @@ public static class EquipamentosRotas
     }
 
     // Procura um equipamento pelo id (devolve null se não existir)
+    /// <summary>
+    /// Procura um equipamento pelo Id.
+    /// </summary>
+    /// <param name="sistema">Sistema que guarda os equipamentos e os espaços.</param>
+    /// <param name="id">Id do equipamento a procurar.</param>
+    /// <returns>O equipamento encontrado, ou null se não existir.</returns>
     private static Equipamento ProcurarPorId(Sistema sistema, int id)
     {
         foreach (Equipamento e in sistema.Equipamentos)
@@ -236,20 +281,64 @@ public static class EquipamentosRotas
 }
 
 // Classes que recebem o JSON enviado pela página
+/// <summary>
+/// Dados enviados para adicionar um equipamento.
+/// </summary>
 public class NovoEquipamento
 {
+    /// <summary>
+    /// Nome do equipamento.
+    /// </summary>
     public string Nome { get; set; } = "";
+
+    /// <summary>
+    /// Tipo do equipamento.
+    /// </summary>
     public string Tipo { get; set; } = "";
+
+    /// <summary>
+    /// Quantidade (superior a zero).
+    /// </summary>
     public int Quantidade { get; set; }
+
+    /// <summary>
+    /// "Disponivel" (por omissão) ou "Indisponivel".
+    /// </summary>
     public string Estado { get; set; } = "Disponivel";   // NOVO
+
+    /// <summary>
+    /// Id do espaço (0 = sem espaço).
+    /// </summary>
     public int IdEspaco { get; set; } = 0;                // NOVO: 0 = sem espaço
 }
 
+/// <summary>
+/// Dados enviados para editar um equipamento. Campos em falta mantêm o valor atual.
+/// </summary>
 public class EditarEquipamentoPedido
 {
+    // <summary>
+    /// Novo nome (vazio = mantém).
+    /// </summary>
     public string Nome { get; set; } = "";
+
+    /// <summary>
+    /// Novo tipo (vazio = mantém).
+    /// </summary>
     public string Tipo { get; set; } = "";
+
+    /// <summary>
+    /// Nova quantidade (null = mantém).
+    /// </summary>
     public int? Quantidade { get; set; }   // se não vier, mantém a quantidade
+
+    /// <summary>
+    /// Novo estado (vazio = mantém).
+    /// </summary>
     public string Estado { get; set; } = "";   // NOVO: se não vier, mantém o estado
+
+    /// <summary>
+    /// Novo espaço (null = mantém; 0 = retira do espaço).
+    /// </summary>
     public int? IdEspaco { get; set; }         // NOVO: se não vier, mantém o espaço (0 = tirar do espaço)
 }
