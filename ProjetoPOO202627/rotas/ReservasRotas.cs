@@ -1,5 +1,21 @@
+
+
+
+/// <summary>
+/// Define as rotas da API relacionadas com a gestão de reservas de espaços desportivos.
+/// </summary>
+
 public static class ReservasRotas
 {
+
+
+    /// <summary>
+    /// Converte um objeto <see cref="Reserva"/> para um objeto anónimo simples (sem palavra-passe) adequado para resposta em JSON.
+    /// </summary>
+    /// 
+    /// <param name="r">A reserva a converter.</param>
+    /// <returns>Um objeto anónimo com os principais dados da reserva.</returns>
+
     // Converte a reserva para um objeto simples (sem palavra-passe)
     public static object ReservaParaJson(Reserva r)
     {
@@ -16,6 +32,15 @@ public static class ReservasRotas
         };
     }
 
+
+    /// <summary>
+    /// Converte uma lista de reservas numa lista de objetos simples para resposta em JSON.
+    /// </summary>
+    /// 
+    /// <param name="reservas">Lista de reservas a converter.</param>
+    /// 
+    /// <returns>Uma lista de objetos anónimos representando as reservas.</returns>
+
     // Converte uma lista de reservas numa lista de objetos simples
     private static List<object> ListaReservasParaJson(List<Reserva> reservas)
     {
@@ -26,6 +51,18 @@ public static class ReservasRotas
         }
         return resultado;
     }
+
+
+    /// <summary>
+    /// Tenta ler e converter o dia e as horas de um pedido de reserva.
+    /// </summary>
+    /// 
+    /// <param name="d">Objeto com os dados da nova reserva enviados pelo cliente.</param>
+    /// <param name="dia">Data da reserva convertida, caso seja válida.</param>
+    /// <param name="inicio">Hora de início convertida, caso seja válida.</param>
+    /// <param name="fim">Hora de fim convertida, caso seja válida.</param>
+    /// 
+    /// <returns><c>true</c> se todos os valores forem válidos e convertidos com sucesso; caso contrário, <c>false</c>.</returns>
 
     // Lê o dia e as horas enviados pela página (devolve false se algo vier inválido)
     private static bool TentarLerPedido(NovaReserva d, out DateTime dia, out TimeSpan inicio, out TimeSpan fim)
@@ -55,7 +92,15 @@ public static class ReservasRotas
         return true;
     }
 
-    // Converte um texto "HH:mm" (ou "HH:mm:ss") numa hora
+
+    /// <summary>
+    /// Converte uma string de hora no formato "HH:mm" (ou "HH:mm:ss") para um <see cref="TimeSpan"/>.
+    /// </summary>
+    /// 
+    /// <param name="hora">Texto que representa a hora.</param>
+    /// 
+    /// <returns>O valor correspondente em <see cref="TimeSpan"/>.</returns>
+
     private static TimeSpan ConverterHora(string hora)
     {
         string[] partes = hora.Split(':');
@@ -71,6 +116,13 @@ public static class ReservasRotas
 
         return new TimeSpan(horas, minutos, 0);
     }
+
+    /// <summary>
+    /// Mapeia todos os endpoints HTTP para operações sobre reservas (listar, consultar, criar, confirmar, cancelar e alterar).
+    /// </summary>
+    /// 
+    /// <param name="app">Aplicação web onde as rotas serão registadas.</param>
+    /// <param name="sistema">Instância do sistema que contém os dados e a lógica de negócio.</param>
 
     public static void MapReservas(this WebApplication app, Sistema sistema)
     {
@@ -213,11 +265,22 @@ public static class ReservasRotas
     }
 }
 
+/// <summary>
+/// Representa os dados recebidos em JSON para criar ou alterar uma reserva.
+/// </summary>
+
 // Classe que recebe o JSON enviado pela página
 public class NovaReserva
 {
+    /// <summary> Identificador do espaço desportivo a reservar. </summary>
     public int IdEspaco { get; set; }
+
+    /// <summary> Data pretendida para a reserva. </summary>
     public string Dia { get; set; } = "";
+
+    /// <summary> Hora de início da reserva (formato HH:mm).</summary>
     public string HoraInicio { get; set; } = "";
+
+    /// <summary> Hora de fim da reserva (formato HH:mm). </summary>
     public string HoraFim { get; set; } = "";
 }
