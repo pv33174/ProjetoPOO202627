@@ -1,4 +1,9 @@
 <!DOCTYPE html>
+<!--
+    Página de gestão de equipamentos.
+    Permite pesquisar, adicionar, editar e remover equipamentos através da API
+    (/equipamentos e /espacos).
+-->
 <html lang="pt">
 <head>
     <meta charset="utf-8" />
@@ -6,6 +11,7 @@
     <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
+    <!-- Menu de navegação (preenchido por js/menu.js) -->
     <div id="menu"></div>
     <h1>Equipamentos</h1>
 
@@ -33,8 +39,10 @@
         <button type="button" id="btn-cancelar" style="display:none">Cancelar edição</button>
     </form>
 
+    <!-- Mensagens de sucesso (verde) e de erro (vermelho) -->
     <p id="mensagem"></p>
 
+    <!-- LISTA: o corpo da tabela é preenchido pela função carregar() -->
     <table id="tabela">
         <thead>
             <tr>
@@ -45,6 +53,7 @@
         <tbody></tbody>
     </table>
 
+    <!-- api.js fornece a função api(); menu.js constrói o menu -->
     <script src="js/api.js"></script>
     <script src="js/menu.js"></script>
     <script>
@@ -52,20 +61,32 @@
         let listaEquipamentos = []; // guarda os equipamentos que estão na tabela
         let listaEspacos = [];      // guarda os espaços (cada um com os seus equipamentos)
 
+        /**
+         * Mostra uma mensagem na página.
+         * @param {string} texto - Mensagem a apresentar.
+         * @param {boolean} [erro=false] - Se for true, aparece a vermelho.
+         */
         function mostrar(texto, erro = false) {
             const p = document.getElementById("mensagem");
             p.innerText = texto;
             p.style.color = erro ? "red" : "green";
         }
 
-        // Mostra o texto como texto, mesmo que tenha sinais como < ou >
+        /**
+         * Converte os caracteres especiais de HTML, para evitar injeção de código.
+         * @param {string} texto - Texto a converter.
+         * @returns {string} Texto seguro para inserir com innerHTML.
+         */
         function escapar(texto) {
             const div = document.createElement("div");
             div.innerText = texto;
             return div.innerHTML;
         }
 
-        // Enche a lista de escolha do formulário com os espaços
+        /**
+         * Preenche a lista de espaços do formulário, mantendo a opção escolhida.
+         * @param {Array<Object>} espacos - Espaços devolvidos por /espacos.
+         */
         function preencherEspacos(espacos) {
             const select = document.getElementById("espaco");
             const atual = select.value || "0";
@@ -77,6 +98,11 @@
         // ---------- LIGAÇÃO AOS ESPAÇOS ----------
         // /espacos devolve, para cada espaço, a lista dos seus equipamentos.
         // Daí tiramos em que espaço(s) está cada equipamento.
+        /**
+         * Obtém os espaços e descobre onde está cada equipamento.
+         * Atualiza também listaEspacos e a lista de escolha do formulário.
+         * @returns {Promise<Object>} Mapa de id (ou nome) do equipamento para os nomes dos espaços.
+         */
         async function carregarLigacoes() {
             const mapa = {};
             try {
@@ -102,6 +128,10 @@
         // ---------- LISTAR / PESQUISAR ----------
         let ultimoPedido = 0; // número da pesquisa mais recente
 
+        /**
+         * Pede os equipamentos (com o filtro de tipo) e desenha a tabela.
+         * Ignora respostas de pesquisas antigas que cheguem atrasadas.
+         */
         async function carregar() {
             const pedido = ++ultimoPedido;
             try {
@@ -138,6 +168,10 @@
         }
 
         // ---------- REMOVER ----------
+        /**
+         * Remove um equipamento, depois de o utilizador confirmar.
+         * @param {number} id - Id do equipamento.
+         */
         async function remover(id) {
             if (!confirm("Remover o equipamento " + id + "?")) return;
             try {
@@ -151,6 +185,10 @@
         }
 
         // ---------- EDITAR ----------
+        /**
+         * Passa o formulário para o modo de edição, com os dados do equipamento.
+         * @param {number} id - Id do equipamento.
+         */
         function editar(id) {
             const q = listaEquipamentos.find(item => item.idEquipamento === id);
             idEmEdicao = id;
@@ -169,6 +207,9 @@
             window.scrollTo(0, 0);
         }
 
+        /**
+         * Limpa o formulário e volta ao modo de adicionar.
+         */
         function sairDaEdicao() {
             idEmEdicao = null;
             document.getElementById("form-equipamento").reset();
@@ -177,9 +218,11 @@
             document.getElementById("btn-cancelar").style.display = "none";
         }
 
+        // Botão "Cancelar edição"
         document.getElementById("btn-cancelar").addEventListener("click", sairDaEdicao);
 
         // ---------- ADICIONAR OU GUARDAR EDIÇÃO ----------
+        // Envia POST (novo) ou PUT (edição), conforme o valor de idEmEdicao
         document.getElementById("form-equipamento").addEventListener("submit", async (ev) => {
             ev.preventDefault();
             const dados = {
@@ -215,18 +258,21 @@
         });
 
         // ---------- PESQUISA ----------
+        // Botão "Pesquisar": volta a carregar a tabela com o filtro
         document.getElementById("form-pesquisa").addEventListener("submit", (ev) => {
             ev.preventDefault();
             mostrar("");
             carregar();
         });
 
+        // Botão "Limpar": apaga o filtro e mostra todos os equipamentos
         document.getElementById("limpar").addEventListener("click", () => {
             document.getElementById("form-pesquisa").reset();
             mostrar("");
             carregar();
         });
 
+        // Carregamento inicial da página
         carregar();
     </script>
 </body>
