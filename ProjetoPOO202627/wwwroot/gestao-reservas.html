@@ -1,4 +1,8 @@
 <!DOCTYPE html>
+<!--
+    Página de gestão de reservas.
+    Lista as reservas e permite confirmá-las ou cancelá-las através da API (/reservas).
+-->
 <html lang="pt">
 <head>
     <meta charset="utf-8" />
@@ -6,11 +10,14 @@
     <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
+     <!-- Menu de navegação (preenchido por js/menu.js) -->
     <div id="menu"></div>
     <h1>Gestão de Reservas</h1>
 
+    <!-- Mensagens de sucesso (verde) e de erro (vermelho) -->
     <p id="mensagem"></p>
 
+    <!-- Lista de reservas: o corpo é preenchido pela função carregar() -->
     <table id="tabela">
         <thead>
             <tr>
@@ -22,9 +29,15 @@
         <tbody></tbody>
     </table>
 
+    <!-- api.js fornece a função api(); menu.js constrói o menu -->
     <script src="js/api.js"></script>
     <script src="js/menu.js"></script>
     <script>
+        /**
+         * Mostra uma mensagem na página.
+         * @param {string} texto - Mensagem a apresentar.
+         * @param {boolean} [erro=false] - Se for true, aparece a vermelho.
+         */
         function mostrar(texto, erro = false) {
             const p = document.getElementById("mensagem");
             p.innerText = texto;
@@ -32,6 +45,9 @@
         }
 
         // ---------- LISTAR ----------
+        /**
+         * Pede as reservas à API e desenha a tabela.
+         */
         async function carregar() {
             try {
                 const reservas = await api("/reservas");
@@ -59,6 +75,10 @@
         }
 
         // ---------- CONFIRMAR ----------
+        /**
+         * Confirma uma reserva e atualiza a tabela.
+         * @param {number} id - Id da reserva.
+         */
         async function confirmar(id) {
             try {
                 await api("/reservas/" + id + "/confirmar", "PUT");
@@ -70,6 +90,10 @@
         }
 
         // ---------- CANCELAR ----------
+        /**
+         * Cancela uma reserva, depois de o utilizador confirmar, e atualiza a tabela.
+         * @param {number} id - Id da reserva.
+         */
         async function cancelar(id) {
             if (!confirm("Cancelar a reserva " + id + "?")) return;
             try {
@@ -81,6 +105,7 @@
             }
         }
 
+        // Carregamento inicial da página
         carregar();
     </script>
 </body>
