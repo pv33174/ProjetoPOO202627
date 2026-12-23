@@ -1,8 +1,20 @@
 using System.Globalization;
 
+
+
+/// <summary>
+/// Define as rotas da API reservadas ao administrador (utilizadores e estatísticas).
+/// </summary>
 public static class AdminRotas
 {
-    // Utilizador sem a palavra-passe
+     /// <summary>
+    /// Converte um utilizador num objeto para JSON, sem a palavra-passe.
+    /// </summary>
+    /// 
+    /// <param name="u">Utilizador a converter.</param>
+    /// 
+    /// <returns>Objeto com o id, nome de utilizador, email e tipo de utilizador.</returns>
+    /// 
     private static object UtilizadorParaJson(Utilizador u)
     {
         return new
@@ -15,9 +27,29 @@ public static class AdminRotas
     }
 
 
+     /// <summary>
+    /// Regista na aplicação as rotas de administração.
+    /// </summary>
+    /// 
+    /// <param name="app">Aplicação web onde as rotas são registadas.</param>
+    /// <param name="sistema">Sistema com os utilizadores, espaços e reservas.</param>
+
+
     public static void MapAdmin(this WebApplication app, Sistema sistema)
     {
         // ---------- UTILIZADORES (só admin) ----------
+
+
+
+        /// <summary>
+        /// Lista todos os utilizadores, com pesquisa opcional por email
+        /// (contém, sem distinguir maiúsculas).
+        /// Exemplos: /utilizadores   /utilizadores?email=ana
+        /// </summary>
+
+        /// <param name="email">Texto a pesquisar no email (opcional).</param>
+
+        /// <returns>Lista de utilizadores, ou erro 403 se não for administrador.</returns>
 
         // LISTAR TODOS + pesquisar por email (contém, sem distinguir maiúsculas)
         // Exemplos: /utilizadores   /utilizadores?email=ana
@@ -47,7 +79,16 @@ public static class AdminRotas
             return Results.Json(resultado);
         });
 
-        // OBTER UTILIZADOR POR ID
+
+        /// <summary>
+        /// Obtém um utilizador pelo seu id.
+        /// </summary>
+        /// 
+        /// <param name="id">Id do utilizador.</param>
+        /// 
+        /// <returns>O utilizador, erro 403 se não for administrador
+        /// ou erro 404 se o utilizador não existir.</returns>
+
         app.MapGet("/utilizadores/{id:int}", (int id) =>
         {
             if (!sistema.ValidarAdministrador())
@@ -74,7 +115,12 @@ public static class AdminRotas
 
 
 
-
+        /// <summary> Remove um utilizador./// </summary>
+        /// 
+        /// <param name="id">Id do utilizador a remover.</param>
+        /// 
+        /// <returns>Mensagem de sucesso, erro 403 se não for administrador
+        /// ou erro 400 se o sistema não permitir a remoção.</returns>
 
 
 
@@ -97,9 +143,25 @@ public static class AdminRotas
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
         // ---------- ESTATÍSTICAS (só admin) ----------
 
-        // TOTAL DE RESERVAS
+        /// <summary> Obtém o número total de reservas </summary>
+        /// 
+        /// <returns>O total de reservas, ou erro 403 se não for administrador.</returns>
+
         app.MapGet("/estatisticas/reservas/total", () =>
         {
             if (!sistema.ValidarAdministrador())
@@ -109,7 +171,16 @@ public static class AdminRotas
             return Results.Json(new { total = relatorio.ObterTotalReservas() });
         });
 
-        // RESERVAS POR ESPAÇO
+        /// <summary> Obtém o número de reservas de um espaço. </summary>
+        /// 
+        /// <param name="idEspaco">Id do espaço desportivo.</param>
+        /// 
+        /// <returns>Id, nome e total de reservas do espaço,
+        /// ou erro 403 se não for administrador.</returns>
+        /// 
+        /// <exception cref="EspacoInexistenteException">O espaço não existe.</exception>
+        /// 
+        /// 
         app.MapGet("/estatisticas/reservas/por-espaco/{idEspaco:int}", (int idEspaco) =>
         {
             if (!sistema.ValidarAdministrador())
@@ -138,8 +209,19 @@ public static class AdminRotas
             });
         });
 
-        // RESERVAS ENTRE DUAS DATAS
-        // Exemplo: /estatisticas/reservas/periodo?inicio=2027-01-01&fim=2027-01-31
+
+
+
+        /// <summary> Obtém as reservas entre duas datas.
+        /// Exemplo: /estatisticas/reservas/periodo?inicio=2027-01-01&fim=2027-01-31
+        /// </summary>
+        /// 
+        /// <param name="inicio">Data de início (aaaa-mm-dd).</param>
+        /// <param name="fim">Data de fim (aaaa-mm-dd).</param>
+        /// 
+        /// <returns>Lista de reservas do período, erro 403 se não for administrador
+        /// ou erro 400 se uma data tiver um formato inválido.</returns>
+ 
         app.MapGet("/estatisticas/reservas/periodo", (string inicio, string fim) =>
         {
             if (!sistema.ValidarAdministrador())
@@ -170,7 +252,18 @@ public static class AdminRotas
             return Results.Json(resultado);
         });
 
-        // TAXA DE OCUPAÇÃO
+        /// <summary>
+        /// Obtém a taxa de ocupação dos espaços num período.
+        /// </summary>
+        /// 
+        /// <param name="inicio">Data de início do período.</param>
+        /// <param name="fim">Data de fim do período.</param>
+        /// 
+        /// <returns>As taxas de ocupação, erro 403 se não for administrador
+        /// ou erro 400 se os dados forem inválidos.</returns>
+
+
+
         app.MapGet("/estatisticas/taxa-ocupacao", (DateTime inicio, DateTime fim) =>
         {
             if (!sistema.ValidarAdministrador())
@@ -187,7 +280,13 @@ public static class AdminRotas
             }
         });
 
-        // ESPAÇOS MAIS UTILIZADOS (ranking)
+        /// <summary>
+        /// Obtém o ranking dos espaços mais utilizados.
+        /// </summary>
+        /// 
+        /// <returns>O ranking dos espaços, ou erro 403 se não for administrador.</returns>
+        
+         
         app.MapGet("/estatisticas/espacos-mais-utilizados", () =>
         {
             if (!sistema.ValidarAdministrador())
