@@ -6,24 +6,58 @@ using System.Text.Json;
  
  
  
- 
+ /// <summary>
+/// Classe central do sistema de reservas desportivas: guarda os dados em memória,
+/// gere a autenticação e as operações sobre as reservas.
+/// </summary>
 public class Sistema
 {
  //Atributos
+
+    /// <summary>
+    /// Lista dos utilizadores registados no sistema.
+    /// </summary>
     public List<Utilizador> Utilizadores { get; set; } = new List<Utilizador>();
+
+    /// <summary>
+    /// Lista dos espaços desportivos.
+    /// </summary>
     public List<EspacoDesportivo> Espacos { get; set; } = new List<EspacoDesportivo>();
+
+    /// <summary>
+    /// Lista dos equipamentos.
+    /// </summary>
     public List<Equipamento> Equipamentos { get; set; } = new List<Equipamento>();
+
+    /// <summary>
+    /// Lista de todas as reservas.
+    /// </summary>
     public List<Reserva> Reservas { get; set; } = new List<Reserva>();
-    // Utilizador com sessão iniciada (null = ninguém autenticado)
+
+
+    /// <summary>
+    /// Utilizador com sessão iniciada (null se ninguém estiver autenticado).
+    /// </summary>
     public Utilizador UtilizadorAutenticado { get; set; } = null;
- 
-    // Persistência: pasta onde ficam os ficheiros JSON (definida no construtor)
+
+
+    /// <summary>
+    /// Persistência :Pasta onde ficam os ficheiros JSON.(definida no construtor)
+    /// </summary>
     private readonly string _pastaDados;
+
+    /// <summary>
+    /// Opções de serialização JSON (escrita indentada).
+    /// </summary>
     private static readonly JsonSerializerOptions _opcoes = new JsonSerializerOptions { WriteIndented = true };
  
     
  
- 
+    /// <summary>
+    /// Cria o sistema, indicando a pasta dos ficheiros de dados.
+    /// </summary>
+    /// 
+    /// <param name="pastaDados">Pasta dos ficheiros JSON. Por omissão é "Database".</param>
  
     // Construtor: recebe a pasta onde ficam os ficheiros de dados (pasta Dados/)
     public Sistema(string pastaDados = "Database")
@@ -43,18 +77,35 @@ public class Sistema
  
  
     // --------------------------------------------------- Autenticação ------------------------------------------------
-    // Devolve true se existir um utilizador autenticado
+    
+    /// <summary>
+    /// Verifica se existe um utilizador autenticado.
+    /// </summary>
+    /// 
+    /// <returns>True se houver sessão iniciada; caso contrário, false.</returns>
     public bool EstaAutenticado()
     {
         return UtilizadorAutenticado != null;
     }
- 
+
+
+    /// <summary>
+    /// Termina a sessão do utilizador autenticado.
+    /// </summary>
     public void TerminarSessao()
     {
         UtilizadorAutenticado = null;
     }
- 
-    // Inicia sessão com email e palavra-passe. Lança LoginInvalidoException se falhar.
+
+    /// <summary>
+    /// Inicia sessão com email e palavra-passe. O email não distingue maiúsculas de minúsculas.
+    /// Lança LoginInvalidoException se falhar.
+    /// </summary>
+    /// 
+    /// <param name="email">Email do utilizador.</param>
+    /// <param name="palavraPasse">Palavra-passe do utilizador.</param>
+    /// <exception cref="LoginInvalidoException">Campos vazios ou credenciais incorretas.</exception>
+
     public void IniciarSessao(string email, string palavraPasse)
     {
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(palavraPasse))
@@ -71,8 +122,17 @@ public class Sistema
 
         throw new LoginInvalidoException("Email ou palavra-passe incorretos.");
     }
+
+    /// <summary>
+    /// Verifica se o utilizador autenticado é administrador.
+    /// Lança NaoAutenticadoException se não houver sessão e AcessoNegadoException se não for administrador.
+    /// </summary>
+    /// 
+    /// <returns>True se for administrador (caso contrário é lançada uma exceção).</returns>
+    /// 
+    /// <exception cref="NaoAutenticadoException">Não há sessão iniciada.</exception>
+    /// <exception cref="AcessoNegadoException">O utilizador autenticado é um cliente.</exception>
  
-    // Lança NaoAutenticadoException se não houver sessão e AcessoNegadoException se não for administrador.
     public bool ValidarAdministrador()
     {
         Utilizador autenticado = UtilizadorAutenticado;
@@ -100,6 +160,25 @@ public class Sistema
  
  
     // -------------- Reservas ------------------------------------------------
+
+     /// <summary>
+    /// Cria uma reserva no estado "Pendente" e guarda os dados.
+    /// </summary>
+    /// 
+    /// <param name="cliente">Cliente que faz a reserva.</param>
+    /// <param name="espaco">Espaço desportivo a reservar.</param>
+    /// <param name="dia">Dia da reserva.</param>
+    /// <param name="horaInicio">Hora de início.</param>
+    /// <param name="horaFim">Hora de fim, posterior à hora de início.</param>
+    /// <returns>A reserva criada.</returns>
+    /// 
+    /// <exception cref="NaoAutenticadoException">O cliente é null.</exception>
+    /// <exception cref="EspacoDesportivoException">O espaço é null ou não está disponível.</exception>
+    /// <exception cref="EspacoInexistenteException">O espaço não existe no sistema.</exception>
+    /// <exception cref="ReservaException">Horário inválido ou no passado.</exception>
+    /// <exception cref="ConflitoHorarioException">O espaço já está reservado nesse horário.</exception>
+    /// 
+    /// 
     public Reserva CriarReserva(Cliente cliente, EspacoDesportivo espaco, DateTime dia,
                                 TimeSpan horaInicio, TimeSpan horaFim)
     {
@@ -171,6 +250,15 @@ public class Sistema
     }
  
  
+
+    /// <summary>
+    /// Obtém todas as reservas de um cliente.
+    /// </summary>
+    /// 
+    /// <param name="cliente">Cliente cujas reservas se pretendem.</param>
+    /// 
+    /// <returns>Lista das reservas do cliente (vazia se não tiver nenhuma).</returns>
+    /// 
     public List<Reserva> ObterReservasDoUtilizador(Cliente cliente)
     {
         List<Reserva> reservasDoUtilizador = new List<Reserva>();
@@ -185,8 +273,17 @@ public class Sistema
  
         return reservasDoUtilizador;
     }
+
  
-    // Procura uma reserva pelo id, mas só se pertencer ao cliente indicado
+    /// <summary>
+    /// Procura uma reserva pelo id, apenas entre as reservas do cliente indicado.
+    /// </summary>
+    /// 
+    /// <param name="cliente">Cliente dono da reserva.</param>
+    /// <param name="idReserva">Id da reserva.</param>
+    /// 
+    /// <returns>A reserva encontrada, ou null se não existir.</returns>
+    /// 
     public Reserva ProcurarReservaDoCliente(Cliente cliente, int idReserva)
     {
         List<Reserva> reservasDoUtilizador = ObterReservasDoUtilizador(cliente);
@@ -200,7 +297,19 @@ public class Sistema
         }
         return null;
     }
- 
+
+    /// <summary>
+    /// Cancela uma reserva "Pendente" ou "Confirmada" do cliente e guarda os dados.
+    /// </summary>
+    /// 
+    /// <param name="cliente">Cliente dono da reserva.</param>
+    /// <param name="idReserva">Id da reserva a cancelar.</param>
+    /// 
+    /// <returns>True se a reserva for cancelada.</returns>
+    /// 
+    /// <exception cref="ReservaNaoEncontradaException">O cliente não tem uma reserva com esse id.</    exception>
+    /// <exception cref="ReservaException">O estado da reserva não permite cancelar.</exception>
+    /// 
     public bool CancelarReserva(Cliente cliente, int idReserva)
     {
         Reserva reserva = ProcurarReservaDoCliente(cliente, idReserva);
@@ -226,16 +335,36 @@ public class Sistema
         GuardarDados();
         return true;
     }
+
+
+    /// <summary>
+    /// Altera o dia e o horário de uma reserva "Pendente" ou "Confirmada".
+    /// Altera a reserva. Lança uma exceção se não for possível (devolve sempre null).
+    /// Uma reserva "Confirmada" volta a "Pendente".
+    /// </summary>
+    /// 
+    /// <param name="idReserva">Id da reserva a alterar.</param>
+    /// <param name="utilizador">Utilizador que pede a alteração (o dono ou um administrador).</param>
+    /// <param name="novoDia">Novo dia.</param>
+    /// <param name="novaHoraInicio">Nova hora de início.</param>
+    /// <param name="novaHoraFim">Nova hora de fim.</param>
+    /// 
+    /// <returns>Devolve sempre null; os erros são indicados por exceções.</returns>
+    /// 
+    /// <exception cref="NaoAutenticadoException">O utilizador é null.</exception>
+    /// <exception cref="ReservaNaoEncontradaException">A reserva não existe.</exception>
+    /// <exception cref="ReservaException">Reserva de outro cliente, estado inválido ou horário inválido.</exception>
+    /// <exception cref="ConflitoHorarioException">O espaço já está reservado nesse horário.</exception>
  
-    // Altera a reserva. Lança uma exceção se não for possível (devolve sempre null).
+    
     public string AlterarReserva(int idReserva, Utilizador utilizador, DateTime novoDia,
                                  TimeSpan novaHoraInicio, TimeSpan novaHoraFim)
     {
-        // 4.2: utilizador autenticado
+        // utilizador autenticado
         if (utilizador == null)
             throw new NaoAutenticadoException("Tem de iniciar sessão.");
  
-        // 4.2: a reserva existe
+        //a reserva existe
         Reserva reserva = null;
         foreach (Reserva r in Reservas)
         {
@@ -248,22 +377,22 @@ public class Sistema
         if (reserva == null)
             throw new ReservaNaoEncontradaException("Reserva não encontrada.");
  
-        // 4.2: pertence ao utilizador (ou é admin)
+        //pertence ao utilizador (ou é admin)
         if (utilizador is Cliente && reserva.Cliente.Id != utilizador.Id)
             throw new ReservaException("Só pode alterar as suas reservas.");
  
-        // 4.2: só Pendente ou Confirmada
+        // só Pendente ou Confirmada
         if (reserva.Estado != "Pendente" && reserva.Estado != "Confirmada")
             throw new ReservaException("Esta reserva já não pode ser alterada (estado: " + reserva.Estado + ").");
  
-        // 4.3: fim depois do início e não no passado
+        // fim depois do início e não no passado
         if (novaHoraFim <= novaHoraInicio)
             throw new ReservaException("A hora de fim tem de ser posterior à hora de início.");
  
         if (novoDia.Date.Add(novaHoraInicio) < DateTime.Now)
             throw new ReservaException("Não é possível reservar no passado.");
  
-        // 4.4: sobreposição, ignorando a própria reserva, as canceladas e as expiradas
+        // sobreposição, ignorando a própria reserva, as canceladas e as expiradas
         foreach (Reserva outra in Reservas)
         {
             if (outra.Id == reserva.Id) continue;
@@ -279,15 +408,31 @@ public class Sistema
         reserva.HoraInicio = novaHoraInicio;
         reserva.HoraFim = novaHoraFim;
  
-        // 4.5: uma reserva Confirmada que foi alterada volta a Pendente (sugestão)
+        // uma reserva Confirmada que foi alterada volta a Pendente (sugestão)
         if (reserva.Estado == "Confirmada")
             reserva.Estado = "Pendente";
  
-        GuardarDados();   // 4.6
+        GuardarDados();   
         return null;
     }
+
+
+     /// <summary>
+    /// Permite ao administrador confirmar ou cancelar uma reserva.
+    /// Atualizar Estado Reserva
+    /// </summary>
+    /// 
+    /// <param name="idReserva">Id da reserva.</param>
+    /// <param name="novoEstado">Novo estado: "Confirmada" ou "Cancelada".</param>
+    /// 
+    /// <returns>True se o estado for atualizado.</returns>
+    /// 
+    /// <exception cref="NaoAutenticadoException">Não há sessão iniciada.</exception>
+    /// <exception cref="AcessoNegadoException">O utilizador não é administrador.</exception>
+    /// <exception cref="ReservaNaoEncontradaException">A reserva não existe.</exception>
+    /// <exception cref="ReservaException">Estado inválido ou alteração não permitida.</exception>
+    /// <exception cref="ConflitoHorarioException">Ao reconfirmar, o horário já está ocupado.</exception>
  
-    // Atualizar Estado Reserva
     public bool AtualizarEstadoReserva(int idReserva, string novoEstado)
     {
         // Só o administrador pode atualizar o estado da reserva
@@ -339,6 +484,10 @@ public class Sistema
         return true;
     }
 
+    /// <summary>
+    /// Atualiza as reservas já terminadas: "Confirmada" passa a "Concluída"
+    /// e "Pendente" passa a "Expirada". Guarda os dados se houver alterações.
+    /// </summary>
     public void AtualizarEstadosReservas()
     {
         bool mudou = false;
@@ -351,8 +500,14 @@ public class Sistema
         if (mudou) GuardarDados();
     }
 
+    /// <summary>
+    /// Atualiza os estados e mostra todas as reservas na consola (só administrador).
+    ///  Listar Reservas
+    /// </summary>
+    /// 
+    /// <exception cref="NaoAutenticadoException">Não há sessão iniciada.</exception>
+    /// <exception cref="AcessoNegadoException">O utilizador não é administrador.</exception>
 
-    // Listar Reservas
     public void ListarReservas()
     {
         AtualizarEstadosReservas();
@@ -366,7 +521,11 @@ public class Sistema
         }
     }
  
-    // Mostrar Reserva
+    /// <summary>
+    /// Mostra na consola os dados de uma reserva.
+    /// </summary>
+    /// 
+    /// <param name="r">Reserva a mostrar.</param>
     public void MostrarReserva(Reserva r)
     {
         Console.WriteLine("Reserva nº " + r.Id);
@@ -379,7 +538,16 @@ public class Sistema
         Console.WriteLine("-----------------------------");
     }
  
-    // Obter Reserva Por Id
+    /// <summary>
+    /// Procura uma reserva pelo id (só administrador).
+    /// </summary>
+    /// 
+    /// <param name="idReserva">Id da reserva.</param>
+    /// 
+    /// <returns>A reserva encontrada, ou null se não existir.</returns>
+    /// 
+    /// <exception cref="NaoAutenticadoException">Não há sessão iniciada.</exception>
+    /// <exception cref="AcessoNegadoException">O utilizador não é administrador.</exception>
     public Reserva ObterReservaPorId(int idReserva)
     {
         //só o administrador pode obter reservas de um espaço
@@ -395,7 +563,16 @@ public class Sistema
         return null;
     }
  
-    // Obter Reservas Espaço
+    /// <summary>
+    /// Obtém as reservas de um espaço desportivo (só administrador).
+    /// </summary>
+    /// 
+    /// <param name="espaco">Espaço desportivo a consultar.</param>
+    /// 
+    /// <returns>Lista das reservas desse espaço (vazia se não houver).</returns>
+    /// 
+    /// <exception cref="NaoAutenticadoException">Não há sessão iniciada.</exception>
+    /// <exception cref="AcessoNegadoException">O utilizador não é administrador.</exception>
     public List<Reserva> ObterReservasEspaco(EspacoDesportivo espaco)
     {
         // Só o administrador pode obter reservas de um espaço
@@ -423,6 +600,21 @@ public class Sistema
     
  
     // --------------------------------------------------- Equipamentos ------------------------------------------------
+
+    /// <summary>
+    /// Adiciona um novo equipamento à lista geral e guarda os dados.
+    /// Apenas o administrador pode executar esta operação.
+    /// </summary>
+    /// 
+    /// <param name="nome">Nome do equipamento.</param>
+    /// <param name="tipo">Tipo do equipamento.</param>
+    /// <param name="quantidade">Quantidade do equipamento (superior a zero).</param>
+    /// 
+    /// <exception cref="EquipamentoException">
+    /// Lançada se o nome ou o tipo estiverem vazios, se a quantidade não for superior a zero
+    /// ou se já existir um equipamento com o mesmo nome e tipo.
+    /// </exception>
+    
     public void AdicionarEquipamento(string nome, string tipo, int quantidade)
     {
         // Só o administrador pode adicionar
@@ -472,6 +664,20 @@ public class Sistema
         GuardarDados();
         //Console.WriteLine(novoEquip.IdEquipamento + "," + novoEquip.NomeEquipamento + "," + novoEquip.TipoEquipamento + "," + novoEquip.QuantidadeDisponivel );
     }
+
+
+    /// <summary>
+    /// Remove um equipamento da lista geral e de todos os espaços desportivos
+    /// a que esteja associado, e guarda os dados.
+    /// Apenas o administrador pode executar esta operação.
+    /// </summary>
+    /// 
+    /// <param name="idEquipamento">Id do equipamento a remover.</param>
+    /// 
+    /// <exception cref="EquipamentoInexistenteException">
+    /// Lançada se não existir nenhum equipamento com o Id indicado.
+    /// </exception>
+
  
     public void RemoverEquipamento(int idEquipamento)
     {
@@ -507,6 +713,28 @@ public class Sistema
         Console.WriteLine("Equipamento \"" + encontrado.NomeEquipamento + "\" removido com sucesso!");
         GuardarDados();
     }
+
+
+
+
+    /// <summary>
+    /// Edita os dados de um equipamento existente e guarda as alterações.
+    /// Os campos de texto vazios mantêm o valor anterior.
+    /// Apenas o administrador pode executar esta operação.
+    /// </summary>
+    /// 
+    /// <param name="idEquipamento">Id do equipamento a editar.</param>
+    /// <param name="novoNome">Novo nome, ou vazio para manter o atual.</param>
+    /// <param name="novoTipo">Novo tipo, ou vazio para manter o atual.</param>
+    /// <param name="novaQuantidade">Nova quantidade (zero ou superior), ou -1 para manter a atual.</param>
+    /// 
+    /// <exception cref="EquipamentoInexistenteException">
+    /// Lançada se não existir nenhum equipamento com o Id indicado.
+    /// </exception>
+    /// <exception cref="EquipamentoException">
+    /// Lançada se a quantidade for negativa (diferente de -1) ou se já existir
+    /// outro equipamento com o mesmo nome e tipo.
+    /// </exception>
  
  
     public void EditarEquipamento(int idEquipamento, string novoNome, string novoTipo, int novaQuantidade)
@@ -574,6 +802,30 @@ public class Sistema
         Console.WriteLine("Equipamento editado com sucesso!");
         GuardarDados();
     }
+
+
+
+    /// <summary>
+    /// Associa um equipamento a um espaço desportivo e guarda os dados.
+    /// Apenas o administrador pode executar esta operação.
+    /// </summary>
+    /// 
+    /// <param name="idEspaco">Id do espaço desportivo.</param>
+    /// <param name="idEquipamento">Id do equipamento a associar.</param>
+    /// 
+    /// <returns>True se a associação for efetuada; em caso de erro é lançada uma exceção.</returns>
+    /// 
+    /// <exception cref="EspacoInexistenteException">
+    /// Lançada se o espaço não for encontrado.
+    /// </exception>
+    /// 
+    /// <exception cref="EquipamentoInexistenteException">
+    /// Lançada se o equipamento não for encontrado.
+    /// </exception>
+    /// 
+    /// <exception cref="EspacoDesportivoException">
+    /// Lançada se o equipamento já estiver associado ao espaço.
+    /// </exception>
  
     public bool AssociarEquipamentoAEspaco(int idEspaco, int idEquipamento)
     {
@@ -612,6 +864,26 @@ public class Sistema
         GuardarDados();
         return true;
     }
+
+
+    /// <summary>
+    /// Desassocia um equipamento de um espaço desportivo e guarda os dados.
+    /// O equipamento continua a existir na lista geral.
+    /// Apenas o administrador pode executar esta operação.
+    /// </summary>
+    /// 
+    /// <param name="idEspaco">Id do espaço desportivo.</param>
+    /// <param name="idEquipamento">Id do equipamento a desassociar.</param>
+    /// 
+    /// <returns>True se a desassociação for efetuada; em caso de erro é lançada uma exceção.</returns>
+    /// 
+    /// <exception cref="EspacoInexistenteException">
+    /// Lançada se o espaço não for encontrado.
+    /// </exception>
+    /// 
+    /// <exception cref="EquipamentoInexistenteException">
+    /// Lançada se o equipamento não estiver associado ao espaço.
+    /// </exception>
  
     public bool DesassociarEquipamentoDeEspaco(int idEspaco, int idEquipamento)
     {
@@ -661,6 +933,11 @@ public class Sistema
  
     
     // --------------------------------------------------- Gerir Utilizadores ------------------------------------------------
+
+    /// <summary>
+    /// Mostra na consola todos os utilizadores registados, sem a palavra-passe.
+    /// Apenas o administrador pode executar esta operação.
+    /// </summary>
     public void ListarUtilizadores()
     {
         // Só o administrador pode listar
@@ -685,6 +962,14 @@ public class Sistema
             Console.WriteLine("---------------------------------");
         }
     }
+
+
+    /// <summary>
+    /// Procura um utilizador pelo Id.
+    /// Apenas o administrador pode executar esta operação.
+    /// </summary>
+    /// <param name="id">Id do utilizador a procurar.</param>
+    /// <returns>O utilizador encontrado, ou null se não existir.</returns>
  
     public Utilizador ObterUtilizadorPorId(int id)
     {
@@ -701,6 +986,13 @@ public class Sistema
         }
         return null;
     }
+
+    /// <summary>
+    /// Procura um utilizador pelo email (distingue maiúsculas de minúsculas).
+    /// Apenas o administrador pode executar esta operação.
+    /// </summary>
+    /// <param name="email">Email do utilizador a procurar.</param>
+    /// <returns>O utilizador encontrado, ou null se não existir.</returns>
  
     public Utilizador ObterUtilizadorPorEmail(string email)
     {
@@ -720,7 +1012,25 @@ public class Sistema
  
  
  
-    // Remove um utilizador. Devolve null se correu bem, ou a mensagem de erro.
+    /// <summary>
+    /// Remove um utilizador, cancela as suas reservas futuras pendentes ou confirmadas
+    /// e guarda os dados. As reservas passadas e concluídas não são alteradas.
+    /// </summary>
+    /// 
+    /// <remarks>
+    /// As reservas guardam o nome e o email do cliente, por isso continuam a funcionar
+    /// depois de o cliente ser removido (ver CarregarDados).
+    /// </remarks>
+    /// 
+    /// <param name="id">Id do utilizador a remover.</param>
+    /// 
+    /// <returns>Null quando a remoção é bem-sucedida.</returns>
+    /// <exception cref="UtilizadorException">
+    /// Lançada se o utilizador não for encontrado, se tiver a sessão ativa
+    /// ou se for o último administrador.
+    /// </exception>
+    /// 
+    /// 
     public string RemoverUtilizador(int id)
     {
         // 1. Procurar o utilizador
@@ -784,7 +1094,18 @@ public class Sistema
  
  
     // -------------------- Espaços -------------------------------------------------------------
+
+
+    /// <summary>
+    /// Obtém um espaço desportivo pelo Id.
+    /// Apenas o administrador pode executar esta operação.
+    /// </summary>
+    /// 
+    /// <param name="idEspaco">Id do espaço a procurar.</param>
+    /// 
+    /// <returns>O espaço encontrado, ou null se não existir.</returns>
     // Obter Espaço Por Id
+
     public EspacoDesportivo ObterEspacoPorId(int idEspaco)
     {
         // Só o administrador pode obter espaços
@@ -800,7 +1121,15 @@ public class Sistema
         return null;
     }
  
- 
+    
+
+
+    /// <summary>
+    /// Mostra na consola a lista de todos os espaços registados.
+    /// Disponível para administradores e clientes.
+    /// </summary>
+    /// 
+    
     // admin, cliente: mostrar lista de espaços
     public void MostrarEspacos()
     {
@@ -817,8 +1146,13 @@ public class Sistema
             MostrarEspaco(e);
         }
     }
+
+
+    /// <summary>
+    /// Método auxiliar que mostra na consola os dados de um espaço.
+    /// </summary>
+    /// <param name="e">Espaço a mostrar.</param>
  
-    // Auxiliar: mostra um espaço
     public void MostrarEspaco(EspacoDesportivo e)
     {
         Console.WriteLine("Id: " + e.IdEspaco);
@@ -829,6 +1163,17 @@ public class Sistema
         Console.WriteLine("Estado: " + e.EstadoEspaco);
         Console.WriteLine("---------------------------------");
     }
+
+
+     /// <summary>
+    /// Pesquisa espaços com filtros e mostra os resultados na consola.
+    /// Um filtro vazio ou null é ignorado. Não distingue maiúsculas de minúsculas.
+    /// Disponível para administradores e clientes.
+    /// </summary>
+    /// 
+    /// <param name="tipo">Tipo de espaço (correspondência exata).</param>
+    /// <param name="localizacao">Localização, ou parte dela.</param>
+    /// <param name="estado">Estado do espaço (correspondência exata).</param>
  
     // admin, cliente: pesquisar com filtros
     // Qualquer filtro pode ficar vazio ("") ou null para ser ignorado.
@@ -873,8 +1218,14 @@ public class Sistema
             Console.WriteLine("Nenhum espaço encontrado com esses filtros.");
         }
     }
- 
-    // Procurar um espaço pelo Id (devolve null se não existir)
+
+
+    /// <summary>
+    /// Procura um espaço pelo Id, sem verificar permissões.(devolve null se não existir)
+    /// </summary>
+    /// <param name="id">Id do espaço a procurar.</param>
+    /// <returns>O espaço encontrado, ou null se não existir.</returns>
+
     public EspacoDesportivo ObterEspacoPorID(int id)
     {
         foreach (EspacoDesportivo e in Espacos)
@@ -886,6 +1237,27 @@ public class Sistema
         }
         return null;
     }
+
+
+
+
+    /// <summary>
+    /// Adiciona um novo espaço desportivo, com Id atribuído automaticamente, e guarda os dados.
+    /// Apenas o administrador pode executar esta operação.
+    /// </summary>
+    /// 
+    /// <param name="nome">Nome do espaço.</param>
+    /// <param name="tipo">Tipo do espaço.</param>
+    /// <param name="localizacao">Localização do espaço.</param>
+    /// <param name="capacidadeMax">Capacidade máxima (superior a zero).</param>
+    /// <param name="estado">"Disponivel" ou "Indisponivel".</param>
+    /// 
+    /// <returns>O espaço criado.</returns>
+    /// 
+    /// <exception cref="DadosInvalidosException">
+    /// Lançada se o nome, o tipo ou a localização estiverem vazios, se a capacidade
+    /// não for superior a zero ou se o estado for inválido.
+    /// </exception>
  
     // admin: adicionar espaço (o Id é atribuído automaticamente)
     public EspacoDesportivo AdicionarEspaco(string nome, string tipo, string localizacao,
@@ -922,8 +1294,25 @@ public class Sistema
         return novoEspaco;
     }
  
- 
-    // admin: remover espaço
+    /// <summary>
+    /// Remove um espaço desportivo e guarda os dados.
+    /// Um espaço com qualquer reserva não cancelada não pode ser removido.
+    /// Apenas o administrador pode executar esta operação.
+    /// </summary>
+    /// 
+    /// <param name="idEspaco">Id do espaço a remover.</param>
+    /// 
+    /// <returns>True se o espaço for removido; em caso de erro é lançada uma exceção.</returns>
+    /// 
+    /// <exception cref="EspacoInexistenteException">
+    /// Lançada se o espaço não for encontrado.
+    /// </exception>
+    /// 
+    /// <exception cref="EspacoDesportivoException">
+    /// Lançada se o espaço tiver reservas não canceladas.
+    /// </exception>
+  
+
     public bool RemoverEspaco(int idEspaco)
     {
         // Só o administrador pode remover espaços
@@ -952,8 +1341,28 @@ public class Sistema
         return true;
     }
  
-    // admin: editar espaço
-    // Para não alterar um campo: texto "" / null, ou número 0.
+    /// <summary>
+    /// Edita um espaço desportivo existente e guarda os dados.
+    /// Para não alterar um campo, usar texto vazio ou null, ou capacidade 0.
+    /// Apenas o administrador pode executar esta operação.
+    /// </summary>
+    /// 
+    /// <param name="idEspaco">Id do espaço a editar.</param>
+    /// <param name="novoNome">Novo nome.</param>
+    /// <param name="novoTipo">Novo tipo.</param>
+    /// <param name="novaLocalizacao">Nova localização.</param>
+    /// <param name="novaCapacidade">Nova capacidade máxima.</param>
+    /// <param name="novoEstado">"Disponivel" ou "Indisponivel".</param>
+    /// 
+    /// <exception cref="EspacoInexistenteException">
+    /// Lançada se o espaço não for encontrado.
+    /// </exception>
+    /// 
+    /// <exception cref="DadosInvalidosException">
+    /// Lançada se o estado for inválido ou a capacidade for negativa.
+    /// </exception>
+    /// 
+
     public void EditarEspaco(int idEspaco, string novoNome, string novoTipo,
                             string novaLocalizacao, int novaCapacidade, string novoEstado)
     {
@@ -1016,6 +1425,11 @@ public class Sistema
     /// <summary>
     /// Guarda todas as listas em ficheiros JSON. É chamado no fim de cada operação que altera dados.
     /// </summary>
+    /// 
+    /// <exception cref="FicheiroDadosException">
+    /// Lançada se ocorrer um erro de escrita ou se não houver permissão para guardar.
+    /// </exception>
+    /// 
     public void GuardarDados()
     {
         try
@@ -1049,7 +1463,14 @@ public class Sistema
         }
     }
  
-    // Converte a lista para JSON e escreve no ficheiro
+     /// <summary>
+    /// Converte uma lista para JSON e escreve-a num ficheiro da pasta de dados.
+    /// </summary>
+    /// 
+    /// <typeparam name="T">Tipo dos elementos da lista.</typeparam>
+    /// 
+    /// <param name="nomeFicheiro">Nome do ficheiro de destino.</param>
+    /// <param name="lista">Lista a guardar.</param>
     private void GuardarLista<T>(string nomeFicheiro, List<T> lista)
     {
         string json = JsonSerializer.Serialize(lista, _opcoes);
@@ -1058,10 +1479,11 @@ public class Sistema
  
     // ------------------------------------------------------------------ CARREGAR
  
-    /// <summary>
-    /// Carrega as listas dos ficheiros ao arrancar a aplicação.
-    /// Ficheiro inexistente: a lista fica vazia. Ficheiro corrompido: avisa, guarda uma cópia
-    /// (.corrompido) e só essa lista fica vazia.
+     /// <summary>
+    /// Carrega as listas dos ficheiros ao arrancar a aplicação e termina a sessão.
+    /// Se um ficheiro não existir ou não puder ser lido, avisa e essa lista fica vazia.
+    /// Se estiver corrompido, é também guardada uma cópia (.corrompido).
+    /// As reservas sem cliente, sem espaço ou cujo espaço já não existe são ignoradas.
     /// </summary>
     public void CarregarDados()
     {
@@ -1144,8 +1566,20 @@ public class Sistema
         }
     }
  
-    // Lê uma lista do ficheiro. Lança FicheiroDadosException se o ficheiro não existir,
-    // estiver vazio, corrompido ou não puder ser lido.
+    /// <summary>
+    /// Lê uma lista de um ficheiro JSON. Se o ficheiro estiver corrompido, tenta guardar uma cópia.
+    /// </summary>
+    /// 
+    /// <typeparam name="T">Tipo dos elementos da lista.</typeparam>
+    /// <param name="nomeFicheiro">Nome do ficheiro a ler.</param>
+    /// 
+    /// <returns>A lista lida do ficheiro.</returns>
+    /// 
+    /// <exception cref="FicheiroDadosException">
+    /// Lançada se o ficheiro não existir, estiver vazio ou corrompido, ou não puder ser lido.
+    /// </exception>
+    /// 
+    /// 
     private List<T> CarregarLista<T>(string nomeFicheiro)
     {
         string caminho = Path.Combine(_pastaDados, nomeFicheiro);
@@ -1198,8 +1632,14 @@ public class Sistema
  
     /// <summary>
     /// Chamado depois de CarregarDados(). Garante que existe sempre um administrador
-    /// (senão ninguém consegue entrar) e, na 1.ª execução, cria dados de demonstração.
+    /// (senão ninguém consegue entrar) e, se não houver quaisquer dados, cria dados de demonstração.
     /// </summary>
+    /// 
+    /// <exception cref="FicheiroDadosException">
+    /// Lançada se não for possível guardar os dados criados.
+    /// </exception>
+    /// 
+    /// 
     public void GarantirDadosIniciais()
     {
         bool tudoVazio = Utilizadores.Count == 0 && Espacos.Count == 0 && Equipamentos.Count == 0 && Reservas.Count == 0;
