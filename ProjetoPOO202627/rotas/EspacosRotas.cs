@@ -1,5 +1,18 @@
+
+/// <summary>
+/// Define as rotas da API relacionadas com a gestão de espaços desportivos e dos seus equipamentos.
+/// </summary>
+
 public static class EspacosRotas
 {
+
+    /// <summary>
+    /// Mapeia todos os endpoints HTTP para operações sobre espaços desportivos e associação de equipamentos.
+    /// </summary>
+    /// 
+    /// <param name="app">Aplicação web onde as rotas serão registadas.</param>
+    /// <param name="sistema">Instância do sistema que contém os dados e a lógica de negócio.</param>
+
     public static void MapEspacos(this WebApplication app, Sistema sistema)
     {
         // LISTAR + PESQUISAR (filtros opcionais)
@@ -168,6 +181,19 @@ public static class EspacosRotas
         });
     }
 
+
+
+    /// <summary>
+    /// Procura um espaço desportivo pelo seu identificador único.
+    /// </summary>
+    /// 
+    /// <param name="sistema">Instância do sistema onde a pesquisa será efetuada.</param>
+    /// <param name="id">Identificador do espaço desportivo a procurar.</param>
+    /// 
+    /// <returns>O espaço desportivo encontrado, ou <c>null</c> caso não exista.</returns>
+
+
+    // Procura um espaço pelo id (devolve null se não existir)
     // Procura um espaço pelo id (devolve null se não existir)
     private static EspacoDesportivo ProcurarPorId(Sistema sistema, int id)
     {
@@ -182,12 +208,27 @@ public static class EspacosRotas
     }
 }
 
+
+/// <summary>
+/// Representa os dados recebidos em JSON para criar ou editar um espaço desportivo.
+/// </summary>
+
 // Classe que recebe o JSON enviado pela página
 public class NovoEspaco
 {
+
+    /// <summary> Nome do espaço desportivo. </summary>
     public string Nome { get; set; } = "";
+
+    /// <summary> Tipo ou modalidade do espaço desportivo. </summary>
     public string Tipo { get; set; } = "";
+
+    /// <summary> Localização do espaço desportivo. </summary>
     public string Localizacao { get; set; } = "";
+
+    /// <summary> Capacidade máxima de pessoas permitida no espaço. </summary>
     public int CapacidadeMax { get; set; }
+
+    /// <summary> Estado atual do espaço (Disponivel ou Indisponivel). </summary>
     public string Estado { get; set; } = "";
 }
