@@ -1,8 +1,17 @@
+
+<!-- Ficheiro de projeto .NET (SDK Web) para a aplicação web -->
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
+  <!-- Grupo de propriedades de configuração do projeto -->
   <PropertyGroup>
+
+    <!-- Versão do .NET utilizada pelo projeto -->
     <TargetFramework>net10.0</TargetFramework>
+
+    <!-- Ativa a verificação de tipos anuláveis (nullable reference types) -->
     <Nullable>enable</Nullable>
+    
+    <!-- Ativa a importação implícita de namespaces comuns -->
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
