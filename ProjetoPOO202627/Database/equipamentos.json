@@ -39,7 +39,7 @@
     "NomeEquipamento": "Colch\u00F5es de Gin\u00E1stica",
     "TipoEquipamento": "Material de Gin\u00E1stica",
     "QuantidadeDisponivel": 15,
-    "EstadoEquipamento": "Disponivel"
+    "EstadoEquipamento": "Indisponivel"
   },
   {
     "IdEquipamento": 7,

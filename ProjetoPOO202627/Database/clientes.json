@@ -7,13 +7,6 @@
     "TipoDeUtilizador": "cliente"
   },
   {
-    "Id": 3,
-    "NomeUtilizador": "Ant\u00F3nio",
-    "Email": "antonio@gmail.pt",
-    "PalavraPasse": "123abc",
-    "TipoDeUtilizador": "cliente"
-  },
-  {
     "Id": 4,
     "NomeUtilizador": "Miguel",
     "Email": "miguel@gmail.com",

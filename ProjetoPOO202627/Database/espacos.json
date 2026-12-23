@@ -97,7 +97,7 @@
         "NomeEquipamento": "Colch\u00F5es de Gin\u00E1stica",
         "TipoEquipamento": "Material de Gin\u00E1stica",
         "QuantidadeDisponivel": 15,
-        "EstadoEquipamento": "Disponivel"
+        "EstadoEquipamento": "Indisponivel"
       }
     ]
   },
@@ -117,5 +117,14 @@
         "EstadoEquipamento": "Disponivel"
       }
     ]
+  },
+  {
+    "IdEspaco": 8,
+    "NomeEspaco": "Campo de Pingpong",
+    "TipoEspaco": "Campo de Pingpong",
+    "LocalizacaoEspaco": "Almada",
+    "CapacidadeMax": 8,
+    "EstadoEspaco": "Disponivel",
+    "Equipamentos": []
   }
 ]

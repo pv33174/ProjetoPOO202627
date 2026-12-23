@@ -52,14 +52,14 @@
           "NomeEquipamento": "Colch\u00F5es de Gin\u00E1stica",
           "TipoEquipamento": "Material de Gin\u00E1stica",
           "QuantidadeDisponivel": 15,
-          "EstadoEquipamento": "Disponivel"
+          "EstadoEquipamento": "Indisponivel"
         }
       ]
     },
     "Dia": "2027-01-28T00:00:00",
     "HoraInicio": "14:30:00",
     "HoraFim": "16:30:00",
-    "Estado": "Pendente"
+    "Estado": "Confirmada"
   },
   {
     "Id": 3,
@@ -90,7 +90,7 @@
     "Dia": "2027-01-07T00:00:00",
     "HoraInicio": "18:00:00",
     "HoraFim": "19:30:00",
-    "Estado": "Pendente"
+    "Estado": "Cancelada"
   },
   {
     "Id": 4,
@@ -121,7 +121,7 @@
     "Dia": "2027-02-19T00:00:00",
     "HoraInicio": "11:15:00",
     "HoraFim": "12:00:00",
-    "Estado": "Confirmada"
+    "Estado": "Cancelada"
   },
   {
     "Id": 5,
@@ -152,7 +152,7 @@
     "Dia": "2027-02-09T00:00:00",
     "HoraInicio": "08:30:00",
     "HoraFim": "11:15:00",
-    "Estado": "Pendente"
+    "Estado": "Confirmada"
   },
   {
     "Id": 6,
@@ -214,7 +214,7 @@
     "Dia": "2027-01-02T00:00:00",
     "HoraInicio": "21:00:00",
     "HoraFim": "23:25:00",
-    "Estado": "Pendente"
+    "Estado": "Confirmada"
   },
   {
     "Id": 8,
@@ -245,7 +245,7 @@
     "Dia": "2027-01-18T00:00:00",
     "HoraInicio": "12:00:00",
     "HoraFim": "13:00:00",
-    "Estado": "Pendente"
+    "Estado": "Cancelada"
   },
   {
     "Id": 9,
@@ -277,5 +277,36 @@
     "HoraInicio": "16:00:00",
     "HoraFim": "17:15:00",
     "Estado": "Cancelada"
+  },
+  {
+    "Id": 10,
+    "Cliente": {
+      "Id": 2,
+      "NomeUtilizador": "Diana",
+      "Email": "diana@gmail.com",
+      "PalavraPasse": "123abc",
+      "TipoDeUtilizador": "cliente"
+    },
+    "Espaco": {
+      "IdEspaco": 2,
+      "NomeEspaco": "Pavilh\u00E3o Desportivo do Vale",
+      "TipoEspaco": "Pavilh\u00E3o Multidesportivo",
+      "LocalizacaoEspaco": "Viseu",
+      "CapacidadeMax": 300,
+      "EstadoEspaco": "Disponivel",
+      "Equipamentos": [
+        {
+          "IdEquipamento": 2,
+          "NomeEquipamento": "Redes de Voleibol",
+          "TipoEquipamento": "Rede",
+          "QuantidadeDisponivel": 2,
+          "EstadoEquipamento": "Disponivel"
+        }
+      ]
+    },
+    "Dia": "2027-01-02T00:00:00",
+    "HoraInicio": "14:00:00",
+    "HoraFim": "15:00:00",
+    "Estado": "Confirmada"
   }
 ]
