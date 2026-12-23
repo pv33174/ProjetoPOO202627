@@ -2,12 +2,12 @@
 <html lang="pt">
 <head>
     <meta charset="utf-8" />
-    <title>TÍTULO</title>
+    <title>LOGIN</title>
     <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
     <div id="menu"></div>
-    <h1>TÍTULO</h1>
+    <h1>Login</h1>
 
     <!-- conteúdo aqui -->
      <div class="caixa">
@@ -39,6 +39,11 @@
     const campoPalavraPasse = document.getElementById("palavraPasse");
     const botaoEntrar = document.getElementById("botaoEntrar");
     const mensagem = document.getElementById("mensagem");
+
+    /**
+     * Valida os campos de email e palavra-passe e envia um pedido de início de sessão para a API.
+     * Em caso de sucesso, redireciona o utilizador para a página inicial.
+     */
 
     function entrar() 
     {
@@ -90,7 +95,16 @@
 
     }
 
+    /**
+     * Executa o início de sessão quando o botão Entrar é clicado.
+     */
+
     botaoEntrar.addEventListener("click", entrar);
+
+    /**
+     * Permite submeter o início de sessão ao premir a tecla Enter no campo da palavra-passe.
+     * @param {KeyboardEvent} evento Evento de teclado disparado ao premir uma tecla.
+     */
 
     campoPalavraPasse.addEventListener("keydown", function (evento) 
     {
