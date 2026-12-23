@@ -54,13 +54,29 @@
     <script src="js/api.js"></script>
     <script src="js/menu.js"></script>
     <script>
+
+        /**
+         * Identificador do espaço atualmente em edição.
+         * Valor null indica modo de adição; um número indica edição desse espaço.
+         */
+
         let idEmEdicao = null;   // null = a adicionar; número = a editar esse espaço
+
+        /**
+         * Apresenta uma mensagem de feedback ao utilizador.
+         * @param {string} texto Texto da mensagem a apresentar.
+         * @param {boolean} [erro=false] Indica se a mensagem representa um erro (vermelho) ou sucesso (verde).
+         */
 
         function mostrar(texto, erro = false) {
             const p = document.getElementById("mensagem");
             p.innerText = texto;
             p.style.color = erro ? "red" : "green";
         }
+
+        /**
+         * Obtém os espaços desportivos da API aplicando os filtros de pesquisa e preenche a tabela.
+         */
 
         // ---------- LISTAR / PESQUISAR ----------
         async function carregar() {
@@ -101,6 +117,11 @@
             }
         }
 
+        /**
+         * Remove um espaço desportivo após confirmação do utilizador.
+         * @param {number} id Identificador do espaço a remover.
+         */
+
         // ---------- REMOVER ----------
         async function remover(id) {
             if (!confirm("Remover o espaço " + id + "?")) return;
@@ -112,6 +133,11 @@
                 mostrar(e.message, true);
             }
         }
+
+        /**
+         * Carrega os dados de um espaço para o formulário de modo a permitir a sua edição.
+         * @param {number} id Identificador do espaço a editar.
+         */
 
         // ---------- EDITAR ----------
         async function editar(id) {
@@ -133,6 +159,10 @@
             }
         }
 
+        /**
+         * Limpa o formulário e repõe o estado inicial de adição de novo espaço.
+         */
+
         function sairDaEdicao() {
             idEmEdicao = null;
             document.getElementById("form-espaco").reset();
@@ -142,6 +172,10 @@
         }
 
         document.getElementById("btn-cancelar").addEventListener("click", sairDaEdicao);
+
+        /**
+         * Submete o formulário para adicionar um novo espaço ou guardar alterações de um espaço existente.
+         */
 
         // ---------- ADICIONAR OU GUARDAR EDIÇÃO ----------
         document.getElementById("form-espaco").addEventListener("submit", async (ev) => {
@@ -169,11 +203,19 @@
             }
         });
 
+        /**
+         * Executa a pesquisa de espaços ao submeter o formulário de filtros.
+         */
+
         // ---------- PESQUISA ----------
         document.getElementById("form-pesquisa").addEventListener("submit", (ev) => {
             ev.preventDefault();
             carregar();
         });
+
+        /**
+         * Limpa os campos de filtro e recarrega todos os espaços.
+         */
 
         document.getElementById("limpar").addEventListener("click", () => {
             document.getElementById("form-pesquisa").reset();
