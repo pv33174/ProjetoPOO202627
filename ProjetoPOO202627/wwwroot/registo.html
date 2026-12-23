@@ -53,6 +53,11 @@
         const buttonPagRegisto = document.getElementById("buttonPagRegisto");
         const mensagem = document.getElementById("mensagem");
 
+        /**
+         * Valida os dados do formulário de registo, verifica se o email já existe na API
+         * e cria uma nova conta de cliente. Em caso de sucesso, redireciona para a página de login.
+         */
+
         function registar() 
         {
             mensagem.style.color = "red";
@@ -139,6 +144,10 @@
                     mensagem.textContent = e.message;
                 });
     }
+
+        /**
+         * Executa o processo de registo quando o botão Registar é clicado.
+         */
 
         buttonPagRegisto.addEventListener("click", registar);
         
