@@ -1,21 +1,49 @@
+/// <summary>
+/// Gera estatísticas sobre as reservas e a utilização dos espaços desportivos.
+/// </summary>
 public class RelatorioEstatisticas
 {
+    /// <summary>
+    /// Reservas analisadas pelo relatório.
+    /// </summary>
     private List<Reserva> ListaReservas = new List<Reserva>();
+
+    /// <summary>
+    /// Espaços desportivos analisados pelo relatório.
+    /// </summary>
     private List<EspacoDesportivo> ListaEspacos = new List<EspacoDesportivo>();
 
     // --- Estatísticas ---
 
+    /// <summary>
+    /// Cria um novo relatório de estatísticas.
+    /// </summary>
+    /// <param name="reservas">Lista de reservas a analisar.</param>
+    /// <param name="espacos">Lista de espaços desportivos a analisar.</param>
     public RelatorioEstatisticas(List<Reserva> reservas, List<EspacoDesportivo> espacos)
         {
             ListaReservas = reservas;
             ListaEspacos = espacos;
         }
 
+        /// <summary>
+        /// Obtém o número total de reservas, em qualquer estado.
+        /// </summary>
+        /// <returns>O total de reservas.</returns>
         public int ObterTotalReservas()
         {
             return ListaReservas.Count;
         }
 
+
+    /// <summary>
+    /// Conta as reservas de um espaço, em qualquer estado.
+    /// </summary>
+    /// <remarks>
+    /// A comparação é feita pela referência do objeto e não pelo Id.
+    /// </remarks>
+    /// <param name="espaco">Espaço a consultar.</param>
+    /// <returns>O número de reservas do espaço.</returns>
   // Conta quantas reservas tem um espaço
     public int ObterReservasPorEspaco(EspacoDesportivo espaco)
         {
@@ -32,6 +60,13 @@ public class RelatorioEstatisticas
             return contador;
         }
 
+    /// <summary>
+    /// Obtém as reservas que começam e terminam dentro de um intervalo de horas,
+    /// independentemente do dia.
+    /// </summary>
+    /// <param name="horaInicio">Hora de início do intervalo (inclusive).</param>
+    /// <param name="horaFim">Hora de fim do intervalo (inclusive).</param>
+    /// <returns>A lista de reservas contidas no intervalo.</returns>
  // Devolve as reservas que estão entre duas datas
     public List<Reserva> ObterReservasPorPeriodoTempo(TimeSpan horaInicio, TimeSpan horaFim)
     {
@@ -48,6 +83,12 @@ public class RelatorioEstatisticas
         return resultado;
     }
 
+    /// <summary>
+    /// Mostra na consola os espaços com reservas, ordenados do mais para o menos utilizado.
+    /// </summary>
+    /// <remarks>
+    /// Os espaços sem reservas não são apresentados. A ordenação usa Bubble Sort.
+    /// </remarks>
     // Devolve o espaço com mais reservas
     // Mostra os espaços ordenados do mais utilizado para o menos utilizado
     public void  ObterEspacoMaisUtilizado()
@@ -113,6 +154,13 @@ public class RelatorioEstatisticas
         }
     }
 
+
+    /// <summary>
+    /// Obtém as reservas cujo dia está dentro de um período de datas.
+    /// </summary>
+    /// <param name="dataInicial">Data de início do período (inclusive).</param>
+    /// <param name="dataFinal">Data de fim do período (inclusive).</param>
+    /// <returns>A lista de reservas do período.</returns>
     public List<Reserva> ObterReservasPorPeriodoData(DateTime dataInicial, DateTime dataFinal)
     {
         if (dataFinal.Date < dataInicial.Date)
@@ -154,12 +202,24 @@ public class RelatorioEstatisticas
 
 
 
-
+    /// <summary>
+    /// Hora de abertura dos espaços. Por omissão, 08:00.
+    /// </summary>
     // Horário de funcionamento dos espaços (ajusta se necessário)
     public TimeSpan HoraAbertura { get; set; } = new TimeSpan(8, 0, 0);
+
+    /// <summary>
+    /// Hora de fecho dos espaços. Por omissão, 22:00.
+    /// </summary>
     public TimeSpan HoraFecho { get; set; } = new TimeSpan(22, 0, 0);
 
-
+    /// <summary>
+    /// Indica se uma reserva conta para a taxa de ocupação.
+    /// Só contam as reservas confirmadas ou concluídas.
+    /// </summary>
+    /// <param name="r">Reserva a avaliar.</param>
+    /// <returns>true se a reserva contar; caso contrário, false.</returns>
+    /// <exception cref="DadosInvalidosException">Se a data final for anterior à data inicial.</exception>
     public bool ContaParaOcupacao(Reserva r)  // Auxiliar: só Confirmada e Concluida contam para a ocupação
     {
         if (r.Estado == null)
@@ -173,6 +233,19 @@ public class RelatorioEstatisticas
     }
 
 
+    /// <summary>
+   /// Calcula a taxa de ocupação de um espaço num período.
+   /// </summary>
+   /// <remarks>
+   /// Considera um horário fixo das 08h às 22h (14 horas por dia).
+   /// O resultado é limitado a 100%.
+   /// </remarks>
+   /// <param name="espaco">Espaço a analisar.</param>
+   /// <param name="inicio">Data de início do período (inclusive).</param>
+   /// <param name="fim">Data de fim do período (inclusive).</param>
+   /// <param name="Reservas">Reservas a considerar no cálculo.</param>
+   /// <returns>A taxa de ocupação, em percentagem.</returns>
+   /// <exception cref="DadosInvalidosException">Se o espaço for nulo ou se a data final for anterior à data inicial.</exception>
    public double ObterTaxaOcupacao(EspacoDesportivo espaco, DateTime inicio, DateTime fim, List<Reserva> Reservas)
     {
         if (espaco == null)
@@ -233,6 +306,15 @@ public class RelatorioEstatisticas
         return taxa;
     }
 
+    /// <summary>
+    /// Calcula a taxa de ocupação de todos os espaços indicados num período.
+    /// </summary>
+    /// <param name="inicio">Data de início do período (inclusive).</param>
+    /// <param name="fim">Data de fim do período (inclusive).</param>
+    /// <param name="espacos">Espaços a analisar.</param>
+    /// <param name="reservas">Reservas a considerar no cálculo.</param>
+    /// <returns>Uma lista com a taxa de ocupação de cada espaço.</returns>
+    /// <exception cref="DadosInvalidosException">Se a data final for anterior à data inicial.</exception>
      //Versão para TODOS os espaços (devolve a lista de resultados)
     public List<OcupacaoEspaco> ObterTaxaOcupacaoTodos(DateTime inicio, DateTime fim,List<EspacoDesportivo>espacos,List<Reserva> reservas)
     {
@@ -252,6 +334,16 @@ public class RelatorioEstatisticas
         return resultado;
     }
 
+
+    /// <summary>
+    /// Mostra na consola uma tabela com a taxa de ocupação de cada espaço,
+    /// acompanhada de uma barra (um "#" por cada 5%).
+    /// </summary>
+    /// <param name="inicio">Data de início do período (inclusive).</param>
+    /// <param name="fim">Data de fim do período (inclusive).</param>
+    /// <param name="espacos">Espaços a apresentar.</param>
+    /// <param name="reservas">Reservas a considerar no cálculo.</param>
+    /// <exception cref="DadosInvalidosException">Se a data final for anterior à data inicial.</exception>
     //Tabela com a % por espaço (com barra)
     public void MostrarTaxaOcupacaoTodos(DateTime inicio, DateTime fim, List<EspacoDesportivo> espacos, List<Reserva> reservas)
     {
@@ -295,7 +387,11 @@ public class RelatorioEstatisticas
 
 
 
-
+    /// <summary>
+    /// Indica se uma reserva está confirmada ou concluída.
+    /// </summary>
+    /// <param name="r">Reserva a avaliar.</param>
+    /// <returns>true se a reserva contar; caso contrário, false.</returns>
   // Só contam as reservas Confirmadas e Concluídas
     private bool ReservaConta(Reserva r)
     {
@@ -306,6 +402,11 @@ public class RelatorioEstatisticas
         return estado == "confirmada" || estado == "concluida" || estado == "concluída";
     }
 
+    /// <summary>
+    /// Conta as reservas confirmadas ou concluídas de um espaço, comparando pelo Id.
+    /// </summary>
+    /// <param name="espaco">Espaço a consultar.</param>
+    /// <returns>O número de reservas válidas.</returns>
     // Conta as reservas válidas de um espaço
     public int ObterReservasValidasPorEspaco(EspacoDesportivo espaco)
     {
@@ -323,6 +424,11 @@ public class RelatorioEstatisticas
     }
 
     // 7.1 Todos os espaços, do mais utilizado para o menos utilizado
+    // <summary>
+    /// Obtém o ranking de todos os espaços, do mais para o menos utilizado,
+    /// com base nas reservas confirmadas e concluídas.
+    /// </summary>
+    /// <returns>A lista ordenada, com a posição de cada espaço.</returns>
     public List<EspacoRanking> ObterEspacosMaisUtilizados()
     {
         List<EspacoRanking> ranking = new List<EspacoRanking>();
@@ -370,26 +476,73 @@ public class RelatorioEstatisticas
 
 }
 
+    /// <summary>
+    /// Representa uma linha do ranking de utilização dos espaços.
+    /// </summary>
+
  // Linha do ranking
     public class EspacoRanking
     {
+        /// <summary>
+        /// Posição no ranking (começa em 1).
+        /// </summary>
         public int Posicao { get; set; }
+
+        /// <summary>
+        /// Identificador do espaço.
+        /// </summary>
         public int IdEspaco { get; set; }
+
+        /// <summary>
+        /// Nome do espaço.
+        /// </summary>
         public string Nome { get; set; } = "";
+
+        /// <summary>
+        /// Tipo do espaço.
+        /// </summary>
         public string Tipo { get; set; } = "";
+
+        /// <summary>
+        /// Localização do espaço.
+        /// </summary>
         public string Localizacao { get; set; } = "";
+
+        /// <summary>
+        /// Número de reservas válidas do espaço.
+        /// </summary>
         public int TotalReservas { get; set; }
     }
 
 
-
+/// <summary>
+/// Guarda a taxa de ocupação de um espaço.
+/// </summary>
  // Guarda o resultado de cada espaço
 public class OcupacaoEspaco
 {
+    /// <summary>
+    /// Identificador do espaço.
+    /// </summary>
     public int IdEspaco { get; set; }
+
+    /// <summary>
+    /// Nome do espaço.
+    /// </summary>
     public string NomeEspaco { get; set; }
+
+    /// <summary>
+    /// Taxa de ocupação, em percentagem.
+    /// </summary>
     public double Taxa { get; set; }
 
+
+    /// <summary>
+    /// Cria um novo resultado de ocupação.
+    /// </summary>
+    /// <param name="id">Identificador do espaço.</param>
+    /// <param name="nome">Nome do espaço.</param>
+    /// <param name="taxa">Taxa de ocupação, em percentagem.</param>
     public OcupacaoEspaco(int id, string nome, double taxa)
     {
         IdEspaco = id;
